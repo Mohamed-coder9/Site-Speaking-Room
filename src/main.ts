@@ -2,6 +2,7 @@ import './styles/main.css';
 import { SITE } from './content';
 import { renderSections } from './dom/sections';
 import { mountStickyBar } from './dom/stickyBar';
+import { mountMotion } from './dom/motion';
 import { detectCapability } from './capability';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -19,32 +20,15 @@ function whenSettled(): Promise<void> {
 async function start(): Promise<void> {
   if (!app) return;
 
-  // Le HTML s'affiche toujours en premier : c'est lui, le repli.
   renderSections(app, SITE);
   mountStickyBar(document.body, SITE.contact);
+  // Le relief est branché tout de suite : il ne dépend d'aucun chargement.
+  mountMotion(app, window);
 
-  // On ne juge l'appareil qu'une fois la page posée : sonder pendant le premier
-  // affichage mesure le chargement, pas la machine.
+  // L'aptitude ne décide plus d'une scène, mais du coût des effets :
+  // le flou d'arrière-plan du verre est ce qu'il y a de plus cher ici.
   await whenSettled();
-
-  const capability = await detectCapability(window);
-  document.documentElement.dataset.capability = capability;
-  if (capability !== 'full') return;
-
-  const { mountScene } = await import('./scene/mount');
-  const canvas = document.createElement('canvas');
-  canvas.className = 'room-canvas';
-  canvas.setAttribute('aria-hidden', 'true');
-  document.body.prepend(canvas);
-
-  const handle = mountScene(canvas, SITE, () => {
-    canvas.remove();
-    document.documentElement.dataset.capability = 'fallback';
-  });
-
-  if (import.meta.env.DEV) {
-    (window as unknown as { __room: typeof handle }).__room = handle;
-  }
+  document.documentElement.dataset.capability = await detectCapability(window);
 }
 
 void start();

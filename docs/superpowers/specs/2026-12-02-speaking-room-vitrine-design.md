@@ -196,3 +196,31 @@ Classées par ce qu'elles coûtent si on se trompe. Seul le client peut y répon
 7. ~~Baly's Group : partenaire ou programme du club ?~~ **Réglé le 2026-12-03 : partenaire extérieur.** Présenté comme tel, logo dans le pied de page. Reste à confirmer avec eux l'autorisation d'afficher leur marque.
 8. Nom de domaine et hébergement.
 9. Confirmation que « f » = FCFA (sans effet tant que les tarifs ne sont pas affichés).
+
+---
+
+## Révision du 2026-12-03 — la salle en 3D est abandonnée
+
+Le client a vu la salle construite au titre du §7.8 et l'a refusée : rendu
+« comme Minecraft », et surtout erreur de cadrage de ma part. Trois références
+fournies (Peachweb sur Awwwards, une page SaaS sur Dribbble, une illustration
+isométrique) et ses mots règlent la question :
+
+> « pas que le site soit 100 % 3D comme si on est dans un jeu 3D, mais que les
+> défilements ainsi que le scrolling provoquent un effet de 3D ».
+
+**Ce qui remplace les §7.1, §7.2, §7.5 (Three.js) et §7.7 :**
+
+- Le site est un site normal. Le relief est un **effet**, produit par le scroll
+  et le curseur : plans à vitesses différentes, blocs qui arrivent du fond,
+  perspective réelle en CSS. Aucune scène, aucun monde, aucun moteur 3D.
+- Vocabulaire visuel : **verre fumé** (bordures lumineuses, reflet oblique,
+  flou d'arrière-plan) et **l'arc du logo** repris à l'échelle de la page.
+- Three.js est retiré des dépendances. Le repli n'est plus une page de secours :
+  il n'y a plus qu'une seule page, et `detectCapability` ne décide plus que du
+  coût des effets (le flou d'arrière-plan).
+- La profondeur vit dans `src/dom/depth.ts` (quatre fonctions pures, éprouvées)
+  et `src/dom/motion.ts` (qui les applique, sans décider de rien).
+
+Les §3 (pas de tarif), §7.3 (identité), §7.4 (offre) et les créneaux vides du
+contact restent valables sans changement.

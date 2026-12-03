@@ -21,18 +21,51 @@ function doors(site: Site): string {
   return out.length ? `<div class="doors">${out.join('')}</div>` : '';
 }
 
+/** Tant que le club n'a pas donné son numéro, l'en-tête n'est pas muet pour
+ *  autant : il envoie vers le parcours. Un lien interne n'est jamais mort. */
+function discover(): string {
+  return `<div class="doors"><a class="btn-ghost" href="#parcours">Découvrir le club</a></div>`;
+}
+
+/**
+ * L'en-tête. La profondeur vient de quatre plans qui ne bougent pas à la
+ * même vitesse : le ciel, le sol en fuite, l'arc du logo, et la pile de
+ * verre. C'est le décalage entre eux qui fait le relief, pas une vraie 3D.
+ */
 function hero(site: Site): string {
   return `
   <section class="hero" data-section="hero">
-    <div class="wrap">
-      <img class="hero-logo" src="/logos/speaking-room.png"
-           alt="Speaking Room" width="818" height="341" fetchpriority="high" />
-      <p class="kicker">Club d'anglais · Tous niveaux · Tout le monde est invité</p>
-      <h1>Ici, on parle anglais<br /><span class="shine">pour de vrai.</span></h1>
-      <p class="lead">Débutant ou pas, on te laisse parler dès le premier jour.
-        Et ça ne s'arrête pas à la salle : certification, bourse, départ.</p>
-      ${doors(site)}
+    <div class="sky" aria-hidden="true">
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b" data-parallax="0.3"></span>
+      <span class="orb orb-c" data-parallax="0.18"></span>
+      <div class="floor-box" data-parallax="0.55"><div class="floor"></div></div>
+      <svg class="arc" data-parallax="0.85" viewBox="0 0 1200 240" preserveAspectRatio="none" focusable="false">
+        <path d="M-40 214 C 320 84, 880 84, 1240 214" />
+      </svg>
     </div>
+
+    <div class="stage">
+      <div class="wrap hero-inner" data-recede>
+        <div class="hero-copy">
+          <img class="hero-logo" src="/logos/speaking-room.png"
+               alt="Speaking Room" width="818" height="341" fetchpriority="high" />
+          <p class="kicker">Club d'anglais · Tous niveaux · Tout le monde est invité</p>
+          <h1>Ici, on parle anglais<br /><span class="shine">pour de vrai.</span></h1>
+          <p class="lead">Débutant ou pas, on te laisse parler dès le premier jour.
+            Et ça ne s'arrête pas à la salle : certification, bourse, départ.</p>
+          ${doors(site) || discover()}
+        </div>
+
+        <div class="stack" aria-hidden="true">
+          <div class="sheet glass sheet-c"><span class="sheet-tag">Bourses d'études</span><strong>Six pays</strong></div>
+          <div class="sheet glass sheet-b"><span class="sheet-tag">Certifications</span><strong>TOEFL · EFSET</strong></div>
+          <div class="sheet glass sheet-a"><span class="sheet-tag">Le club</span><strong>Speaking Room</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <span class="scroll-hint" aria-hidden="true"><i></i>Scroll</span>
   </section>`;
 }
 
@@ -40,7 +73,7 @@ function steps(site: Site): string {
   const cards = site.steps
     .map(
       (s, i) => `
-      <article class="card">
+      <article class="card glass" data-arrive>
         <span class="num">${String(i + 1).padStart(2, '0')}</span>
         <h3>${esc(s.title)}</h3>
         <p>${esc(s.body)}</p>
@@ -48,11 +81,11 @@ function steps(site: Site): string {
     )
     .join('');
   return `
-  <section data-section="steps">
+  <section id="parcours" data-section="steps">
     <div class="wrap">
       <p class="kicker">Comment ça marche</p>
       <h2>Trois étapes,<br /><span class="shine">un seul chemin.</span></h2>
-      <div class="grid grid-3" style="margin-top:2.5rem">${cards}</div>
+      <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;
 }
@@ -62,7 +95,7 @@ function offers(site: Site): string {
   const cards = site.offers
     .map(
       (o) => `
-      <article class="card">
+      <article class="card glass" data-arrive>
         <span class="tag">${label[o.kind]}</span>
         <h3>${esc(o.name)}</h3>
         <p>${esc(o.blurb)}</p>
@@ -74,7 +107,7 @@ function offers(site: Site): string {
     <div class="wrap">
       <p class="kicker">Ce que le club ouvre</p>
       <h2>Formations <span class="shine">&amp; certifications.</span></h2>
-      <div class="grid grid-4" style="margin-top:2.5rem">${cards}</div>
+      <div class="grid grid-4 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;
 }
@@ -83,7 +116,7 @@ function destinations(site: Site): string {
   const cards = site.destinations
     .map(
       (d) => `
-      <article class="dest" data-destination="${esc(d.slug)}">
+      <article class="dest glass" data-destination="${esc(d.slug)}" data-arrive>
         <span class="flag flag-${esc(d.slug)}" aria-hidden="true"></span>
         <div class="name"><strong>${esc(d.name)}</strong><span>${esc(d.label)}</span></div>
       </article>`,
@@ -96,7 +129,7 @@ function destinations(site: Site): string {
       <h2>Six pays.<br /><span class="shine">Un seul dossier à monter.</span></h2>
       <p class="lead">On t'accompagne du niveau d'anglais jusqu'au dossier de candidature.
         C'est là que tout ce qu'on fait en salle sert vraiment.</p>
-      <div class="grid grid-6" style="margin-top:2.5rem">${cards}</div>
+      <div class="grid grid-6 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;
 }
@@ -107,7 +140,7 @@ function testimonials(site: Site): string {
   const cards = site.testimonials
     .map(
       (t) => `
-      <article class="card">
+      <article class="card glass" data-arrive>
         <span class="quote-mark" aria-hidden="true">&ldquo;</span>
         <blockquote>${esc(t.quote)}</blockquote>
         <div class="who"><strong>${esc(t.name)}</strong><span>${esc(t.role)}</span></div>
@@ -119,7 +152,7 @@ function testimonials(site: Site): string {
     <div class="wrap">
       <p class="kicker">Ils sont passés par là</p>
       <h2>Ce qu'en disent <span class="shine">les membres.</span></h2>
-      <div class="grid grid-3" style="margin-top:2.5rem">${cards}</div>
+      <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;
 }

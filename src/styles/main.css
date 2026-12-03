@@ -41,6 +41,14 @@ body {
 
 img { max-width: 100%; height: auto; display: block; }
 
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(62vw 50vw at 84% 18%, rgba(245, 180, 26, .11), transparent 70%),
+    radial-gradient(58vw 48vw at 10% 62%, rgba(72, 102, 222, .16), transparent 70%),
+    radial-gradient(52vw 42vw at 72% 94%, rgba(245, 180, 26, .08), transparent 70%);
+}
+
 :focus-visible {
   outline: 3px solid var(--gold-light);
   outline-offset: 3px;
@@ -95,20 +103,81 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 
 /* ---------- héros ---------- */
 .hero {
-  min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
-  padding-block: clamp(5rem, 12vh, 9rem) clamp(3rem, 8vh, 5rem);
+  position: relative; min-height: 100svh;
+  display: flex; align-items: center;
+  padding-block: clamp(4.5rem, 10vh, 6.5rem) clamp(3.5rem, 8vh, 5rem);
   background:
-    radial-gradient(120% 70% at 50% -10%, var(--navy-600) 0%, var(--navy-800) 45%, var(--navy-950) 100%);
+    radial-gradient(135% 85% at 50% -20%, var(--navy-700) 0%, var(--navy-900) 48%, var(--navy-950) 100%);
   overflow: hidden;
 }
-.hero::after {
-  content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .5;
+.hero-logo { width: clamp(180px, 30vw, 310px); margin-bottom: clamp(1.1rem, 2.6vw, 1.8rem);
+  filter: drop-shadow(0 20px 46px rgba(245, 180, 26, .32)); }
+.hero h1 { font-size: clamp(2.3rem, 5.2vw, 4.1rem); margin-bottom: 1.1rem; }
+.hero .lead { font-size: clamp(1.05rem, 2vw, 1.25rem); }
+
+.hero-inner { display: grid; gap: clamp(2.2rem, 5vw, 4rem); align-items: center; width: 100%; }
+@media (min-width: 940px) { .hero-inner { grid-template-columns: 1.08fr .92fr; } }
+
+/* Les plans du fond. Aucun ne bouge à la même vitesse : c'est de là que
+   vient le relief, et non d'une scène en trois dimensions. */
+.sky { position: absolute; inset: 0; pointer-events: none; }
+.orb { position: absolute; border-radius: 50%; filter: blur(80px); }
+.orb-a { width: 54vw; height: 54vw; left: -16vw; top: -20vw;
+  background: radial-gradient(circle, rgba(42, 60, 128, .92), transparent 68%); }
+.orb-b { width: 40vw; height: 40vw; right: -6vw; top: 8vh;
+  background: radial-gradient(circle, rgba(245, 180, 26, .40), transparent 64%); }
+/* Pile de lumière, posée exactement sous la pile de verre. */
+.orb-c { width: 30vw; height: 30vw; right: 6vw; top: 34vh; filter: blur(60px);
+  background: radial-gradient(circle, rgba(94, 128, 255, .45), transparent 66%); }
+
+.floor-box { position: absolute; inset-inline: -35%; bottom: -10%; height: 64%;
+  perspective: 520px; perspective-origin: 50% 0%; }
+.floor {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(90deg, rgba(245, 180, 26, .26) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(120, 146, 255, .18) 1px, transparent 1px);
+  background-size: 96px 96px;
+  transform-origin: 50% 0%;
+  transform: rotateX(75deg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
 }
-.hero-logo { width: clamp(220px, 42vw, 420px); margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
-  filter: drop-shadow(0 18px 44px rgba(245, 180, 26, .3)); }
-.hero h1 { margin-bottom: 1.25rem; }
-.hero .lead { font-size: clamp(1.05rem, 2vw, 1.3rem); }
+
+/* L'arc du logo, repris à l'échelle de la page. */
+.arc { position: absolute; inset-inline: 0; bottom: 6%; width: 100%; height: clamp(130px, 24vh, 250px); }
+.arc path { fill: none; stroke: var(--gold); stroke-width: 3; opacity: .45;
+  filter: drop-shadow(0 0 20px rgba(245, 180, 26, .6)); }
+
+.scroll-hint {
+  position: absolute; left: var(--pad); bottom: 1.4rem; z-index: 3;
+  display: flex; align-items: center; gap: .65rem; color: var(--muted);
+  font: 700 .62rem/1 var(--body); letter-spacing: .22em; text-transform: uppercase;
+}
+.scroll-hint i { display: block; width: 1px; height: 34px;
+  background: linear-gradient(var(--gold), transparent); }
+
+/* La pile de verre : trois feuilles inclinées dans le même plan. */
+/* Une seule perspective, aucun translateZ : la profondeur vient de l'échelle
+   et du décalage. Imbriquer les perspectives projetait les feuilles hors cadre. */
+.stack { position: relative; height: clamp(215px, 34vw, 310px); perspective: 1100px; }
+.sheet {
+  position: absolute; width: 65%; height: 46%;
+  border-radius: 22px; padding: 1.25rem 1.4rem;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: .4rem;
+}
+.sheet strong { font-family: var(--display); font-weight: 800; letter-spacing: -.02em;
+  font-size: clamp(1.05rem, 2.3vw, 1.45rem); }
+.sheet-tag { font: 700 .62rem/1 var(--body); letter-spacing: .18em;
+  text-transform: uppercase; color: var(--gold); }
+.sheet-a { left: 0;   top: 54%; z-index: 3; transform: rotateY(-19deg) rotateX(8deg) scale(1); }
+.sheet-b { left: 17%; top: 27%; z-index: 2; transform: rotateY(-19deg) rotateX(8deg) scale(.93); }
+.sheet-c { left: 34%; top: 0;   z-index: 1; transform: rotateY(-19deg) rotateX(8deg) scale(.86); }
+/* Le reflet oblique : c'est lui qui dit « vitre » et pas « carte sombre ». */
+.sheet::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .04) 34%, transparent 58%);
+}
 
 /* ---------- grilles ---------- */
 .grid { display: grid; gap: clamp(.85rem, 1.6vw, 1.25rem); }
@@ -140,7 +209,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 }
 
 /* ---------- destinations ---------- */
-.destinations { background: var(--navy-800); }
+.destinations { background: rgba(12, 18, 40, .68); }
 .dest {
   border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.1);
   background: rgba(255,255,255,.04); transition: transform .25s cubic-bezier(.2,.8,.3,1);
@@ -209,8 +278,36 @@ footer {
 body:has(.sticky-bar) footer { padding-bottom: 6rem; }
 @media (min-width: 768px) { .sticky-bar { display: none; } body:has(.sticky-bar) footer { padding-bottom: 2.5rem; } }
 
-/* ---------- la salle ---------- */
-.room-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
-#app { position: relative; z-index: 1; }
-html[data-capability="full"] .hero { background: transparent; }
-html[data-capability="full"] .hero::after { opacity: 0; }
+/* ---------- profondeur ---------- */
+/* La perspective vit sur le conteneur : ce sont les enfants qui s'enfoncent. */
+.stage { perspective: 1200px; perspective-origin: 50% 42%; }
+.deep { perspective: 1100px; perspective-origin: 50% -10%; margin-top: 2.5rem; }
+[data-recede] { will-change: transform, opacity; }
+[data-arrive] { will-change: transform, opacity; }
+/* Posé par le script seulement : sans lui, rien n'est caché. */
+html.motion-on [data-arrive] { opacity: 0; }
+
+/* ---------- verre ---------- */
+.glass {
+  position: relative;
+  background: linear-gradient(152deg,
+    rgba(255, 255, 255, .22), rgba(255, 255, 255, .065) 44%, rgba(245, 180, 26, .13));
+  border: 1px solid rgba(255, 255, 255, .26);
+  box-shadow:
+    0 32px 64px -26px rgba(0, 0, 0, .9),
+    0 0 46px -14px rgba(245, 180, 26, .34),
+    inset 0 1px 0 rgba(255, 255, 255, .5),
+    inset 0 -1px 0 rgba(245, 180, 26, .22);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+/* Le flou coûte cher : c'est l'appareil jugé faible qui le perd, pas l'inverse. */
+html[data-capability="fallback"] .glass { backdrop-filter: none; }
+.glass::before {
+  content: ''; position: absolute; inset-inline: 14%; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: .6;
+}
+.card.glass:hover { border-color: rgba(245, 180, 26, .34); }
+/* `.glass` est déclaré après `.sheet` et lui imposait `position: relative`,
+   ce qui remettait les feuilles en colonne. On le reprend ici. */
+.stack .sheet { position: absolute; }
