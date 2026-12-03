@@ -208,3 +208,9 @@ footer {
 .sticky-bar .btn, .sticky-bar .btn-ghost { flex: 1; padding: .95rem .6rem; font-size: .9rem; }
 body:has(.sticky-bar) footer { padding-bottom: 6rem; }
 @media (min-width: 768px) { .sticky-bar { display: none; } body:has(.sticky-bar) footer { padding-bottom: 2.5rem; } }
+
+/* ---------- la salle ---------- */
+.room-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+#app { position: relative; z-index: 1; }
+html[data-capability="full"] .hero { background: transparent; }
+html[data-capability="full"] .hero::after { opacity: 0; }

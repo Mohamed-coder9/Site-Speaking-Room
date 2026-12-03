@@ -1,4 +1,4 @@
-import { detectCapability } from '../src/capability';
+import { detectCapability, probeFrameRate } from '../src/capability';
 
 type FakeOpts = {
   reducedMotion?: boolean;
@@ -50,4 +50,27 @@ test('appareil capable → complet', async () => {
 
 test('mémoire annoncée faible → repli même si WebGL répond', async () => {
   expect(await detectCapability(winWith({ webgl2: true, fps: 58, deviceMemory: 1 }))).toBe('fallback');
+});
+
+/** Fenêtre dont les premières images sont lentes (page en train de s'afficher)
+ *  puis qui atteint sa vitesse de croisière. */
+function winRamp(o: { slowFrames: number; slowFps: number; fastFps: number }): Window {
+  let clock = 0;
+  let seen = 0;
+  return {
+    performance: { now: () => clock },
+    requestAnimationFrame: (cb: (t: number) => void) => {
+      setTimeout(() => {
+        seen += 1;
+        clock += 1000 / (seen <= o.slowFrames ? o.slowFps : o.fastFps);
+        cb(clock);
+      }, 0);
+      return 0;
+    },
+  } as unknown as Window;
+}
+
+test('la sonde ignore les images de chauffe et mesure la vitesse de croisière', async () => {
+  const fps = await probeFrameRate(winRamp({ slowFrames: 8, slowFps: 15, fastFps: 60 }), 400);
+  expect(fps).toBeGreaterThan(45);
 });

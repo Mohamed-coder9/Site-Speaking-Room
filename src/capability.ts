@@ -4,6 +4,9 @@ export type Capability = 'full' | 'fallback';
 const MIN_FPS = 45;
 const MIN_DEVICE_MEMORY_GB = 2;
 const PROBE_MS = 500;
+/** Images écartées avant de compter : les premières mesurent l'affichage de la
+ *  page, pas la puissance de l'appareil, et condamneraient tout le monde au repli. */
+const WARMUP_FRAMES = 8;
 
 function hasWebGL2(win: Window): boolean {
   try {
@@ -18,9 +21,17 @@ function hasWebGL2(win: Window): boolean {
  *  présence de WebGL, qui démasque les navigateurs intégrés des réseaux sociaux. */
 export function probeFrameRate(win: Window, durationMs: number = PROBE_MS): Promise<number> {
   return new Promise((resolve) => {
-    const start = win.performance.now();
+    let warmup = WARMUP_FRAMES;
+    let start = 0;
     let frames = 0;
+
     const tick = (): void => {
+      if (warmup > 0) {
+        warmup -= 1;
+        start = win.performance.now();
+        win.requestAnimationFrame(tick);
+        return;
+      }
       frames += 1;
       const elapsed = win.performance.now() - start;
       if (elapsed >= durationMs) {
@@ -29,6 +40,7 @@ export function probeFrameRate(win: Window, durationMs: number = PROBE_MS): Prom
       }
       win.requestAnimationFrame(tick);
     };
+
     win.requestAnimationFrame(tick);
   });
 }
