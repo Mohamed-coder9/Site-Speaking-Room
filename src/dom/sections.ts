@@ -1,0 +1,184 @@
+import type { Site } from '../content';
+import { whatsappUrl } from '../content';
+
+const esc = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Les trois portes. Une porte dont la donnée manque n'est pas rendue :
+ *  jamais de lien mort (spec, Review Focus 1). */
+function doors(site: Site): string {
+  const wa = whatsappUrl(site.contact);
+  const out: string[] = [];
+  if (wa) {
+    out.push(
+      `<a class="btn" data-door="inscription" href="${esc(wa)}" target="_blank" rel="noopener">Je m'inscris</a>`,
+      `<a class="btn-ghost" data-door="contact" href="${esc(wa)}" target="_blank" rel="noopener">Nous écrire</a>`,
+    );
+  }
+  if (site.contact.address) {
+    out.push(`<a class="btn-ghost" data-door="local" href="#adresse">Passer au local</a>`);
+  }
+  return out.length ? `<div class="doors">${out.join('')}</div>` : '';
+}
+
+function hero(site: Site): string {
+  return `
+  <section class="hero" data-section="hero">
+    <div class="wrap">
+      <img class="hero-logo" src="/logos/speaking-room.png"
+           alt="Speaking Room" width="818" height="341" fetchpriority="high" />
+      <p class="kicker">Club d'anglais · Tous niveaux · Tout le monde est invité</p>
+      <h1>Ici, on parle anglais<br /><span class="shine">pour de vrai.</span></h1>
+      <p class="lead">Débutant ou pas, on te laisse parler dès le premier jour.
+        Et ça ne s'arrête pas à la salle : certification, bourse, départ.</p>
+      ${doors(site)}
+    </div>
+  </section>`;
+}
+
+function steps(site: Site): string {
+  const cards = site.steps
+    .map(
+      (s, i) => `
+      <article class="card">
+        <span class="num">${String(i + 1).padStart(2, '0')}</span>
+        <h3>${esc(s.title)}</h3>
+        <p>${esc(s.body)}</p>
+      </article>`,
+    )
+    .join('');
+  return `
+  <section data-section="steps">
+    <div class="wrap">
+      <p class="kicker">Comment ça marche</p>
+      <h2>Trois étapes,<br /><span class="shine">un seul chemin.</span></h2>
+      <div class="grid grid-3" style="margin-top:2.5rem">${cards}</div>
+    </div>
+  </section>`;
+}
+
+function offers(site: Site): string {
+  const label = { formation: 'Formation', certification: 'Certification' } as const;
+  const cards = site.offers
+    .map(
+      (o) => `
+      <article class="card">
+        <span class="tag">${label[o.kind]}</span>
+        <h3>${esc(o.name)}</h3>
+        <p>${esc(o.blurb)}</p>
+      </article>`,
+    )
+    .join('');
+  return `
+  <section data-section="offers">
+    <div class="wrap">
+      <p class="kicker">Ce que le club ouvre</p>
+      <h2>Formations <span class="shine">&amp; certifications.</span></h2>
+      <div class="grid grid-4" style="margin-top:2.5rem">${cards}</div>
+    </div>
+  </section>`;
+}
+
+function destinations(site: Site): string {
+  const cards = site.destinations
+    .map(
+      (d) => `
+      <article class="dest" data-destination="${esc(d.slug)}">
+        <span class="flag flag-${esc(d.slug)}" aria-hidden="true"></span>
+        <div class="name"><strong>${esc(d.name)}</strong><span>${esc(d.label)}</span></div>
+      </article>`,
+    )
+    .join('');
+  return `
+  <section class="destinations" data-section="destinations">
+    <div class="wrap">
+      <p class="kicker">Bourses d'études</p>
+      <h2>Six pays.<br /><span class="shine">Un seul dossier à monter.</span></h2>
+      <p class="lead">On t'accompagne du niveau d'anglais jusqu'au dossier de candidature.
+        C'est là que tout ce qu'on fait en salle sert vraiment.</p>
+      <div class="grid grid-6" style="margin-top:2.5rem">${cards}</div>
+    </div>
+  </section>`;
+}
+
+/** Rendue seulement s'il existe de vrais témoignages. On n'en invente pas. */
+function testimonials(site: Site): string {
+  if (site.testimonials.length === 0) return '';
+  const cards = site.testimonials
+    .map(
+      (t) => `
+      <article class="card">
+        <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+        <blockquote>${esc(t.quote)}</blockquote>
+        <div class="who"><strong>${esc(t.name)}</strong><span>${esc(t.role)}</span></div>
+      </article>`,
+    )
+    .join('');
+  return `
+  <section data-section="testimonials">
+    <div class="wrap">
+      <p class="kicker">Ils sont passés par là</p>
+      <h2>Ce qu'en disent <span class="shine">les membres.</span></h2>
+      <div class="grid grid-3" style="margin-top:2.5rem">${cards}</div>
+    </div>
+  </section>`;
+}
+
+function cta(site: Site): string {
+  const d = doors(site);
+  const fallbackNote = d
+    ? ''
+    : `<p class="pending">Les coordonnées du club seront ajoutées ici dès qu'elles seront fournies.</p>`;
+  return `
+  <section class="cta" data-section="cta">
+    <div class="wrap">
+      <img class="cta-logo" src="/logos/speaking-room.png" alt="" width="818" height="341" loading="lazy" />
+      <h2>Viens parler.<br /><span class="shine">On t'attend.</span></h2>
+      <p class="lead">Pas de test d'entrée. Pas de niveau minimum.
+        Tu viens, tu t'assois, tu parles.</p>
+      ${d}${fallbackNote}
+    </div>
+  </section>`;
+}
+
+/** Rendue seulement si l'adresse existe (spec, Review Focus 1). */
+function address(site: Site): string {
+  const { address: addr, hours } = site.contact;
+  if (!addr) return '';
+  return `
+  <section id="adresse" data-section="address">
+    <div class="wrap">
+      <p class="kicker">Nous trouver</p>
+      <h2>Le local.</h2>
+      <p class="lead">${esc(addr)}${hours ? `<br />${esc(hours)}` : ''}</p>
+    </div>
+  </section>`;
+}
+
+function footer(): string {
+  return `
+  <footer>
+    <div class="wrap foot-row">
+      <img src="/logos/speaking-room.png" alt="Speaking Room" width="818" height="341"
+           style="width:132px" loading="lazy" />
+      <small>&copy; Speaking Room</small>
+      <div class="partner">
+        <span>Partenaire</span>
+        <img src="/logos/balys-group.png" alt="Baly's Group" width="874" height="552" loading="lazy" />
+      </div>
+    </div>
+  </footer>`;
+}
+
+export function renderSections(root: HTMLElement, site: Site): void {
+  root.innerHTML = [
+    hero(site),
+    steps(site),
+    offers(site),
+    destinations(site),
+    testimonials(site),
+    cta(site),
+    address(site),
+    footer(),
+  ].join('');
+}
