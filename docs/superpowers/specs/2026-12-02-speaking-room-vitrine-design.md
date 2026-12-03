@@ -1,0 +1,198 @@
+# Speaking Room — site vitrine
+
+**Date :** 2026-12-02
+**État :** validé par le client le 2026-12-03
+
+---
+
+## 1. Intention
+
+Speaking Room est un club d'apprentissage de l'anglais. Le site a **un seul but : transformer un visiteur en membre.**
+
+Trois portes, toutes ouvertes à tout le monde, sans public privilégié — étudiant, adulte qui travaille, grand débutant ou déjà à l'aise :
+
+1. **s'inscrire**
+2. **contacter le club**
+3. **passer au local**
+
+Le club n'est pas qu'une salle de conversation. C'est une porte de sortie : l'anglais est le moyen, la destination est une certification puis une bourse d'études à l'étranger. Le site doit raconter ce chemin :
+
+> **on parle → on se certifie → on part**
+
+Deux sentiments à produire en même temps, et c'est toute la difficulté :
+
+- **personne ne sera jugé ici** (sinon le débutant ne pousse pas la porte) ;
+- **ça mène quelque part de sérieux** (sinon la promesse de bourse n'est pas crédible).
+
+## 2. Objectifs
+
+- Le visiteur comprend en moins de dix secondes ce qu'est le club et ce qu'il peut en obtenir.
+- Les trois actions sont atteignables à tout moment, sur ordinateur comme sur téléphone.
+- Le site est mémorable : on doit avoir envie d'en parler à quelqu'un. Un site vitrine ordinaire ne suffit pas.
+- Il tient sur un téléphone de milieu de gamme en données mobiles.
+
+## 3. Non-objectifs
+
+- Pas d'inscription en ligne avec compte, espace membre, paiement ou suivi de progression. C'est une vitrine.
+- Pas de blog, pas de catalogue de cours, pas de calendrier de séances.
+- Pas de multilingue au lancement.
+- **Les tarifs ne sont pas affichés** (décision du client, 2026-12-02). Le site présente l'offre ; le prix se discute au contact.
+
+## 4. Anti-objectifs
+
+Ce qui ferait échouer le projet même s'il fonctionne techniquement :
+
+- **Que le site ait l'air d'un modèle.** Le client a explicitement écarté les sites vitrines classiques et les esthétiques plates et illustrées (références type Duolingo rejetées le 2026-12-02).
+- **Qu'un grand débutant se sente intimidé** et n'ose pas entrer.
+- **Que ça rame ou que ça chauffe sur un téléphone Android de milieu de gamme.** Un effet magnifique qui saccade est pire qu'une page sobre.
+- Que le visiteur perde le contrôle du défilement ou ne sache plus où il en est.
+
+## 5. Contraintes
+
+| Contrainte | Détail |
+|---|---|
+| Public | Tout le monde, tous niveaux, pas de segmentation |
+| Langue | Français, avec des touches d'anglais assumées dans les titres et accroches |
+| Identité | Imposée par le logo : bleu nuit + or, lettres en relief, brillant |
+| Logos | `assets/logos/speaking-room.png` et `balys-group.png` (fonds détourés, transparents) |
+| Réseau | Visiteurs majoritairement en données mobiles — le poids est un sujet de premier ordre |
+| Appareils | Android milieu de gamme fréquent ; pas de GPU puissant garanti |
+| Pas de vidéo filmée | Le client ne filmera pas le local, qu'il ne juge pas assez photogénique |
+| Outils absents | Ni Blender, ni ffmpeg, ni générateur d'images/vidéo. Node 24 et Python 3.14 présents |
+
+## 6. Approches envisagées
+
+Le cœur du site est une scène : **le visiteur entre dans la Speaking Room en scrollant.** Trois façons de la fabriquer ont été étudiées.
+
+### A. Séquence d'images pré-rendues sur canvas
+
+La technique d'Apple : 120 à 350 images fixes dessinées une par une dans un `canvas`, pilotées par la position du scroll.
+
+- **Pour :** lumière riche (rendu hors ligne, ray tracing), rendu identique partout, pas de GPU 3D requis à l'exécution.
+- **Contre :** plusieurs méga-octets à télécharger — rédhibitoire pour le public visé ; risque mémoire réel (décoder 150 images pleine résolution peut dépasser 1 Go et faire planter l'onglet sur mobile) ; **surtout, impossible à produire ici** : aucun moteur de rendu installé, et le contenu serait figé (changer un mot dans la salle imposerait de tout refabriquer).
+
+### B. Vidéo générée par IA, défilée au scroll
+
+- **Pour :** photoréalisme.
+- **Contre :** non productible dans cette session ; impossible d'y intégrer les vrais textes du club ; incohérence visuelle d'une scène à l'autre ; et faire avancer une vidéo avec `currentTime` au scroll est précisément ce qui provoque les saccades, particulièrement sur iOS.
+
+### C. Scène 3D temps réel en WebGL — **retenue**
+
+Le navigateur construit la salle à la volée : géométrie, lumière, matière. Le scroll pilote l'avancée dans la pièce.
+
+- **Pour :** rien à télécharger hormis le code (quelques centaines de kilo-octets contre plusieurs méga-octets) ; contenu modifiable en éditant une ligne ; le défilement reste réversible et s'arrête exactement où l'on veut ; les panneaux d'avantages sont de vrais objets de la scène ; c'est la technique qu'emploient réellement les sites primés que le client a en tête.
+- **Contre :** le rendu ne sera pas photoréaliste. Ce sera une salle *dessinée* : lumière douce, matière, profondeur — élégante plutôt que photographique. Et il faut un repli pour les appareils faibles.
+
+**Choix du client, 2026-12-02 : approche C.**
+
+## 7. Ce qui est décidé
+
+### 7.1 La scène
+
+Le visiteur **entre dans une salle d'apprentissage** en scrollant. Déroulé :
+
+1. **Devant la porte** — le logo, la promesse, un appel à l'action. La salle se devine derrière.
+2. **On avance dans la pièce.** La caméra entre. Mouvement unique, court, **entièrement commandé par le pouce ou la molette du visiteur** — il avance à son rythme, il peut revenir en arrière. Ce n'est pas une promenade subie.
+3. **Les avantages du club sont dans la salle**, sur des panneaux qui s'éclairent au passage : ce qu'on y fait, les formations, les certifications, les bourses.
+4. **Au fond, des chaises.** Et une seule, éclairée, de face : **celle qui attend le visiteur.** C'est le point d'arrivée du scroll et le moment de l'appel à l'action final.
+
+> Le client a d'abord écarté les mouvements de caméra (2026-11-30), puis demandé explicitement cette entrée dans la salle (2026-12-02). La différence retenue : **un seul mouvement court que le visiteur commande**, et non une visite guidée imposée.
+
+### 7.2 Les effets
+
+- **Effets au curseur** : curseur personnalisé, boutons qui s'aimantent à l'approche, lumière qui suit le pointeur dans la scène.
+- **Scroll réactif** : le défilement pilote l'animation, dans les deux sens.
+- **Relief 3D hors de la scène** : cartes avec épaisseur et inclinaison au survol, blocs qui arrivent depuis la profondeur. Pas de parallaxe gratuite.
+
+### 7.3 Identité visuelle
+
+Bleu nuit et or, tirés du logo. Matière, lumière, profondeur. Registre premium et réaliste — **explicitement pas** l'esthétique plate et illustrée écartée par le client.
+
+### 7.4 Contenu de l'offre
+
+- **Formations** — Speaking Room Formation, Baly's Group
+- **Certifications** — TOEFL, EFSET
+- **Bourses d'études** — Chine, Indonésie, Russie, France, Angleterre, Allemagne
+
+Sans tarifs affichés.
+
+### 7.5 Technique
+
+| Choix | Décision | Raison |
+|---|---|---|
+| Rendu 3D | **Three.js** | Standard de fait du WebGL, écosystème mature |
+| Défilement | **Lenis** (MIT) | Défilement lissé sans détourner le contrôle ; licence sans ambiguïté |
+| Build | **Vite + TypeScript** | Nécessaire pour empaqueter Three.js ; TypeScript pour tenir une scène 3D dans la durée |
+| Hébergement | Statique (Netlify, Vercel ou équivalent) | Aucun serveur à maintenir |
+| Contact | **Lien WhatsApp pré-rempli**, numéro en valeur de configuration unique | Pas de service de formulaire, pas de stockage, pas de mentions de données à gérer ; et c'est le canal réel de ce public |
+| Contenu | Un fichier de contenu unique (`content.ts`) | Les panneaux de la salle sont disposés **à partir des données**, jamais à la main : ajouter un pays ne doit pas obliger à refaire la géométrie |
+| Rendu du repli | **Playwright en tête libre, au moment du build** | Seule façon de produire l'image fixe depuis la scène sans Blender ; vérifié disponible (playwright 1.65) |
+
+> Ces choix techniques sont les miens, pas des décisions du client.
+> Vérifié le 2026-12-03 : le registre npm est joignable depuis cette machine (three 0.187.0, playwright 1.65.2). L'absence d'outils citée en §5 concerne les logiciels de création, pas l'installation de paquets.
+
+### 7.6 Performance et repli
+
+Règle : **la beauté ne passe jamais avant la fluidité.**
+
+- Détection des appareils faibles et de `prefers-reduced-motion`.
+- **Repli** : une image fixe de la salle, rendue en haute qualité depuis la scène elle-même, avec un défilement classique et les mêmes contenus. Personne ne voit une page cassée.
+- **Budget précisé :** moins de 500 Ko pour le premier affichage *y compris le repli* — coquille, textes, image de la salle, logo ré-encodé. La 3D (Three.js + Lenis, de l'ordre de 150 à 200 Ko compressés) n'est chargée **qu'après** la décision d'aptitude, et n'entre donc pas dans ce budget. Le logo actuel pèse 336 Ko à lui seul : il sera ré-encodé.
+- 60 images par seconde sur un Android de milieu de gamme en mode complet, ou bascule automatique vers le repli.
+- À tester sur un vrai téléphone, pas seulement en émulation.
+
+### 7.7 Frontière entre la scène et la page — *mon arbitrage*
+
+Le document pouvait se lire de deux façons : la salle est-elle toute la page, ou seulement son ouverture ? Je tranche ainsi :
+
+**La salle couvre le trajet, pas le site entier.** Elle occupe un segment épinglé en haut de la page : devant la porte → on avance → les panneaux d'avantages → la chaise qui attend. Ce segment se termine, et la page continue en HTML classique : témoignages, informations pratiques, pied de page.
+
+Raisons : c'est fidèle au « mouvement unique, court » décidé en §7.1 ; le repli reste une seule image au lieu d'une page entière à redessiner ; les textes des panneaux existent aussi en HTML, donc lisibles par les moteurs de recherche et les lecteurs d'écran ; et §7.2 prévoit déjà du relief « hors de la scène ».
+
+### 7.8 Autres arbitrages pris après relecture
+
+| Sujet | Décision | Raison |
+|---|---|---|
+| Ordre de construction | **Le repli d'abord**, la salle ensuite | Si une part importante du trafic arrive par les navigateurs intégrés de Facebook ou WhatsApp, où le WebGL est capricieux, le repli est l'expérience principale et non un cas limite. Il doit donc être beau en lui-même. |
+| Point de validation | **Une image fixe de la salle, validée avant toute chorégraphie** | Le client a approuvé une *technique*, pas encore une esthétique. C'est l'assurance la moins chère contre un rejet tardif. |
+| Panneaux | Disposés à partir du fichier de contenu | Voir §7.5 |
+| Polices et HDRI | Uniquement des ressources libres (SIL OFL, CC0, MIT), consignées dans le dépôt | L'or sans carte d'environnement rend comme du plastique jaune ; il faut une petite HDRI |
+| Mesure d'audience | **Aucune au lancement, donc aucun bandeau de consentement** | Un bandeau par-dessus le moment d'entrée abîmerait précisément ce que le site cherche à produire |
+| Accessibilité | Les trois portes atteignables au clavier ; curseur personnalisé et boutons aimantés conditionnés à la présence d'une souris ; contraste vérifié pour l'or | Plancher non négociable |
+| Tarifs | Les composants d'offre gardent un emplacement de prix inutilisé | Pour qu'un retour des tarifs soit une ligne à remplir, pas une refonte |
+
+## 8. Structure de la page (proposition à valider)
+
+L'architecture de contenu ci-dessous est **ma proposition**, pas une décision du client. Elle reprend ce qui a été validé sur le fond mais n'a pas encore été approuvée visuellement.
+
+1. Entrée dans la salle (scène 3D) — logo, promesse, appel à l'action
+2. Les trois étapes : on parle → on se certifie → on part
+3. Formations et certifications
+4. Bourses et destinations
+5. Témoignages de membres
+6. La chaise qui attend — appel à l'action final, adresse, contact
+7. Pied de page, mention du partenaire Baly's Group
+
+Sur téléphone : barre d'action fixée en bas de l'écran.
+
+## 9. Laissé au constructeur
+
+- Le détail de la géométrie, des matériaux et de l'éclairage de la salle.
+- Le choix des polices, dans le registre imposé par le logo.
+- Le découpage des composants et l'organisation des fichiers.
+- La courbe d'accélération du scroll et le calage précis des étapes.
+- Les textes exacts (propositions à faire valider).
+
+## 10. Questions ouvertes
+
+Classées par ce qu'elles coûtent si on se trompe. Seul le client peut y répondre.
+
+1. ~~Deux ou trois liens de sites de référence.~~ **Réglé le 2026-12-03 : le client n'en a aucun sous la main.** Le risque esthétique subsiste donc entier — il reste couvert par le point de validation de §7.8 : une image fixe de la salle, montrée et validée avant toute chorégraphie. Tant qu'elle n'est pas validée, on ne construit pas le scroll.
+2. **Le numéro WhatsApp**, et l'adresse du local avec les horaires. Sans eux, aucune des trois portes n'existe, et la chaise finale ne mène nulle part.
+3. **Témoignages et chiffres réels.** Si aucun n'existe, la section saute et la crédibilité passe par autre chose (organismes de certification, destinations). Cela change le nombre de panneaux dans la salle : à décider avant de disposer la pièce, pas après.
+4. **Le logo en vectoriel** (.ai, .svg, .eps ou .psd). Avec un fichier vectoriel, le logo devient un vrai objet en relief au-dessus de la porte. À partir d'une image de 818 pixels, je ne peux qu'imiter le relief — et c'est le tout premier regard du visiteur.
+5. **Par où arrivent les visiteurs** : WhatsApp, Facebook, Instagram, QR code, recherche Google ? S'ils arrivent par les navigateurs intégrés des réseaux sociaux, le WebGL y est capricieux et le repli devient l'expérience principale.
+6. **Une date de lancement**, s'il y en a une.
+7. ~~Baly's Group : partenaire ou programme du club ?~~ **Réglé le 2026-12-03 : partenaire extérieur.** Présenté comme tel, logo dans le pied de page. Reste à confirmer avec eux l'autorisation d'afficher leur marque.
+8. Nom de domaine et hébergement.
+9. Confirmation que « f » = FCFA (sans effet tant que les tarifs ne sont pas affichés).
