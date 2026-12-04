@@ -1,23 +1,170 @@
 /* Speaking Room — système visuel.
-   Toute la palette vit ici : la changer, c'est changer ce bloc. */
-:root {
-  --navy-950: #040714;
-  --navy-900: #070B1C;
-  --navy-800: #0C1228;
-  --navy-700: #141D3F;
-  --navy-600: #1E2B5C;
+   Tout commence par un thème : les composants plus bas ne connaissent que des
+   jetons (--bg, --ink, --glass-bg…). Changer de fond, c'est changer un bloc
+   [data-theme], jamais une règle de composant. */
+
+/* ---------- thème : ivoire (papier chaud) ---------- */
+:root,
+[data-theme='ivoire'] {
+  --bg: #F8F4EC;
+  --band: #FFFFFF;
+  --ink: #101733;
+  --ink-soft: #5C6684;
+  --gold: #E3A208;
+  --gold-light: #FFCB4D;
+  --gold-deep: #9A6A05;
+  --gold-text: #8A5E05;
+  --line: rgba(16, 23, 51, .12);
+
+  --hero-bg: radial-gradient(135% 92% at 50% -28%, #FFFFFF 0%, #FAF2E2 42%, #EBDCC2 100%);
+  --aurora:
+    radial-gradient(62vw 50vw at 84% 16%, rgba(227, 162, 8, .20), transparent 70%),
+    radial-gradient(58vw 48vw at 8% 60%, rgba(92, 126, 228, .16), transparent 70%),
+    radial-gradient(52vw 42vw at 72% 96%, rgba(227, 162, 8, .13), transparent 70%);
+  --orb-a: radial-gradient(circle, rgba(140, 170, 255, .38), transparent 68%);
+  --orb-b: radial-gradient(circle, rgba(255, 186, 48, .46), transparent 66%);
+  --orb-c: radial-gradient(circle, rgba(126, 156, 255, .32), transparent 66%);
+  --grid-a: rgba(176, 124, 4, .42);
+  --grid-b: rgba(16, 23, 51, .16);
+
+  --glass-bg: linear-gradient(152deg,
+    rgba(255, 255, 255, .94), rgba(255, 255, 255, .62) 46%, rgba(227, 162, 8, .15));
+  --glass-border: rgba(255, 255, 255, .95);
+  --glass-shadow:
+    0 30px 58px -26px rgba(16, 23, 51, .30),
+    0 0 44px -16px rgba(227, 162, 8, .40),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(227, 162, 8, .20),
+    inset 0 0 0 1px rgba(16, 23, 51, .07);
+  --glass-sheen: linear-gradient(118deg,
+    rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 32%, transparent 56%);
+  --glass-edge: inset 0 0 0 1px rgba(16, 23, 51, .07);
+
+  --btn-ink: #2A1C00;
+  --ghost-bg: rgba(16, 23, 51, .045);
+  --ghost-border: rgba(16, 23, 51, .2);
+  --footer-bg: #F1E9DA;
+}
+
+/* ---------- thème : ciel (bleu très clair) ---------- */
+[data-theme='ciel'] {
+  --bg: #EDF2FD;
+  --band: #FFFFFF;
+  --ink: #0B1430;
+  --ink-soft: #56618B;
+  --gold: #D89600;
+  --gold-light: #FFC95E;
+  --gold-deep: #8A5D00;
+  --gold-text: #7E5500;
+  --line: rgba(11, 20, 48, .12);
+
+  --hero-bg: radial-gradient(135% 92% at 50% -28%, #FFFFFF 0%, #EAF1FE 42%, #CFDDF8 100%);
+  --aurora:
+    radial-gradient(62vw 50vw at 84% 16%, rgba(216, 150, 0, .16), transparent 70%),
+    radial-gradient(58vw 48vw at 8% 58%, rgba(80, 118, 235, .22), transparent 70%),
+    radial-gradient(52vw 42vw at 70% 96%, rgba(120, 100, 235, .16), transparent 70%);
+  --orb-a: radial-gradient(circle, rgba(120, 155, 255, .46), transparent 68%);
+  --orb-b: radial-gradient(circle, rgba(255, 188, 60, .40), transparent 66%);
+  --orb-c: radial-gradient(circle, rgba(150, 130, 255, .36), transparent 66%);
+  --grid-a: rgba(170, 118, 0, .34);
+  --grid-b: rgba(60, 92, 200, .24);
+
+  --glass-bg: linear-gradient(152deg,
+    rgba(255, 255, 255, .95), rgba(255, 255, 255, .6) 46%, rgba(120, 150, 255, .16));
+  --glass-border: rgba(255, 255, 255, .96);
+  --glass-shadow:
+    0 30px 58px -26px rgba(11, 20, 48, .26),
+    0 0 44px -16px rgba(96, 130, 240, .42),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(120, 150, 255, .24),
+    inset 0 0 0 1px rgba(11, 20, 48, .07);
+
+  --ghost-bg: rgba(11, 20, 48, .045);
+  --ghost-border: rgba(11, 20, 48, .18);
+  --footer-bg: #E4EBFA;
+}
+
+/* ---------- thème : sable (crème ambrée) ---------- */
+[data-theme='sable'] {
+  --bg: #FFF5E4;
+  --band: #FFFCF6;
+  --ink: #121A36;
+  --ink-soft: #645A4E;
+  --gold: #D98A00;
+  --gold-light: #FFBE3D;
+  --gold-deep: #8E5A00;
+  --gold-text: #8A5400;
+  --line: rgba(18, 26, 54, .13);
+
+  --hero-bg: radial-gradient(135% 92% at 50% -28%, #FFFFFF 0%, #FFEFD0 42%, #FFDCA4 100%);
+  --aurora:
+    radial-gradient(62vw 50vw at 84% 16%, rgba(217, 138, 0, .26), transparent 70%),
+    radial-gradient(58vw 48vw at 8% 60%, rgba(96, 126, 220, .14), transparent 70%),
+    radial-gradient(52vw 42vw at 72% 96%, rgba(255, 150, 40, .18), transparent 70%);
+  --orb-a: radial-gradient(circle, rgba(255, 176, 60, .48), transparent 68%);
+  --orb-b: radial-gradient(circle, rgba(255, 140, 30, .40), transparent 66%);
+  --orb-c: radial-gradient(circle, rgba(130, 160, 255, .30), transparent 66%);
+  --grid-a: rgba(170, 108, 0, .42);
+  --grid-b: rgba(18, 26, 54, .15);
+
+  --glass-bg: linear-gradient(152deg,
+    rgba(255, 255, 255, .95), rgba(255, 252, 244, .6) 46%, rgba(217, 138, 0, .18));
+  --glass-border: rgba(255, 255, 255, .95);
+  --glass-shadow:
+    0 30px 58px -26px rgba(70, 44, 8, .28),
+    0 0 44px -16px rgba(217, 138, 0, .46),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(217, 138, 0, .26),
+    inset 0 0 0 1px rgba(70, 44, 8, .08);
+
+  --ghost-bg: rgba(18, 26, 54, .045);
+  --ghost-border: rgba(18, 26, 54, .18);
+  --footer-bg: #FBEBCF;
+}
+
+/* ---------- thème : nuit (le fond sombre d'origine) ---------- */
+[data-theme='nuit'] {
+  --bg: #070B1C;
+  --band: rgba(12, 18, 40, .68);
+  --ink: #F4F6FD;
+  --ink-soft: #98A3C9;
   --gold: #F5B41A;
   --gold-light: #FFD873;
   --gold-deep: #B57D06;
-  --orange: #F26A1B;
-  --ink: #F4F6FD;
-  --muted: #98A3C9;
-  --hairline: rgba(245, 180, 26, 0.16);
-  --card: linear-gradient(165deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
+  --gold-text: #F5B41A;
+  --line: rgba(245, 180, 26, .16);
 
+  --hero-bg: radial-gradient(135% 85% at 50% -20%, #141D3F 0%, #070B1C 48%, #040714 100%);
+  --aurora:
+    radial-gradient(62vw 50vw at 84% 18%, rgba(245, 180, 26, .11), transparent 70%),
+    radial-gradient(58vw 48vw at 10% 62%, rgba(72, 102, 222, .16), transparent 70%),
+    radial-gradient(52vw 42vw at 72% 94%, rgba(245, 180, 26, .08), transparent 70%);
+  --orb-a: radial-gradient(circle, rgba(42, 60, 128, .92), transparent 68%);
+  --orb-b: radial-gradient(circle, rgba(245, 180, 26, .40), transparent 64%);
+  --orb-c: radial-gradient(circle, rgba(94, 128, 255, .45), transparent 66%);
+  --grid-a: rgba(245, 180, 26, .26);
+  --grid-b: rgba(120, 146, 255, .18);
+
+  --glass-bg: linear-gradient(152deg,
+    rgba(255, 255, 255, .22), rgba(255, 255, 255, .065) 44%, rgba(245, 180, 26, .13));
+  --glass-border: rgba(255, 255, 255, .26);
+  --glass-shadow:
+    0 32px 64px -26px rgba(0, 0, 0, .9),
+    0 0 46px -14px rgba(245, 180, 26, .34),
+    inset 0 1px 0 rgba(255, 255, 255, .5),
+    inset 0 -1px 0 rgba(245, 180, 26, .22);
+  --glass-sheen: linear-gradient(118deg,
+    rgba(255, 255, 255, .26), rgba(255, 255, 255, .04) 34%, transparent 58%);
+
+  --btn-ink: #2A1C00;
+  --ghost-bg: rgba(255, 255, 255, .06);
+  --ghost-border: rgba(255, 255, 255, .2);
+  --footer-bg: #040714;
+}
+
+:root {
   --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --body: system-ui, -apple-system, 'Segoe UI', sans-serif;
-
   --pad: clamp(1.25rem, 5vw, 5rem);
   --maxw: 1180px;
 }
@@ -32,39 +179,30 @@ html { scroll-behavior: smooth; }
 
 body {
   font-family: var(--body);
-  background: var(--navy-900);
+  background: var(--bg);
   color: var(--ink);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-img { max-width: 100%; height: auto; display: block; }
-
+/* La lueur d'ensemble : sans rien à capter, une vitre n'est qu'un rectangle. */
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(62vw 50vw at 84% 18%, rgba(245, 180, 26, .11), transparent 70%),
-    radial-gradient(58vw 48vw at 10% 62%, rgba(72, 102, 222, .16), transparent 70%),
-    radial-gradient(52vw 42vw at 72% 94%, rgba(245, 180, 26, .08), transparent 70%);
+  background: var(--aurora);
 }
 
-:focus-visible {
-  outline: 3px solid var(--gold-light);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
+img { max-width: 100%; height: auto; display: block; }
+
+:focus-visible { outline: 3px solid var(--gold-deep); outline-offset: 3px; border-radius: 4px; }
 
 .wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad); }
-
 section { padding-block: clamp(3.5rem, 9vw, 7rem); position: relative; }
 
 .kicker {
   font: 700 clamp(.66rem, 1.4vw, .78rem)/1.5 var(--body);
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 1.1rem;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--gold-text); margin-bottom: 1.1rem;
 }
 @media (max-width: 480px) { .kicker { letter-spacing: .11em; } }
 
@@ -73,13 +211,15 @@ h1 { font-size: clamp(2.6rem, 8.5vw, 5.6rem); }
 h2 { font-size: clamp(1.9rem, 5vw, 3.2rem); line-height: 1.05; margin-bottom: 1rem; }
 h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 
-.lead { font-size: clamp(1rem, 1.8vw, 1.18rem); color: var(--muted); max-width: 46ch; }
+.lead { font-size: clamp(1rem, 1.8vw, 1.18rem); color: var(--ink-soft); max-width: 46ch; }
 
 .shine {
+  background: linear-gradient(180deg, var(--gold) 6%, var(--gold-deep) 92%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+[data-theme='nuit'] .shine {
   background: linear-gradient(180deg, var(--gold-light) 10%, var(--gold) 55%, var(--gold-deep) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  -webkit-background-clip: text; background-clip: text;
 }
 
 /* ---------- boutons ---------- */
@@ -92,13 +232,13 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 }
 .btn {
   background: linear-gradient(180deg, var(--gold-light), var(--gold));
-  color: #2A1C00;
-  box-shadow: 0 4px 0 var(--gold-deep), 0 12px 30px rgba(245, 180, 26, .28);
+  color: var(--btn-ink);
+  box-shadow: 0 4px 0 var(--gold-deep), 0 12px 30px rgba(227, 162, 8, .35);
 }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--gold-deep), 0 18px 40px rgba(245, 180, 26, .36); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--gold-deep), 0 18px 40px rgba(227, 162, 8, .45); }
 .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--gold-deep); }
-.btn-ghost { background: rgba(255,255,255,.06); color: var(--ink); border: 1px solid rgba(255,255,255,.2); }
-.btn-ghost:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); }
+.btn-ghost { background: var(--ghost-bg); color: var(--ink); border: 1px solid var(--ghost-border); }
+.btn-ghost:hover { transform: translateY(-2px); border-color: var(--gold); }
 .doors { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 
 /* ---------- héros ---------- */
@@ -106,80 +246,94 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
   position: relative; min-height: 100svh;
   display: flex; align-items: center;
   padding-block: clamp(4.5rem, 10vh, 6.5rem) clamp(3.5rem, 8vh, 5rem);
-  background:
-    radial-gradient(135% 85% at 50% -20%, var(--navy-700) 0%, var(--navy-900) 48%, var(--navy-950) 100%);
+  background: var(--hero-bg);
   overflow: hidden;
 }
 .hero-logo { width: clamp(180px, 30vw, 310px); margin-bottom: clamp(1.1rem, 2.6vw, 1.8rem);
-  filter: drop-shadow(0 20px 46px rgba(245, 180, 26, .32)); }
+  filter: drop-shadow(0 18px 38px rgba(227, 162, 8, .35)); }
 .hero h1 { font-size: clamp(2.3rem, 5.2vw, 4.1rem); margin-bottom: 1.1rem; }
 .hero .lead { font-size: clamp(1.05rem, 2vw, 1.25rem); }
 
 .hero-inner { display: grid; gap: clamp(2.2rem, 5vw, 4rem); align-items: center; width: 100%; }
 @media (min-width: 940px) { .hero-inner { grid-template-columns: 1.08fr .92fr; } }
 
-/* Les plans du fond. Aucun ne bouge à la même vitesse : c'est de là que
-   vient le relief, et non d'une scène en trois dimensions. */
+/* Les plans du fond : aucun ne bouge à la même vitesse. C'est de là que vient
+   le relief, et non d'une scène en trois dimensions. */
 .sky { position: absolute; inset: 0; pointer-events: none; }
 .orb { position: absolute; border-radius: 50%; filter: blur(80px); }
-.orb-a { width: 54vw; height: 54vw; left: -16vw; top: -20vw;
-  background: radial-gradient(circle, rgba(42, 60, 128, .92), transparent 68%); }
-.orb-b { width: 40vw; height: 40vw; right: -6vw; top: 8vh;
-  background: radial-gradient(circle, rgba(245, 180, 26, .40), transparent 64%); }
-/* Pile de lumière, posée exactement sous la pile de verre. */
-.orb-c { width: 30vw; height: 30vw; right: 6vw; top: 34vh; filter: blur(60px);
-  background: radial-gradient(circle, rgba(94, 128, 255, .45), transparent 66%); }
+.orb-a { width: 54vw; height: 54vw; left: -16vw; top: -20vw; background: var(--orb-a); }
+.orb-b { width: 40vw; height: 40vw; right: -6vw; top: 8vh; background: var(--orb-b); }
+.orb-c { width: 30vw; height: 30vw; right: 6vw; top: 34vh; filter: blur(60px); background: var(--orb-c); }
 
 .floor-box { position: absolute; inset-inline: -35%; bottom: -10%; height: 64%;
   perspective: 520px; perspective-origin: 50% 0%; }
 .floor {
   position: absolute; inset: 0;
   background-image:
-    linear-gradient(90deg, rgba(245, 180, 26, .26) 1px, transparent 1px),
-    linear-gradient(0deg, rgba(120, 146, 255, .18) 1px, transparent 1px);
+    linear-gradient(90deg, var(--grid-a) 1px, transparent 1px),
+    linear-gradient(0deg, var(--grid-b) 1px, transparent 1px);
   background-size: 96px 96px;
-  transform-origin: 50% 0%;
-  transform: rotateX(75deg);
+  transform-origin: 50% 0%; transform: rotateX(75deg);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
   mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
 }
 
-/* L'arc du logo, repris à l'échelle de la page. */
+/* L'arc du logo, repris à l'échelle de la page, et qui se trace au chargement. */
 .arc { position: absolute; inset-inline: 0; bottom: 6%; width: 100%; height: clamp(130px, 24vh, 250px); }
-.arc path { fill: none; stroke: var(--gold); stroke-width: 3; opacity: .45;
-  filter: drop-shadow(0 0 20px rgba(245, 180, 26, .6)); }
+.arc path {
+  fill: none; stroke: var(--gold); stroke-width: 3; opacity: .55;
+  filter: drop-shadow(0 0 20px rgba(227, 162, 8, .5));
+  stroke-dasharray: 1600; stroke-dashoffset: 1600;
+  animation: draw 2.4s .25s cubic-bezier(.2, .7, .2, 1) forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
 
 .scroll-hint {
   position: absolute; left: var(--pad); bottom: 1.4rem; z-index: 3;
-  display: flex; align-items: center; gap: .65rem; color: var(--muted);
+  display: flex; align-items: center; gap: .65rem; color: var(--ink-soft);
   font: 700 .62rem/1 var(--body); letter-spacing: .22em; text-transform: uppercase;
 }
 .scroll-hint i { display: block; width: 1px; height: 34px;
-  background: linear-gradient(var(--gold), transparent); }
+  background: linear-gradient(var(--gold), transparent);
+  animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 
-/* La pile de verre : trois feuilles inclinées dans le même plan. */
-/* Une seule perspective, aucun translateZ : la profondeur vient de l'échelle
-   et du décalage. Imbriquer les perspectives projetait les feuilles hors cadre. */
+/* Le texte du héros se lève à l'arrivée, ligne après ligne. */
+.hero-copy > * { animation: rise .75s cubic-bezier(.2, .8, .3, 1) both; }
+.hero-copy > *:nth-child(1) { animation-delay: .04s; }
+.hero-copy > *:nth-child(2) { animation-delay: .14s; }
+.hero-copy > *:nth-child(3) { animation-delay: .24s; }
+.hero-copy > *:nth-child(4) { animation-delay: .34s; }
+.hero-copy > *:nth-child(5) { animation-delay: .44s; }
+@keyframes rise { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+
+/* La pile de verre : une seule perspective, et un flottement qui ne s'arrête
+   jamais. `translate` est une propriété à part : elle n'écrase pas `transform`. */
 .stack { position: relative; height: clamp(215px, 34vw, 310px); perspective: 1100px; }
 .sheet {
   position: absolute; width: 65%; height: 46%;
   border-radius: 22px; padding: 1.25rem 1.4rem;
-  display: flex; flex-direction: column; justify-content: flex-end; gap: .4rem;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: .35rem;
 }
 .sheet strong { font-family: var(--display); font-weight: 800; letter-spacing: -.02em;
   font-size: clamp(1.05rem, 2.3vw, 1.45rem); }
 .sheet-tag { font: 700 .62rem/1 var(--body); letter-spacing: .18em;
-  text-transform: uppercase; color: var(--gold); }
-.sheet-a { left: 0;   top: 54%; z-index: 3; transform: rotateY(-19deg) rotateX(8deg) scale(1); }
-.sheet-b { left: 17%; top: 27%; z-index: 2; transform: rotateY(-19deg) rotateX(8deg) scale(.93); }
-.sheet-c { left: 34%; top: 0;   z-index: 1; transform: rotateY(-19deg) rotateX(8deg) scale(.86); }
-/* Le reflet oblique : c'est lui qui dit « vitre » et pas « carte sombre ». */
-.sheet::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(118deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .04) 34%, transparent 58%);
-}
+  text-transform: uppercase; color: var(--gold-text); }
+.sheet-a { left: 0;   top: 54%; z-index: 3; transform: rotateY(-19deg) rotateX(8deg) scale(1);
+  animation: float 7.5s ease-in-out infinite; }
+.sheet-b { left: 17%; top: 27%; z-index: 2; transform: rotateY(-19deg) rotateX(8deg) scale(.93);
+  animation: float 8.5s ease-in-out -2.4s infinite; }
+.sheet-c { left: 34%; top: 0;   z-index: 1; transform: rotateY(-19deg) rotateX(8deg) scale(.86);
+  animation: float 9.5s ease-in-out -4.8s infinite; }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -13px; } }
 
-/* ---------- grilles ---------- */
+.sheet::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit;
+  pointer-events: none; background: var(--glass-sheen);
+}
+.sheet > * { position: relative; z-index: 1; }
+
+/* ---------- grilles et cartes ---------- */
 .grid { display: grid; gap: clamp(.85rem, 1.6vw, 1.25rem); }
 .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
 .grid-4 { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); }
@@ -188,37 +342,26 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 @media (min-width: 980px) { .grid-6 { grid-template-columns: repeat(6, 1fr); } }
 
 .card {
-  background: var(--card);
-  border: 1px solid rgba(255,255,255,.1);
-  border-radius: 18px;
-  padding: clamp(1.4rem, 2.6vw, 1.9rem);
-  position: relative;
-  box-shadow: 0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
-  transition: transform .25s cubic-bezier(.2,.8,.3,1), border-color .25s;
+  border-radius: 18px; padding: clamp(1.4rem, 2.6vw, 1.9rem); position: relative;
+  transition: transform .25s cubic-bezier(.2,.8,.3,1), border-color .25s, box-shadow .25s;
 }
-.card:hover { transform: translateY(-5px); border-color: var(--hairline); }
-.card p { color: var(--muted); font-size: .96rem; margin-top: .55rem; }
+.card p { color: var(--ink-soft); font-size: .96rem; margin-top: .55rem; }
 .card .num {
   font-family: var(--display); font-size: 2.6rem; line-height: 1;
-  color: transparent; -webkit-text-stroke: 1.5px var(--gold); opacity: .75;
+  color: transparent; -webkit-text-stroke: 1.5px var(--gold); opacity: .8;
   display: block; margin-bottom: .9rem;
 }
-.tag {
-  font: 700 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase;
-  color: var(--gold); display: inline-block; margin-bottom: .7rem;
-}
+.tag { font: 700 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--gold-text); display: inline-block; margin-bottom: .7rem; }
 
-/* ---------- destinations ---------- */
-.destinations { background: rgba(12, 18, 40, .68); }
-.dest {
-  border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.1);
-  background: rgba(255,255,255,.04); transition: transform .25s cubic-bezier(.2,.8,.3,1);
-}
+/* ---------- bande des bourses ---------- */
+.destinations { background: var(--band); }
+.dest { border-radius: 14px; overflow: hidden; transition: transform .25s cubic-bezier(.2,.8,.3,1); }
 .dest:hover { transform: translateY(-5px); }
-.dest .flag { height: 78px; display: block; }
-.dest .name { padding: .85rem .95rem 1rem; }
-.dest .name strong { font: 700 1rem/1.2 var(--body); display: block; }
-.dest .name span { font-size: .74rem; color: var(--gold); }
+.dest .flag { height: 64px; display: block; }
+.dest .name { padding: .75rem .9rem .9rem; }
+.dest .name strong { font: 700 .95rem/1.2 var(--body); display: block; }
+.dest .name span { font-size: .72rem; color: var(--gold-text); }
 
 .flag-chine { background: linear-gradient(135deg, #DE2910, #9E1B0A); }
 .flag-indonesie { background: linear-gradient(180deg, #CE1126 50%, #F7F7F7 50%); }
@@ -234,45 +377,38 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 .flag-allemagne { background: linear-gradient(180deg, #111 33.3%, #D00 33.3% 66.6%, #FFCE00 66.6%); }
 
 /* ---------- témoignages ---------- */
-.quote-mark { font-family: var(--display); font-size: 3rem; line-height: .7; color: var(--gold); opacity: .6; }
+.quote-mark { font-family: var(--display); font-size: 3rem; line-height: .7; color: var(--gold); opacity: .7; }
 blockquote { font-size: 1.02rem; margin: .8rem 0 1.2rem; }
 .who strong { display: block; font-size: .95rem; }
-.who span { font-size: .8rem; color: var(--muted); }
+.who span { font-size: .8rem; color: var(--ink-soft); }
 
 /* ---------- appel final ---------- */
-.cta {
-  text-align: center;
-  background: radial-gradient(110% 80% at 50% 110%, var(--navy-600) 0%, var(--navy-900) 60%);
-  border-top: 1px solid var(--hairline);
-}
+.cta { text-align: center; border-top: 1px solid var(--line); }
 .cta .lead { margin-inline: auto; }
 .cta .doors { justify-content: center; }
 .cta-logo { width: clamp(180px, 32vw, 300px); margin: 0 auto 2rem;
-  filter: drop-shadow(0 14px 36px rgba(245,180,26,.3)); }
+  filter: drop-shadow(0 14px 36px rgba(227, 162, 8, .35)); }
 
 .pending {
-  margin-top: 2.25rem; font-size: .85rem; color: var(--muted);
-  border: 1px dashed rgba(255,255,255,.18); border-radius: 12px;
+  margin-top: 2.25rem; font-size: .85rem; color: var(--ink-soft);
+  border: 1px dashed var(--ghost-border); border-radius: 12px;
   padding: .85rem 1.1rem; display: inline-block;
 }
 
 /* ---------- pied de page ---------- */
-footer {
-  background: var(--navy-950); border-top: 1px solid rgba(255,255,255,.08);
-  padding-block: 2.5rem;
-}
+footer { background: var(--footer-bg); border-top: 1px solid var(--line); padding-block: 2.5rem; }
 .foot-row { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: space-between; }
-.foot-row small { color: var(--muted); font-size: .8rem; }
+.foot-row small { color: var(--ink-soft); font-size: .8rem; }
 .partner { display: flex; align-items: center; gap: .75rem; }
-.partner span { font: 700 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.partner span { font: 700 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
 .partner img { width: 104px; background: #fff; border-radius: 6px; padding: 5px 7px; }
 
 /* ---------- barre d'action mobile ---------- */
 .sticky-bar {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 50;
   display: flex; gap: .6rem; padding: .7rem .9rem calc(.7rem + env(safe-area-inset-bottom));
-  background: rgba(7, 11, 28, .92); backdrop-filter: blur(12px);
-  border-top: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px); border-top: 1px solid var(--line);
 }
 .sticky-bar .btn, .sticky-bar .btn-ghost { flex: 1; padding: .95rem .6rem; font-size: .9rem; }
 body:has(.sticky-bar) footer { padding-bottom: 6rem; }
@@ -290,24 +426,18 @@ html.motion-on [data-arrive] { opacity: 0; }
 /* ---------- verre ---------- */
 .glass {
   position: relative;
-  background: linear-gradient(152deg,
-    rgba(255, 255, 255, .22), rgba(255, 255, 255, .065) 44%, rgba(245, 180, 26, .13));
-  border: 1px solid rgba(255, 255, 255, .26);
-  box-shadow:
-    0 32px 64px -26px rgba(0, 0, 0, .9),
-    0 0 46px -14px rgba(245, 180, 26, .34),
-    inset 0 1px 0 rgba(255, 255, 255, .5),
-    inset 0 -1px 0 rgba(245, 180, 26, .22);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
   backdrop-filter: blur(18px) saturate(140%);
 }
 /* Le flou coûte cher : c'est l'appareil jugé faible qui le perd, pas l'inverse. */
-html[data-capability="fallback"] .glass { backdrop-filter: none; }
+html[data-capability='fallback'] .glass { backdrop-filter: none; }
 .glass::before {
   content: ''; position: absolute; inset-inline: 14%; top: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  opacity: .6;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .7;
 }
-.card.glass:hover { border-color: rgba(245, 180, 26, .34); }
+.card.glass:hover { transform: translateY(-5px); border-color: var(--gold); }
 /* `.glass` est déclaré après `.sheet` et lui imposait `position: relative`,
    ce qui remettait les feuilles en colonne. On le reprend ici. */
 .stack .sheet { position: absolute; }

@@ -105,8 +105,10 @@ function offers(site: Site): string {
   return `
   <section data-section="offers">
     <div class="wrap">
-      <p class="kicker">Ce que le club ouvre</p>
-      <h2>Formations <span class="shine">&amp; certifications.</span></h2>
+      <p class="kicker">Ce que le club t'apporte</p>
+      <h2>On te prépare,<br /><span class="shine">et on t'y emmène.</span></h2>
+      <p class="lead">Le TOEFL et l'EFSET ne sont pas des murs. Le club t'entraîne,
+        t'explique l'inscription et reste avec toi jusqu'au jour de l'examen.</p>
       <div class="grid grid-4 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;
@@ -125,10 +127,11 @@ function destinations(site: Site): string {
   return `
   <section class="destinations" data-section="destinations">
     <div class="wrap">
-      <p class="kicker">Bourses d'études</p>
-      <h2>Six pays.<br /><span class="shine">Un seul dossier à monter.</span></h2>
-      <p class="lead">On t'accompagne du niveau d'anglais jusqu'au dossier de candidature.
-        C'est là que tout ce qu'on fait en salle sert vraiment.</p>
+      <p class="kicker">Et après</p>
+      <h2>Des bourses, <span class="shine">quand c'est le moment.</span></h2>
+      <p class="lead">Partir étudier à l'étranger est une possibilité ouverte par nos
+        partenaires — pas une promesse du club. Quand ton niveau suit, on t'aide à y
+        voir clair sur le dossier et sur l'anglais qu'il demande.</p>
       <div class="grid grid-6 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;
@@ -208,8 +211,10 @@ export function renderSections(root: HTMLElement, site: Site): void {
     hero(site),
     steps(site),
     offers(site),
-    destinations(site),
     testimonials(site),
+    // Les bourses viennent après le club lui-même : c'est une porte qui
+    // s'ouvre ensuite, pas ce qu'on vend en premier.
+    destinations(site),
     cta(site),
     address(site),
     footer(),
