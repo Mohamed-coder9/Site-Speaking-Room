@@ -40,6 +40,7 @@
     rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 32%, transparent 56%);
   --glass-edge: inset 0 0 0 1px rgba(16, 23, 51, .07);
 
+  --shine-grad: linear-gradient(180deg, var(--gold) 6%, var(--gold-deep) 92%);
   --btn-ink: #2A1C00;
   --ghost-bg: rgba(16, 23, 51, .045);
   --ghost-border: rgba(16, 23, 51, .2);
@@ -156,6 +157,7 @@
   --glass-sheen: linear-gradient(118deg,
     rgba(255, 255, 255, .26), rgba(255, 255, 255, .04) 34%, transparent 58%);
 
+  --shine-grad: linear-gradient(180deg, var(--gold-light) 10%, var(--gold) 55%, var(--gold-deep) 100%);
   --btn-ink: #2A1C00;
   --ghost-bg: rgba(255, 255, 255, .06);
   --ghost-border: rgba(255, 255, 255, .2);
@@ -213,13 +215,11 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 
 .lead { font-size: clamp(1rem, 1.8vw, 1.18rem); color: var(--ink-soft); max-width: 46ch; }
 
-.shine {
-  background: linear-gradient(180deg, var(--gold) 6%, var(--gold-deep) 92%);
+/* Le dégradé est reporté sur chaque mot : une fois le titre découpé, les
+   enveloppes des mots sortent du découpage du parent et resteraient vides. */
+.shine, .shine .w-in {
+  background: var(--shine-grad);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-[data-theme='nuit'] .shine {
-  background: linear-gradient(180deg, var(--gold-light) 10%, var(--gold) 55%, var(--gold-deep) 100%);
-  -webkit-background-clip: text; background-clip: text;
 }
 
 /* ---------- boutons ---------- */
@@ -441,3 +441,98 @@ html[data-capability='fallback'] .glass { backdrop-filter: none; }
 /* `.glass` est déclaré après `.sheet` et lui imposait `position: relative`,
    ce qui remettait les feuilles en colonne. On le reprend ici. */
 .stack .sheet { position: absolute; }
+
+/* ---------- jauge de lecture ---------- */
+.progress {
+  position: fixed; inset-inline: 0; top: 0; height: 3px; z-index: 60;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-light));
+  transform-origin: 0 50%; scale: 0 1; will-change: scale;
+  box-shadow: 0 0 14px rgba(217, 138, 0, .55);
+}
+
+/* ---------- révélation mot à mot ---------- */
+[data-word] {
+  display: inline-block; overflow: hidden; vertical-align: top;
+  padding-bottom: .14em; margin-bottom: -.14em;
+}
+.w-in { display: inline-block; will-change: transform, opacity; }
+html.motion-on [data-reveal] .w-in { opacity: 0; }
+html.motion-on [data-reveal].is-in .w-in {
+  animation: word-in .85s cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+@keyframes word-in {
+  from { opacity: 0; translate: 0 105%; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+/* ---------- bandeau défilant ---------- */
+.marquee {
+  overflow: hidden; padding-block: clamp(.9rem, 2.2vw, 1.5rem);
+  border-block: 1px solid var(--line);
+  background: color-mix(in srgb, var(--band) 55%, transparent);
+}
+.marquee-row { display: flex; align-items: center; width: max-content; animation: slide 28s linear infinite; }
+.marquee-row > * { margin-right: clamp(1.1rem, 2.4vw, 2.2rem); }
+.marquee span {
+  font-family: var(--display); font-weight: 800; letter-spacing: -.02em;
+  font-size: clamp(1.25rem, 3.2vw, 2.3rem); color: var(--ink); white-space: nowrap;
+}
+.marquee span:nth-child(4n + 1) { color: transparent; -webkit-text-stroke: 1.4px var(--gold); }
+.marquee b { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); flex: none; }
+@keyframes slide { to { translate: -50% 0; } }
+.marquee:hover .marquee-row { animation-play-state: paused; }
+
+/* ---------- vie permanente du décor ---------- */
+.floor { animation: drift 16s linear infinite; }
+@keyframes drift { to { background-position: 0 96px; } }
+
+.arc .spark {
+  stroke: var(--gold-light); stroke-width: 5; opacity: .95;
+  stroke-dasharray: 70 1530; stroke-dashoffset: 1600;
+  animation: run 6.5s 2.6s cubic-bezier(.5, 0, .5, 1) infinite;
+  filter: drop-shadow(0 0 12px var(--gold));
+}
+@keyframes run { to { stroke-dashoffset: 0; } }
+
+.sheet::after { background-size: 250% 100%; animation: sweep 7.5s ease-in-out infinite; }
+@keyframes sweep { 0%, 62% { background-position: 135% 0; } 100% { background-position: -35% 0; } }
+
+/* ---------- curseur maison ---------- */
+@media (pointer: fine) { html.has-cursor, html.has-cursor * { cursor: none; } }
+.cursor-dot, .cursor-halo {
+  position: fixed; top: 0; left: 0; z-index: 90; pointer-events: none;
+  border-radius: 50%; translate: -200px -200px;
+}
+.cursor-dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--ink); }
+.cursor-halo {
+  width: 40px; height: 40px; margin: -20px 0 0 -20px;
+  border: 1.5px solid var(--gold);
+  background: radial-gradient(circle, rgba(217, 138, 0, .16), transparent 70%);
+  transition: width .25s, height .25s, margin .25s, background .25s, border-color .25s;
+}
+.cursor-halo.is-over {
+  width: 74px; height: 74px; margin: -37px 0 0 -37px;
+  background: radial-gradient(circle, rgba(217, 138, 0, .3), transparent 72%);
+}
+
+/* ---------- brillance et inclinaison au pointeur ---------- */
+[data-tilt][data-settled='1'] { transition: transform .4s cubic-bezier(.2, .8, .3, 1); }
+[data-tilt]::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 255, 255, .6), transparent 62%);
+  opacity: 0; transition: opacity .3s;
+}
+[data-tilt]:hover::after { opacity: 1; }
+[data-magnet] { transition: translate .35s cubic-bezier(.2, .8, .3, 1); }
+
+/* Sur un écran étroit les feuilles se chevauchent trop et mangent le texte
+   de celle du dessous : on les écarte et on les aplatit. */
+@media (max-width: 620px) {
+  .stack { height: clamp(250px, 68vw, 330px); }
+  .sheet { width: 74%; height: 40%; }
+  .sheet-a { top: 60%; }
+  .sheet-b { top: 30%; }
+  .sheet-c { top: 0; }
+}

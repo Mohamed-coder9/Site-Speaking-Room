@@ -1,15 +1,51 @@
-import { arriveAt, parallax, recedeAt, scrollOut, viewProgress } from './depth';
+import { arriveAt, pageProgress, parallax, recedeAt, scrollOut, viewProgress } from './depth';
+import { splitWords } from './text';
 
 /**
- * Branche la profondeur sur le document. Rien ici ne décide d'une valeur :
+ * Branche le mouvement sur le document. Rien ici ne décide d'une valeur :
  * tout vient de `depth.ts`. Ce fichier ne fait que lire le scroll et écrire
  * des transformations — jamais de mise en page, donc jamais de saccade.
  */
 export function mountMotion(root: HTMLElement, win: Window): () => void {
-  // Le mouvement est un supplément. Qui n'en veut pas voit la page posée.
-  if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const doc = root.ownerDocument;
+  const reduced = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Les titres se découpent toujours : sans mouvement, ils arrivent d'un bloc,
+  // mais le texte lu à voix haute reste le même dans les deux cas.
+  const headings = [...root.querySelectorAll<HTMLElement>('[data-reveal]')];
+  headings.forEach(splitWords);
+
+  const Observer = (win as Window & { IntersectionObserver?: typeof IntersectionObserver })
+    .IntersectionObserver;
+
+  if (typeof Observer === 'function') {
+    const seen = new Observer(
+      (entries: IntersectionObserverEntry[]) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          seen.unobserve(entry.target);
+        }
+      },
+      // Seuil zéro : un titre franchi d'un bond pendant un scroll violent doit
+      // quand même s'allumer, sinon il reste invisible pour toujours.
+      { threshold: 0, rootMargin: '0px 0px -8% 0px' },
+    );
+    headings.forEach((h) => {
+      // Déjà passé au-dessus au chargement (lien d'ancre, retour arrière) :
+      // on ne l'anime pas, on le montre.
+      if (h.getBoundingClientRect().top < win.innerHeight) h.classList.add('is-in');
+      seen.observe(h);
+    });
+  } else {
+    headings.forEach((h) => h.classList.add('is-in'));
+  }
+
+  // Le mouvement au scroll est un supplément. Qui n'en veut pas voit la page posée.
+  if (reduced) return () => {};
 
   const recede = root.querySelector<HTMLElement>('[data-recede]');
+  const bar = root.querySelector<HTMLElement>('[data-progress]');
   const layers = [...root.querySelectorAll<HTMLElement>('[data-parallax]')];
   const groups = [...root.querySelectorAll<HTMLElement>('[data-arrive-group]')].map((el) => ({
     el,
@@ -17,7 +53,7 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
   }));
 
   // Posé seulement maintenant : sans script, rien ne doit être caché.
-  root.ownerDocument.documentElement.classList.add('motion-on');
+  doc.documentElement.classList.add('motion-on');
 
   let frame = 0;
 
@@ -25,6 +61,11 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
     frame = 0;
     const vh = win.innerHeight;
     const out = scrollOut(win.scrollY, vh);
+
+    if (bar) {
+      const p = pageProgress(win.scrollY, doc.documentElement.scrollHeight, vh);
+      bar.style.scale = `${p.toFixed(4)} 1`;
+    }
 
     if (recede) {
       const { z, opacity, blur } = recedeAt(out);
@@ -43,8 +84,25 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
       const p = viewProgress(rect.top, rect.height, vh);
       items.forEach((item, i) => {
         const { z, y, rotX, opacity } = arriveAt(p, i, items.length);
+
+        // Une fois la carte posée, elle appartient au curseur : le scroll
+        // cesse d'écrire sa transformation, sinon les deux se battraient.
+        if (opacity >= 1) {
+          if (item.dataset.settled !== '1') {
+            item.dataset.settled = '1';
+            item.style.transform = '';
+            item.style.opacity = '1';
+          }
+          return;
+        }
+        item.dataset.settled = '';
+
+        // Un soupçon de rotation latérale alternée : les cartes arrivent en
+        // éventail plutôt qu'en rang d'oignons.
+        const sway = (i % 2 === 0 ? 1 : -1) * rotX * 0.55;
         item.style.transform =
-          `translate3d(0, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg)`;
+          `translate3d(0, ${y.toFixed(1)}px, ${z.toFixed(1)}px) ` +
+          `rotateX(${rotX.toFixed(2)}deg) rotateY(${sway.toFixed(2)}deg)`;
         item.style.opacity = opacity.toFixed(3);
       });
     }

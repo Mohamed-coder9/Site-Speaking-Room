@@ -60,3 +60,11 @@ export function arriveAt(
 export function parallax(p: number, depth: number): number {
   return nz(-140 * clamp01(p) * depth);
 }
+
+/** Avancée dans la page entière, pour la jauge en haut de l'écran.
+ *  Une page qui tient dans l'écran n'a rien à mesurer : elle rend 0. */
+export function pageProgress(scrollY: number, scrollHeight: number, viewportHeight: number): number {
+  const travel = scrollHeight - viewportHeight;
+  if (travel <= 0) return 0;
+  return clamp01(scrollY / travel);
+}

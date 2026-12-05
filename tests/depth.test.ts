@@ -1,4 +1,4 @@
-import { arriveAt, parallax, recedeAt, scrollOut, viewProgress } from '../src/dom/depth';
+import { arriveAt, pageProgress, parallax, recedeAt, scrollOut, viewProgress } from '../src/dom/depth';
 
 test('la progression vaut 0 sous l’écran, 1 une fois passée au-dessus', () => {
   expect(viewProgress(800, 400, 800)).toBe(0);
@@ -38,4 +38,11 @@ test('les cartes arrivent en cascade, la première en tête', () => {
 test('une couche sans profondeur ne bouge pas, une couche lointaine bouge plus', () => {
   expect(parallax(1, 0)).toBe(0);
   expect(Math.abs(parallax(1, 1))).toBeGreaterThan(Math.abs(parallax(1, 0.3)));
+});
+
+test('la jauge de page va de 0 à 1 et ne divise jamais par zéro', () => {
+  expect(pageProgress(0, 3000, 800)).toBe(0);
+  expect(pageProgress(2200, 3000, 800)).toBe(1);
+  expect(pageProgress(400, 3000, 800)).toBeCloseTo(0.1818, 3);
+  expect(pageProgress(100, 800, 800)).toBe(0);
 });

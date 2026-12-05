@@ -11,12 +11,12 @@ function doors(site: Site): string {
   const out: string[] = [];
   if (wa) {
     out.push(
-      `<a class="btn" data-door="inscription" href="${esc(wa)}" target="_blank" rel="noopener">Je m'inscris</a>`,
-      `<a class="btn-ghost" data-door="contact" href="${esc(wa)}" target="_blank" rel="noopener">Nous écrire</a>`,
+      `<a class="btn" data-magnet data-door="inscription" href="${esc(wa)}" target="_blank" rel="noopener">Je m'inscris</a>`,
+      `<a class="btn-ghost" data-magnet data-door="contact" href="${esc(wa)}" target="_blank" rel="noopener">Nous écrire</a>`,
     );
   }
   if (site.contact.address) {
-    out.push(`<a class="btn-ghost" data-door="local" href="#adresse">Passer au local</a>`);
+    out.push(`<a class="btn-ghost" data-magnet data-door="local" href="#adresse">Passer au local</a>`);
   }
   return out.length ? `<div class="doors">${out.join('')}</div>` : '';
 }
@@ -24,7 +24,7 @@ function doors(site: Site): string {
 /** Tant que le club n'a pas donné son numéro, l'en-tête n'est pas muet pour
  *  autant : il envoie vers le parcours. Un lien interne n'est jamais mort. */
 function discover(): string {
-  return `<div class="doors"><a class="btn-ghost" href="#parcours">Découvrir le club</a></div>`;
+  return `<div class="doors"><a class="btn-ghost" data-magnet href="#parcours">Découvrir le club</a></div>`;
 }
 
 /**
@@ -42,6 +42,7 @@ function hero(site: Site): string {
       <div class="floor-box" data-parallax="0.55"><div class="floor"></div></div>
       <svg class="arc" data-parallax="0.85" viewBox="0 0 1200 240" preserveAspectRatio="none" focusable="false">
         <path d="M-40 214 C 320 84, 880 84, 1240 214" />
+        <path class="spark" d="M-40 214 C 320 84, 880 84, 1240 214" />
       </svg>
     </div>
 
@@ -51,7 +52,7 @@ function hero(site: Site): string {
           <img class="hero-logo" src="/logos/speaking-room.png"
                alt="Speaking Room" width="818" height="341" fetchpriority="high" />
           <p class="kicker">Club d'anglais · Tous niveaux · Tout le monde est invité</p>
-          <h1>Ici, on parle anglais<br /><span class="shine">pour de vrai.</span></h1>
+          <h1 data-reveal>Ici, on parle anglais<br /><span class="shine">pour de vrai.</span></h1>
           <p class="lead">Débutant ou pas, on te laisse parler dès le premier jour.
             Et ça ne s'arrête pas à la salle : certification, bourse, départ.</p>
           ${doors(site) || discover()}
@@ -69,11 +70,20 @@ function hero(site: Site): string {
   </section>`;
 }
 
+
+/** Un bandeau qui ne s'arrête jamais : il donne le pouls de la page entre
+ *  deux blocs, et il porte les touches d'anglais du club. */
+function marquee(): string {
+  const words = ['Speak up', 'On parle', 'Get certified', 'On se certifie', 'Fly', 'On part'];
+  const group = words.map((w) => `<span>${esc(w)}</span><b aria-hidden="true"></b>`).join('');
+  return `<div class="marquee" aria-hidden="true"><div class="marquee-row">${group}${group}</div></div>`;
+}
+
 function steps(site: Site): string {
   const cards = site.steps
     .map(
       (s, i) => `
-      <article class="card glass" data-arrive>
+      <article class="card glass" data-arrive data-tilt>
         <span class="num">${String(i + 1).padStart(2, '0')}</span>
         <h3>${esc(s.title)}</h3>
         <p>${esc(s.body)}</p>
@@ -84,7 +94,7 @@ function steps(site: Site): string {
   <section id="parcours" data-section="steps">
     <div class="wrap">
       <p class="kicker">Comment ça marche</p>
-      <h2>Trois étapes,<br /><span class="shine">un seul chemin.</span></h2>
+      <h2 data-reveal>Trois étapes,<br /><span class="shine">un seul chemin.</span></h2>
       <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;
@@ -95,7 +105,7 @@ function offers(site: Site): string {
   const cards = site.offers
     .map(
       (o) => `
-      <article class="card glass" data-arrive>
+      <article class="card glass" data-arrive data-tilt>
         <span class="tag">${label[o.kind]}</span>
         <h3>${esc(o.name)}</h3>
         <p>${esc(o.blurb)}</p>
@@ -106,7 +116,7 @@ function offers(site: Site): string {
   <section data-section="offers">
     <div class="wrap">
       <p class="kicker">Ce que le club t'apporte</p>
-      <h2>On te prépare,<br /><span class="shine">et on t'y emmène.</span></h2>
+      <h2 data-reveal>On te prépare,<br /><span class="shine">et on t'y emmène.</span></h2>
       <p class="lead">Le TOEFL et l'EFSET ne sont pas des murs. Le club t'entraîne,
         t'explique l'inscription et reste avec toi jusqu'au jour de l'examen.</p>
       <div class="grid grid-4 deep" data-arrive-group>${cards}</div>
@@ -118,7 +128,7 @@ function destinations(site: Site): string {
   const cards = site.destinations
     .map(
       (d) => `
-      <article class="dest glass" data-destination="${esc(d.slug)}" data-arrive>
+      <article class="dest glass" data-destination="${esc(d.slug)}" data-arrive data-tilt>
         <span class="flag flag-${esc(d.slug)}" aria-hidden="true"></span>
         <div class="name"><strong>${esc(d.name)}</strong><span>${esc(d.label)}</span></div>
       </article>`,
@@ -128,7 +138,7 @@ function destinations(site: Site): string {
   <section class="destinations" data-section="destinations">
     <div class="wrap">
       <p class="kicker">Et après</p>
-      <h2>Des bourses, <span class="shine">quand c'est le moment.</span></h2>
+      <h2 data-reveal>Des bourses, <span class="shine">quand c'est le moment.</span></h2>
       <p class="lead">Partir étudier à l'étranger est une possibilité ouverte par nos
         partenaires — pas une promesse du club. Quand ton niveau suit, on t'aide à y
         voir clair sur le dossier et sur l'anglais qu'il demande.</p>
@@ -143,7 +153,7 @@ function testimonials(site: Site): string {
   const cards = site.testimonials
     .map(
       (t) => `
-      <article class="card glass" data-arrive>
+      <article class="card glass" data-arrive data-tilt>
         <span class="quote-mark" aria-hidden="true">&ldquo;</span>
         <blockquote>${esc(t.quote)}</blockquote>
         <div class="who"><strong>${esc(t.name)}</strong><span>${esc(t.role)}</span></div>
@@ -154,7 +164,7 @@ function testimonials(site: Site): string {
   <section data-section="testimonials">
     <div class="wrap">
       <p class="kicker">Ils sont passés par là</p>
-      <h2>Ce qu'en disent <span class="shine">les membres.</span></h2>
+      <h2 data-reveal>Ce qu'en disent <span class="shine">les membres.</span></h2>
       <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;
@@ -169,7 +179,7 @@ function cta(site: Site): string {
   <section class="cta" data-section="cta">
     <div class="wrap">
       <img class="cta-logo" src="/logos/speaking-room.png" alt="" width="818" height="341" loading="lazy" />
-      <h2>Viens parler.<br /><span class="shine">On t'attend.</span></h2>
+      <h2 data-reveal>Viens parler.<br /><span class="shine">On t'attend.</span></h2>
       <p class="lead">Pas de test d'entrée. Pas de niveau minimum.
         Tu viens, tu t'assois, tu parles.</p>
       ${d}${fallbackNote}
@@ -185,7 +195,7 @@ function address(site: Site): string {
   <section id="adresse" data-section="address">
     <div class="wrap">
       <p class="kicker">Nous trouver</p>
-      <h2>Le local.</h2>
+      <h2 data-reveal>Le local.</h2>
       <p class="lead">${esc(addr)}${hours ? `<br />${esc(hours)}` : ''}</p>
     </div>
   </section>`;
@@ -208,13 +218,16 @@ function footer(): string {
 
 export function renderSections(root: HTMLElement, site: Site): void {
   root.innerHTML = [
+    `<div class="progress" data-progress aria-hidden="true"></div>`,
     hero(site),
     steps(site),
+    marquee(),
     offers(site),
     testimonials(site),
     // Les bourses viennent après le club lui-même : c'est une porte qui
     // s'ouvre ensuite, pas ce qu'on vend en premier.
     destinations(site),
+    marquee(),
     cta(site),
     address(site),
     footer(),
