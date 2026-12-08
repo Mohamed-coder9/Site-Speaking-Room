@@ -100,6 +100,10 @@ export const SITE: Site = {
 };
 
 export function whatsappUrl(c: Contact): string | null {
-  if (!c.whatsappE164) return null;
-  return `https://wa.me/${c.whatsappE164}?text=${encodeURIComponent(c.whatsappMessage)}`;
+  // wa.me n'accepte que des chiffres. Le numéro sera saisi à la main par
+  // quelqu'un qui ne lit pas ce fichier : on nettoie ici plutôt que d'espérer
+  // la bonne forme, parce que ce champ nourrit toutes les portes du site.
+  const digits = c.whatsappE164.replace(/\D/g, '');
+  if (!digits) return null;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(c.whatsappMessage)}`;
 }

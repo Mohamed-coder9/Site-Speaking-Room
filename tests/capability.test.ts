@@ -36,8 +36,8 @@ test('mouvement réduit demandé → repli', async () => {
   expect(await detectCapability(winWith({ reducedMotion: true }))).toBe('fallback');
 });
 
-test('pas de WebGL2 → repli', async () => {
-  expect(await detectCapability(winWith({ webgl2: false }))).toBe('fallback');
+test("WebGL n'entre plus en ligne de compte : il ne reste aucune 3D à servir", async () => {
+  expect(await detectCapability(winWith({ webgl2: false, fps: 58, deviceMemory: 4 }))).toBe('full');
 });
 
 test('WebGL présent mais cadence mesurée trop basse → repli', async () => {

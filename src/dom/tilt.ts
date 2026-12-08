@@ -34,10 +34,19 @@ export function magnetOffset(
  */
 export function mountTilt(root: HTMLElement, win: Window): () => void {
   if (!win.matchMedia('(pointer: fine)').matches) return () => {};
+  // Même raison que pour le curseur : un bouton qui vient vers la souris est
+  // du mouvement non sollicité.
+  if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+
+  /** Tant qu'une carte arrive, c'est le défilement qui écrit sa transformation
+   *  (dom/motion.ts). Deux écrivains sur la même propriété se volent la main :
+   *  on attend qu'elle soit posée. */
+  const busy = (el: HTMLElement): boolean =>
+    el.hasAttribute('data-arrive') && el.dataset.settled !== '1';
 
   const move = (event: PointerEvent): void => {
     const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-tilt], [data-magnet]');
-    if (!target) return;
+    if (!target || busy(target)) return;
     const rect = target.getBoundingClientRect();
 
     if (target.hasAttribute('data-magnet')) {
@@ -56,6 +65,10 @@ export function mountTilt(root: HTMLElement, win: Window): () => void {
   const leave = (event: PointerEvent): void => {
     const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-tilt], [data-magnet]');
     if (!target) return;
+    // `pointerout` remonte depuis les enfants : passer du titre au texte de la
+    // même carte n'est pas en sortir.
+    const to = (event.relatedTarget as HTMLElement | null)?.closest<HTMLElement>('[data-tilt], [data-magnet]');
+    if (to === target) return;
     target.style.transform = '';
     target.style.translate = '';
   };

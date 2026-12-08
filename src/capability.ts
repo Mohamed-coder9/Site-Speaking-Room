@@ -1,6 +1,11 @@
 export type Capability = 'full' | 'fallback';
 
-/** Sous ce seuil mesuré, la salle en 3D ne vaut pas le coup : on sert le repli. */
+/* Ce que l'aptitude décide depuis l'abandon de la salle en 3D : le coût des
+   effets (flou d'arrière-plan du verre, animations permanentes du décor), pas
+   la présence d'une scène. WebGL n'entre donc plus en ligne de compte — un
+   navigateur qui l'a désactivé affiche du CSS aussi bien qu'un autre. */
+
+/** Sous ce seuil mesuré, les effets coûteux ne valent pas le coup. */
 const MIN_FPS = 45;
 const MIN_DEVICE_MEMORY_GB = 2;
 const PROBE_MS = 500;
@@ -8,17 +13,8 @@ const PROBE_MS = 500;
  *  page, pas la puissance de l'appareil, et condamneraient tout le monde au repli. */
 const WARMUP_FRAMES = 8;
 
-function hasWebGL2(win: Window): boolean {
-  try {
-    const canvas = win.document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl2'));
-  } catch {
-    return false;
-  }
-}
-
-/** Compte les images réellement rendues. C'est la mesure, et non la simple
- *  présence de WebGL, qui démasque les navigateurs intégrés des réseaux sociaux. */
+/** Compte les images réellement rendues. C'est la mesure, et non la fiche
+ *  technique, qui démasque les navigateurs intégrés des réseaux sociaux. */
 export function probeFrameRate(win: Window, durationMs: number = PROBE_MS): Promise<number> {
   return new Promise((resolve) => {
     let warmup = WARMUP_FRAMES;
@@ -48,7 +44,6 @@ export function probeFrameRate(win: Window, durationMs: number = PROBE_MS): Prom
 /** Du moins cher au plus cher : intention de l'utilisateur, puis matériel, puis mesure. */
 export async function detectCapability(win: Window & typeof globalThis): Promise<Capability> {
   if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'fallback';
-  if (!hasWebGL2(win)) return 'fallback';
 
   const memory = (win.navigator as Navigator & { deviceMemory?: number }).deviceMemory;
   if (typeof memory === 'number' && memory < MIN_DEVICE_MEMORY_GB) return 'fallback';

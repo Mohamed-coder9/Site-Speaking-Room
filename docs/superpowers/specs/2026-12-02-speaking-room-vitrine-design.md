@@ -224,3 +224,29 @@ isométrique) et ses mots règlent la question :
 
 Les §3 (pas de tarif), §7.3 (identité), §7.4 (offre) et les créneaux vides du
 contact restent valables sans changement.
+
+## Révision du 2026-12-08 — fond clair, or en composant
+
+Le client a vu la version sur fond bleu nuit (2026-12-04) et l'a refusée : le
+fond paraissait noir. Il a demandé des fonds clairs tenant du logo, a choisi
+« sable » (crème ambrée), puis a jugé le 2026-12-08 que cette version tout en
+jaune était « trop vilaine à regarder » et a demandé **un fond blanc crémeux
+avec les composants jaunes**. C'est la version servie.
+
+Ce que cela change dans le §5 et le §7.3 :
+
+- La palette reste **bleu nuit + or**, mais leur rôle s'inverse. L'or n'est
+  plus un accent sur un fond sombre : c'est la matière des composants (feuilles
+  du héros, cartes, pastilles, boutons, bandeau). Le bleu nuit devient la
+  couleur du texte. Aucune troisième couleur dominante n'est introduite.
+- **Sur fond clair, l'or vif ne sert jamais de couleur de texte** (règle déjà
+  posée au §7.8). Les titres en dégradé doré descendent d'un cran dans la même
+  gamme (`--gold-deep` → `--gold-text`), ce qui les tient entre 5,4:1 et 8,1:1.
+- Les thèmes restent une couche de jetons : `ivoire`, `ciel`, `sable`, `crème`
+  (servi) et `nuit` (la version d'origine) coexistent, un seul attribut sur
+  `<html>` les sépare. Revenir en arrière ne coûte rien.
+
+Et dans le §8 (ordre des sections) : **les bourses passent après le club et les
+témoignages**. Le client a précisé qu'elles sont une possibilité ouverte par
+des partenaires, pas la promesse du club ; le TOEFL et l'EFSET sont présentés
+comme des certifications que le club aide à obtenir.

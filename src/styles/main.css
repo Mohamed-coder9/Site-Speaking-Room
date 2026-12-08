@@ -40,7 +40,11 @@
     rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 32%, transparent 56%);
   --glass-edge: inset 0 0 0 1px rgba(16, 23, 51, .07);
 
-  --shine-grad: linear-gradient(180deg, var(--gold) 6%, var(--gold-deep) 92%);
+  /* Les titres en or : sur fond clair, l'or vif tombe à 2,2:1 — en dessous du
+     plancher de 3:1 pour du grand texte. On descend d'un cran dans la même
+     gamme, on garde le métal, on rend le texte lisible (5,4:1 → 8,1:1). */
+  --gold-head: #B37900;
+  --shine-grad: linear-gradient(180deg, var(--gold-head) 0%, var(--gold-deep) 52%, var(--gold-text) 100%);
   --btn-ink: #2A1C00;
   --ghost-bg: rgba(16, 23, 51, .045);
   --ghost-border: rgba(16, 23, 51, .2);
@@ -227,7 +231,14 @@
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    /* Sans ça, une animation `infinite` continue de tourner soixante mille
+       fois par seconde : l'élément vibre au lieu de se tenir tranquille. */
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .001ms !important;
+  }
 }
 
 body {
@@ -253,13 +264,15 @@ img { max-width: 100%; height: auto; display: block; }
    qu'on ne l'atteint pas au clavier. */
 .skip {
   position: fixed; top: .6rem; left: .6rem; z-index: 60;
-  translate: 0 -200%;
+  /* `transform` et non la propriété `translate` : celle-ci n'existe pas avant
+     Chrome 104, et le lien resterait alors affiché en permanence sur le héros. */
+  transform: translateY(-200%);
   padding: .7rem 1.1rem; border-radius: 999px;
   background: var(--ink); color: var(--bg);
   font: 700 .9rem/1 var(--body); text-decoration: none;
-  transition: translate .18s ease;
+  transition: transform .18s ease;
 }
-.skip:focus-visible { translate: 0 0; }
+.skip:focus-visible { transform: none; }
 
 .wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad); }
 section { padding-block: clamp(3.5rem, 9vw, 7rem); position: relative; }
@@ -411,8 +424,13 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 .card p { color: var(--ink-soft); font-size: .96rem; margin-top: .55rem; }
 .card .num {
   font-family: var(--display); font-size: 2.6rem; line-height: 1;
-  color: transparent; -webkit-text-stroke: 1.5px var(--num-stroke); opacity: .8;
+  /* Sans `-webkit-text-stroke`, un texte transparent disparaît : on ne le rend
+     transparent que là où le contour existe pour le remplacer. */
+  color: var(--num-stroke); opacity: .8;
   display: block; margin-bottom: .9rem;
+}
+@supports (-webkit-text-stroke: 1px red) {
+  .card .num { color: transparent; -webkit-text-stroke: 1.5px var(--num-stroke); }
 }
 .tag { font: 700 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase;
   color: var(--gold-text); display: inline-block; margin-bottom: .7rem; }
@@ -496,6 +514,17 @@ html.motion-on [data-arrive] { opacity: 0; }
 }
 /* Le flou coûte cher : c'est l'appareil jugé faible qui le perd, pas l'inverse. */
 html[data-capability='fallback'] .glass { backdrop-filter: none; }
+/* Et avec lui tout ce qui repeint en continu : le sol qui défile et la
+   brillance qui balaie animent `background-position`, que le compositeur ne
+   sait pas déléguer — c'est un repaint par image, tant que c'est à l'écran. */
+html[data-capability='fallback'] .floor,
+html[data-capability='fallback'] .arc .spark,
+html[data-capability='fallback'] .sheet::after { animation: none; }
+/* Trois disques de 54vw floutés à 80px, c'est la facture la plus lourde du
+   héros sur un téléphone d'entrée de gamme. */
+html[data-capability='fallback'] .orb-a,
+html[data-capability='fallback'] .orb-b,
+html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 .glass::before {
   content: ''; position: absolute; inset-inline: 14%; top: 0; height: 1px;
   background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .7;
@@ -509,7 +538,7 @@ html[data-capability='fallback'] .glass { backdrop-filter: none; }
 .progress {
   position: fixed; inset-inline: 0; top: 0; height: 3px; z-index: 60;
   background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-light));
-  transform-origin: 0 50%; scale: 0 1; will-change: scale;
+  transform-origin: 0 50%; transform: scaleX(0); will-change: transform;
   box-shadow: 0 0 14px rgba(217, 138, 0, .55);
 }
 

@@ -22,7 +22,9 @@ function whenSettled(): Promise<void> {
 async function start(): Promise<void> {
   if (!app) return;
 
-  renderSections(app, SITE);
+  // La page est déjà écrite dans index.html à la construction
+  // (scripts/prerender.ts) : on ne la reconstruit que si elle manque.
+  if (!app.firstElementChild) renderSections(app, SITE);
   mountStickyBar(document.body, SITE.contact);
   // Le relief est branché tout de suite : il ne dépend d'aucun chargement.
   mountMotion(app, window);
@@ -37,4 +39,8 @@ async function start(): Promise<void> {
   document.documentElement.dataset.capability = await detectCapability(window);
 }
 
-void start();
+// Si la sonde échoue (navigateur exotique sans matchMedia), on assume le repli
+// plutôt que de laisser tourner les effets les plus chers sans jamais trancher.
+void start().catch(() => {
+  document.documentElement.dataset.capability = 'fallback';
+});

@@ -5,6 +5,9 @@
  */
 export function mountCursor(root: HTMLElement, win: Window): () => void {
   if (!win.matchMedia('(pointer: fine)').matches) return () => {};
+  // Un halo qui poursuit le pointeur est exactement ce qu'on refuse à
+  // quelqu'un qui a demandé moins de mouvement : on lui laisse sa flèche.
+  if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
 
   const doc = root.ownerDocument;
   const halo = doc.createElement('div');
@@ -18,7 +21,6 @@ export function mountCursor(root: HTMLElement, win: Window): () => void {
   dot.setAttribute('aria-hidden', 'true');
 
   root.append(halo, dot);
-  doc.documentElement.classList.add('has-cursor');
 
   let x = -100;
   let y = -100;
@@ -27,6 +29,9 @@ export function mountCursor(root: HTMLElement, win: Window): () => void {
   let frame = 0;
 
   const move = (event: PointerEvent): void => {
+    // On ne masque la flèche qu'une fois le point posé quelque part :
+    // sinon, celui qui ne bouge pas la souris n'a plus de curseur du tout.
+    doc.documentElement.classList.add('has-cursor');
     x = event.clientX;
     y = event.clientY;
     dot.style.translate = `${x}px ${y}px`;

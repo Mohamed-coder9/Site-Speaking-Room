@@ -36,3 +36,14 @@ test('whatsappUrl encode le message pré-rempli', () => {
   });
   expect(url).toBe('https://wa.me/22300000000?text=Bonjour%20Speaking%20Room');
 });
+
+test('le numéro est nettoyé : wa.me ne veut que des chiffres', () => {
+  const url = whatsappUrl({ ...SITE.contact, whatsappE164: '+223 70 12 34 56' });
+
+  expect(url).toContain('wa.me/22370123456?');
+  expect(url).not.toMatch(/[ +]/);
+});
+
+test('un numéro sans le moindre chiffre ne fabrique pas de lien', () => {
+  expect(whatsappUrl({ ...SITE.contact, whatsappE164: '  ' })).toBeNull();
+});

@@ -3,8 +3,12 @@ import { splitWords } from './text';
 
 /**
  * Branche le mouvement sur le document. Rien ici ne décide d'une valeur :
- * tout vient de `depth.ts`. Ce fichier ne fait que lire le scroll et écrire
- * des transformations — jamais de mise en page, donc jamais de saccade.
+ * tout vient de `depth.ts`. Ce fichier ne fait que lire le défilement et
+ * écrire des transformations.
+ *
+ * Toutes les lectures de géométrie passent en premier, toutes les écritures
+ * ensuite : alterner les deux force le navigateur à recalculer la mise en page
+ * entre chaque groupe, à chaque image. C'est la règle de ce fichier.
  */
 export function mountMotion(root: HTMLElement, win: Window): () => void {
   const doc = root.ownerDocument;
@@ -17,25 +21,28 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
 
   const Observer = (win as Window & { IntersectionObserver?: typeof IntersectionObserver })
     .IntersectionObserver;
+  let seen: IntersectionObserver | undefined;
 
   if (typeof Observer === 'function') {
-    const seen = new Observer(
+    seen = new Observer(
       (entries: IntersectionObserverEntry[]) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           entry.target.classList.add('is-in');
-          seen.unobserve(entry.target);
+          seen?.unobserve(entry.target);
         }
       },
       // Seuil zéro : un titre franchi d'un bond pendant un scroll violent doit
       // quand même s'allumer, sinon il reste invisible pour toujours.
       { threshold: 0, rootMargin: '0px 0px -8% 0px' },
     );
-    headings.forEach((h) => {
+    // Lire d'abord, écrire ensuite : `splitWords` vient de réécrire ces titres.
+    const tops = headings.map((h) => h.getBoundingClientRect().top);
+    headings.forEach((h, i) => {
       // Déjà passé au-dessus au chargement (lien d'ancre, retour arrière) :
       // on ne l'anime pas, on le montre.
-      if (h.getBoundingClientRect().top < win.innerHeight) h.classList.add('is-in');
-      seen.observe(h);
+      if (tops[i] < win.innerHeight) h.classList.add('is-in');
+      seen?.observe(h);
     });
   } else {
     headings.forEach((h) => h.classList.add('is-in'));
@@ -59,12 +66,23 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
 
   const draw = (): void => {
     frame = 0;
-    const vh = win.innerHeight;
-    const out = scrollOut(win.scrollY, vh);
 
+    // --- lectures ---
+    const vh = win.innerHeight;
+    const scrollY = win.scrollY;
+    const out = scrollOut(scrollY, vh);
+    const docHeight = doc.documentElement.scrollHeight;
+    const progressions = groups.map(({ el }) => {
+      const rect = el.getBoundingClientRect();
+      return viewProgress(rect.top, rect.height, vh);
+    });
+
+    // --- écritures ---
     if (bar) {
-      const p = pageProgress(win.scrollY, doc.documentElement.scrollHeight, vh);
-      bar.style.scale = `${p.toFixed(4)} 1`;
+      const p = pageProgress(scrollY, docHeight, vh);
+      // `transform` plutôt que la propriété `scale` : celle-ci n'existe pas
+      // avant Chrome 104, et la barre resterait alors pleine en permanence.
+      bar.style.transform = `scaleX(${p.toFixed(4)})`;
     }
 
     if (recede) {
@@ -79,9 +97,8 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
       layer.style.transform = `translate3d(0, ${parallax(out, depth).toFixed(1)}px, 0)`;
     }
 
-    for (const { el, items } of groups) {
-      const rect = el.getBoundingClientRect();
-      const p = viewProgress(rect.top, rect.height, vh);
+    groups.forEach(({ items }, g) => {
+      const p = progressions[g];
       items.forEach((item, i) => {
         const { z, y, rotX, opacity } = arriveAt(p, i, items.length);
 
@@ -105,7 +122,7 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
           `rotateX(${rotX.toFixed(2)}deg) rotateY(${sway.toFixed(2)}deg)`;
         item.style.opacity = opacity.toFixed(3);
       });
-    }
+    });
   };
 
   const request = (): void => {
@@ -120,5 +137,6 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
     win.removeEventListener('scroll', request);
     win.removeEventListener('resize', request);
     if (frame) win.cancelAnimationFrame(frame);
+    seen?.disconnect();
   };
 }

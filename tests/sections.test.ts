@@ -1,6 +1,6 @@
 import { beforeEach } from 'vitest';
 import { SITE } from '../src/content';
-import { renderSections } from '../src/dom/sections';
+import { renderSections, sectionsHtml } from '../src/dom/sections';
 
 let root: HTMLElement;
 
@@ -44,4 +44,30 @@ test('les portes disponibles sont atteignables au clavier', () => {
   const doors = [...root.querySelectorAll('[data-door]')] as HTMLElement[];
   expect(doors.length).toBeGreaterThan(0);
   expect(doors.every((d) => d.tagName === 'A' && d.tabIndex >= 0)).toBe(true);
+});
+
+test('la page offre un repère principal où le lien d’évitement peut atterrir', () => {
+  const html = sectionsHtml(SITE);
+
+  expect(html).toContain('<main id="contenu" tabindex="-1">');
+  expect(html).toContain('</main>');
+});
+
+test('le nom du club n’est pas annoncé deux fois dans le pied de page', () => {
+  const root = document.createElement('div');
+  renderSections(root, SITE);
+  const footer = root.querySelector('footer') as HTMLElement;
+
+  const announced = [...footer.querySelectorAll('img')].map((i) => i.getAttribute('alt'));
+  expect(announced.filter((a) => a === 'Speaking Room')).toHaveLength(0);
+});
+
+test('les numéros d’étape sont décoratifs, pas du contenu lu', () => {
+  const root = document.createElement('div');
+  renderSections(root, SITE);
+
+  for (const num of root.querySelectorAll('.num')) {
+    expect(num.getAttribute('aria-hidden')).toBe('true');
+  }
+  expect(root.querySelectorAll('.num').length).toBeGreaterThan(0);
 });

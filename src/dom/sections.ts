@@ -84,7 +84,7 @@ function steps(site: Site): string {
     .map(
       (s, i) => `
       <article class="card glass" data-arrive data-tilt>
-        <span class="num">${String(i + 1).padStart(2, '0')}</span>
+        <span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
         <h3>${esc(s.title)}</h3>
         <p>${esc(s.body)}</p>
       </article>`,
@@ -205,7 +205,8 @@ function footer(): string {
   return `
   <footer>
     <div class="wrap foot-row">
-      <img src="/logos/speaking-room.webp" alt="Speaking Room" width="818" height="341"
+      <!-- Le nom est déjà écrit juste à côté : répéter l'alt le fait annoncer deux fois. -->
+      <img src="/logos/speaking-room.webp" alt="" width="818" height="341"
            style="width:132px" loading="lazy" />
       <small>&copy; Speaking Room</small>
       <div class="partner">
@@ -216,9 +217,11 @@ function footer(): string {
   </footer>`;
 }
 
-export function renderSections(root: HTMLElement, site: Site): void {
-  root.innerHTML = [
-    `<div class="progress" data-progress aria-hidden="true"></div>`,
+/** La page entière, en une chaîne. Aucune dépendance au DOM : c'est ce qui
+ *  permet de l'écrire dans index.html à la construction (scripts/prerender.ts)
+ *  et donc d'avoir une page lisible avant le moindre script. */
+export function sectionsHtml(site: Site): string {
+  const body = [
     hero(site),
     steps(site),
     marquee(),
@@ -230,6 +233,17 @@ export function renderSections(root: HTMLElement, site: Site): void {
     marquee(),
     cta(site),
     address(site),
-    footer(),
   ].join('');
+
+  // Un repère principal, focalisable : sans lui, le lien d'évitement déplace
+  // la lecture mais pas le focus clavier, et le Tab suivant repart du haut.
+  return (
+    `<div class="progress" data-progress aria-hidden="true"></div>` +
+    `<main id="contenu" tabindex="-1">${body}</main>` +
+    footer()
+  );
+}
+
+export function renderSections(root: HTMLElement, site: Site): void {
+  root.innerHTML = sectionsHtml(site);
 }
