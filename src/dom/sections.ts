@@ -49,7 +49,7 @@ function hero(site: Site): string {
     <div class="stage">
       <div class="wrap hero-inner" data-recede>
         <div class="hero-copy">
-          <img class="hero-logo" src="/logos/speaking-room.png"
+          <img class="hero-logo" src="/logos/speaking-room.webp"
                alt="Speaking Room" width="818" height="341" fetchpriority="high" />
           <p class="kicker">Club d'anglais · Tous niveaux · Tout le monde est invité</p>
           <h1 data-reveal>Ici, on parle anglais<br /><span class="shine">pour de vrai.</span></h1>
@@ -178,7 +178,7 @@ function cta(site: Site): string {
   return `
   <section class="cta" data-section="cta">
     <div class="wrap">
-      <img class="cta-logo" src="/logos/speaking-room.png" alt="" width="818" height="341" loading="lazy" />
+      <img class="cta-logo" src="/logos/speaking-room.webp" alt="" width="818" height="341" loading="lazy" />
       <h2 data-reveal>Viens parler.<br /><span class="shine">On t'attend.</span></h2>
       <p class="lead">Pas de test d'entrée. Pas de niveau minimum.
         Tu viens, tu t'assois, tu parles.</p>
@@ -205,12 +205,12 @@ function footer(): string {
   return `
   <footer>
     <div class="wrap foot-row">
-      <img src="/logos/speaking-room.png" alt="Speaking Room" width="818" height="341"
+      <img src="/logos/speaking-room.webp" alt="Speaking Room" width="818" height="341"
            style="width:132px" loading="lazy" />
       <small>&copy; Speaking Room</small>
       <div class="partner">
         <span>Partenaire</span>
-        <img src="/logos/balys-group.png" alt="Baly's Group" width="874" height="552" loading="lazy" />
+        <img src="/logos/balys-group.webp" alt="Baly's Group" width="874" height="552" loading="lazy" />
       </div>
     </div>
   </footer>`;

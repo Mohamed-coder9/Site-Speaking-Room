@@ -249,6 +249,18 @@ img { max-width: 100%; height: auto; display: block; }
 
 :focus-visible { outline: 3px solid var(--gold-deep); outline-offset: 3px; border-radius: 4px; }
 
+/* Lien d'évitement : premier élément focalisable de la page, invisible tant
+   qu'on ne l'atteint pas au clavier. */
+.skip {
+  position: fixed; top: .6rem; left: .6rem; z-index: 60;
+  translate: 0 -200%;
+  padding: .7rem 1.1rem; border-radius: 999px;
+  background: var(--ink); color: var(--bg);
+  font: 700 .9rem/1 var(--body); text-decoration: none;
+  transition: translate .18s ease;
+}
+.skip:focus-visible { translate: 0 0; }
+
 .wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad); }
 section { padding-block: clamp(3.5rem, 9vw, 7rem); position: relative; }
 
