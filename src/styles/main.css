@@ -45,6 +45,10 @@
   --ghost-bg: rgba(16, 23, 51, .045);
   --ghost-border: rgba(16, 23, 51, .2);
   --footer-bg: #F1E9DA;
+  --num-stroke: var(--gold);
+  --marquee-bg: color-mix(in srgb, var(--band) 55%, transparent);
+  --marquee-stroke: var(--gold);
+  --marquee-dot: var(--gold);
 }
 
 /* ---------- thème : ciel (bleu très clair) ---------- */
@@ -121,6 +125,53 @@
   --ghost-bg: rgba(18, 26, 54, .045);
   --ghost-border: rgba(18, 26, 54, .18);
   --footer-bg: #FBEBCF;
+}
+
+/* ---------- thème : crème (fond blanc crémeux, composants jaunes) ---------- */
+[data-theme='creme'] {
+  --bg: #FFFCF5;
+  --band: #FFFFFF;
+  --ink: #121A36;
+  --ink-soft: #4A5170;
+  --gold: #E8A000;
+  --gold-light: #FFC94A;
+  --gold-deep: #8F5E00;
+  --gold-text: #6E4600;
+  --line: rgba(18, 26, 54, .10);
+
+  --hero-bg: radial-gradient(135% 92% at 50% -28%, #FFFFFF 0%, #FFFDF8 46%, #FFF4E0 100%);
+  --aurora:
+    radial-gradient(62vw 50vw at 84% 16%, rgba(232, 160, 0, .17), transparent 70%),
+    radial-gradient(58vw 48vw at 8% 60%, rgba(96, 126, 220, .10), transparent 70%),
+    radial-gradient(52vw 42vw at 72% 96%, rgba(255, 180, 50, .13), transparent 70%);
+  --orb-a: radial-gradient(circle, rgba(255, 196, 80, .52), transparent 68%);
+  --orb-b: radial-gradient(circle, rgba(255, 170, 30, .46), transparent 66%);
+  --orb-c: radial-gradient(circle, rgba(130, 160, 255, .26), transparent 66%);
+  --grid-a: rgba(180, 124, 0, .34);
+  --grid-b: rgba(18, 26, 54, .10);
+
+  /* les composants, eux, sont jaunes */
+  --glass-bg: linear-gradient(152deg,
+    rgba(255, 216, 128, .94), rgba(255, 234, 186, .80) 46%, rgba(255, 196, 66, .86));
+  --glass-border: rgba(255, 255, 255, .88);
+  --glass-shadow:
+    0 30px 58px -26px rgba(120, 78, 0, .32),
+    0 0 48px -18px rgba(232, 160, 0, .50),
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 0 -1px 0 rgba(176, 118, 0, .24),
+    inset 0 0 0 1px rgba(158, 106, 0, .16);
+  --glass-sheen: linear-gradient(118deg,
+    rgba(255, 255, 255, .62), rgba(255, 255, 255, .08) 32%, transparent 56%);
+  --glass-edge: inset 0 0 0 1px rgba(158, 106, 0, .16);
+  --num-stroke: var(--gold-deep);
+
+  --marquee-bg: linear-gradient(90deg, #FFD469, #FFC02E 50%, #FFD469);
+  --marquee-stroke: rgba(18, 26, 54, .78);
+  --marquee-dot: var(--ink);
+
+  --ghost-bg: rgba(255, 203, 88, .26);
+  --ghost-border: rgba(170, 114, 0, .40);
+  --footer-bg: #FFF3DE;
 }
 
 /* ---------- thème : nuit (le fond sombre d'origine) ---------- */
@@ -348,7 +399,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 .card p { color: var(--ink-soft); font-size: .96rem; margin-top: .55rem; }
 .card .num {
   font-family: var(--display); font-size: 2.6rem; line-height: 1;
-  color: transparent; -webkit-text-stroke: 1.5px var(--gold); opacity: .8;
+  color: transparent; -webkit-text-stroke: 1.5px var(--num-stroke); opacity: .8;
   display: block; margin-bottom: .9rem;
 }
 .tag { font: 700 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase;
@@ -470,7 +521,7 @@ html.motion-on [data-reveal].is-in .w-in {
 .marquee {
   overflow: hidden; padding-block: clamp(.9rem, 2.2vw, 1.5rem);
   border-block: 1px solid var(--line);
-  background: color-mix(in srgb, var(--band) 55%, transparent);
+  background: var(--marquee-bg);
 }
 .marquee-row { display: flex; align-items: center; width: max-content; animation: slide 28s linear infinite; }
 .marquee-row > * { margin-right: clamp(1.1rem, 2.4vw, 2.2rem); }
@@ -478,8 +529,8 @@ html.motion-on [data-reveal].is-in .w-in {
   font-family: var(--display); font-weight: 800; letter-spacing: -.02em;
   font-size: clamp(1.25rem, 3.2vw, 2.3rem); color: var(--ink); white-space: nowrap;
 }
-.marquee span:nth-child(4n + 1) { color: transparent; -webkit-text-stroke: 1.4px var(--gold); }
-.marquee b { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); flex: none; }
+.marquee span:nth-child(4n + 1) { color: transparent; -webkit-text-stroke: 1.4px var(--marquee-stroke); }
+.marquee b { width: 9px; height: 9px; border-radius: 50%; background: var(--marquee-dot); flex: none; }
 @keyframes slide { to { translate: -50% 0; } }
 .marquee:hover .marquee-row { animation-play-state: paused; }
 
