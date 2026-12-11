@@ -250,3 +250,38 @@ Et dans le §8 (ordre des sections) : **les bourses passent après le club et le
 témoignages**. Le client a précisé qu'elles sont une possibilité ouverte par
 des partenaires, pas la promesse du club ; le TOEFL et l'EFSET sont présentés
 comme des certifications que le club aide à obtenir.
+
+## Révision du 2026-12-11 — le site officiel du club, et les tarifs
+
+Le client a donné l'adresse de son site en service, **thespeakingroom.site**,
+et a demandé qu'on en reprenne les informations. Il devient la source des
+faits que la vitrine ne pouvait pas inventer :
+
+- **Coordonnées** : WhatsApp `+223 94 19 93 60`, local à l'**EUTG, ACI 2000,
+  non loin de Bougie Ba**, séances **chaque dimanche de 14 h à 17 h**. Ces
+  champs étaient vides : les trois portes du site n'existaient pas, et la page
+  n'avait aucun appel à l'action. Le §10 (sections masquées tant que la donnée
+  manque) reste en place, mais il ne masque plus rien.
+- **Les personnes citées** viennent de la page Membres du site officiel. Une
+  seule des trois lignes est une phrase prononcée par la personne (Moussa
+  Koita, président) ; les deux autres sont les **citations des distinctions**
+  remises par le club. La section s'intitule donc « Ceux qui prennent la
+  parole » et non « Ce qu'en disent les membres » : on ne fait dire à personne
+  ce qu'il n'a pas dit.
+
+**Le §3 est renversé : les tarifs sont affichés.** Le site officiel les publie
+déjà ; les cacher sur la vitrine ajoutait une friction sans rien protéger. Le
+client a tranché en ce sens le 11 décembre 2026.
+
+- Adhésion au club : **25 000 F CFA / mois**, payés à chaque fin de mois.
+- EFSET : **35 000 F CFA**.
+- Test de niveau : **2 000 F CFA**. Ce n'est pas une offre mais un passage
+  avant l'adhésion ; il vit dans `SITE.levelTest`, pas dans `SITE.offers`.
+- Une offre dont le club ne publie pas le tarif garde `price: null` et
+  **n'affiche rien** : pas de « sur demande » inventé, pas de prix vide.
+
+**Ce qui reste, sur confirmation du client :** le partenariat **Baly's Group**,
+les **six destinations** de bourses et la préparation au **TOEFL** ne figurent
+pas sur le site officiel, mais le client confirme qu'ils sont réels. Ils
+restent dans la vitrine, et la formulation prudente du §8 ne change pas : les
+bourses sont une possibilité ouverte par des partenaires, jamais une promesse.

@@ -109,6 +109,7 @@ function offers(site: Site): string {
         <span class="tag">${label[o.kind]}</span>
         <h3>${esc(o.name)}</h3>
         <p>${esc(o.blurb)}</p>
+        ${o.price ? `<p class="price">${esc(o.price)}</p>` : ''}
       </article>`,
     )
     .join('');
@@ -119,6 +120,8 @@ function offers(site: Site): string {
       <h2 data-reveal>On te prépare,<br /><span class="shine">et on t'y emmène.</span></h2>
       <p class="lead">Le TOEFL et l'EFSET ne sont pas des murs. Le club t'entraîne,
         t'explique l'inscription et reste avec toi jusqu'au jour de l'examen.</p>
+      <p class="note">On commence par un test de niveau à ${esc(site.levelTest)} :
+        il situe où tu en es, rien de plus.</p>
       <div class="grid grid-4 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;

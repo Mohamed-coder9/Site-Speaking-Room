@@ -31,9 +31,27 @@ test('la section adresse disparaît tant que l’adresse est vide', () => {
   expect(root.querySelector('[data-section="address"]')).toBeNull();
 });
 
-test('aucun prix n’apparaît dans le texte rendu', () => {
+test('les tarifs du club sont affichés sur leur carte', () => {
   renderSections(root, SITE);
-  expect(root.textContent).not.toMatch(/\d[\d\s.]*\s*(F|FCFA)/i);
+  const prix = [...root.querySelectorAll('[data-section="offers"] .price')].map(
+    (e) => e.textContent,
+  );
+
+  expect(prix).toContain('25 000 F CFA / mois');
+  expect(prix).toContain('35 000 F CFA');
+});
+
+test('une offre sans tarif publié n’affiche pas de prix vide', () => {
+  renderSections(root, { ...SITE, offers: SITE.offers.map((o) => ({ ...o, price: null })) });
+
+  expect(root.querySelectorAll('[data-section="offers"] .price')).toHaveLength(0);
+});
+
+test('le tarif du test de niveau est annoncé avant les offres', () => {
+  renderSections(root, SITE);
+  const section = root.querySelector('[data-section="offers"]') as HTMLElement;
+
+  expect(section.textContent).toContain('2 000 F CFA');
 });
 
 test('les portes disponibles sont atteignables au clavier', () => {

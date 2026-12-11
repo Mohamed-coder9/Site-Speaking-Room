@@ -20,8 +20,22 @@ test('l’offre couvre les deux formations et les deux certifications', () => {
   ]);
 });
 
-test('aucun tarif n’est renseigné', () => {
-  expect(SITE.offers.every((o) => o.price === null)).toBe(true);
+test('les tarifs publics du club sont renseignés', () => {
+  const prix = Object.fromEntries(SITE.offers.map((o) => [o.slug, o.price]));
+
+  expect(prix['speaking-room']).toBe('25 000 F CFA / mois');
+  expect(prix['efset']).toBe('35 000 F CFA');
+});
+
+test('une offre dont le club ne publie pas le tarif n’en invente pas', () => {
+  const prix = Object.fromEntries(SITE.offers.map((o) => [o.slug, o.price]));
+
+  expect(prix['balys-group']).toBeNull();
+  expect(prix['toefl']).toBeNull();
+});
+
+test('le test de niveau est chiffré à part : ce n’est pas une offre', () => {
+  expect(SITE.levelTest).toBe('2 000 F CFA');
 });
 
 test('whatsappUrl rend null tant que le numéro est vide', () => {

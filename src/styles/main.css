@@ -435,6 +435,14 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 .tag { font: 700 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase;
   color: var(--gold-text); display: inline-block; margin-bottom: .7rem; }
 
+/* Un tarif coupé en deux lignes au milieu des chiffres se lit mal :
+   `nowrap` évite ça sans recourir à une espace insécable invisible. */
+.card .price {
+  font-family: var(--display); font-weight: 700; font-size: 1.12rem;
+  color: var(--ink); margin-top: .9rem; white-space: nowrap;
+}
+.note { color: var(--ink-soft); font-size: .92rem; margin-top: .7rem; max-width: 46ch; }
+
 /* ---------- bande des bourses ---------- */
 .destinations { background: var(--band); }
 .dest { border-radius: 14px; overflow: hidden; transition: transform .25s cubic-bezier(.2,.8,.3,1); }

@@ -3,7 +3,8 @@ export type Offer = {
   slug: string;
   name: string;
   blurb: string;
-  /** Emplacement réservé : les tarifs ne sont pas affichés (spec §3). */
+  /** Le tarif public, tel que le club l'annonce. `null` quand le club n'en
+   *  publie pas : on n'en invente pas, et la carte n'affiche alors rien. */
   price: string | null;
 };
 
@@ -21,6 +22,8 @@ export type Contact = {
 };
 
 export type Site = {
+  /** Le test de niveau précède l'adhésion : c'est un passage, pas une offre. */
+  levelTest: string;
   offers: Offer[];
   destinations: Destination[];
   steps: Step[];
@@ -29,6 +32,8 @@ export type Site = {
 };
 
 export const SITE: Site = {
+  levelTest: '2 000 F CFA',
+
   steps: [
     {
       slug: 'parler',
@@ -52,8 +57,8 @@ export const SITE: Site = {
       kind: 'formation',
       slug: 'speaking-room',
       name: 'Speaking Room Formation',
-      blurb: "Le programme du club : de grand débutant à l'aise à l'oral.",
-      price: null,
+      blurb: "Le programme du club : de grand débutant à l'aise à l'oral. Paiement à chaque fin de mois.",
+      price: '25 000 F CFA / mois',
     },
     {
       kind: 'formation',
@@ -73,8 +78,8 @@ export const SITE: Site = {
       kind: 'certification',
       slug: 'efset',
       name: 'EFSET',
-      blurb: "Ton niveau d'anglais, certifié et vérifiable.",
-      price: null,
+      blurb: "Ton niveau d'anglais, certifié et vérifiable, sur l'échelle européenne A1–C2.",
+      price: '35 000 F CFA',
     },
   ],
 
