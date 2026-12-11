@@ -47,3 +47,24 @@ test('le numéro est nettoyé : wa.me ne veut que des chiffres', () => {
 test('un numéro sans le moindre chiffre ne fabrique pas de lien', () => {
   expect(whatsappUrl({ ...SITE.contact, whatsappE164: '  ' })).toBeNull();
 });
+
+test('le numéro du club est renseigné : toutes les portes du site en dépendent', () => {
+  const url = whatsappUrl(SITE.contact);
+
+  expect(url).not.toBeNull();
+  expect(url).toContain('wa.me/22394199360?');
+});
+
+test('l’adresse et les horaires du local sont renseignés', () => {
+  expect(SITE.contact.address).toContain('ACI 2000');
+  expect(SITE.contact.hours).toContain('dimanche');
+});
+
+test('les témoignages nomment de vraies personnes du club', () => {
+  expect(SITE.testimonials.map((t) => t.name)).toEqual([
+    'Moussa Koita',
+    'Lassina Koné',
+    'Mohamed Dramé',
+  ]);
+  expect(SITE.testimonials.every((t) => t.quote.length > 0 && t.role.length > 0)).toBe(true);
+});

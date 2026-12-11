@@ -87,15 +87,34 @@ export const SITE: Site = {
     { slug: 'allemagne', name: 'Allemagne', label: "Bourse d'études" },
   ],
 
-  // Vide tant que le client ne les a pas fournis : les sections concernées
-  // ne sont alors pas rendues du tout (spec §10).
-  testimonials: [],
+  // Relevés sur le site officiel du club (thespeakingroom.site, page Membres).
+  // Moussa Koita parle en son nom ; les deux autres lignes sont les citations
+  // des distinctions remises par le club — d'où le mot « distingué » dans
+  // leur rôle, pour ne pas faire dire à quelqu'un ce qu'il n'a pas dit.
+  testimonials: [
+    {
+      name: 'Moussa Koita',
+      role: 'Président du club · modérateur des séances',
+      quote: "You don't just speak English, you open doors to the world.",
+    },
+    {
+      name: 'Lassina Koné',
+      role: 'Distingué « Best of the Week »',
+      quote:
+        "The Best of our Club — pour son travail, sa discipline et sa participation active, un exemple pour tous.",
+    },
+    {
+      name: 'Mohamed Dramé',
+      role: 'Distingué « Best Speaker »',
+      quote: 'You spoke. You inspired. You were the best!',
+    },
+  ],
 
   contact: {
-    whatsappE164: '',
-    whatsappMessage: "Bonjour Speaking Room, je voudrais m'inscrire.",
-    address: '',
-    hours: '',
+    whatsappE164: '+223 94 19 93 60',
+    whatsappMessage: "Bonjour The Speaking Room ! Je voudrais m'inscrire au club.",
+    address: 'EUTG, ACI 2000 — non loin de Bougie Ba, Bamako',
+    hours: 'Chaque dimanche, de 14 h à 17 h',
   },
 };
 

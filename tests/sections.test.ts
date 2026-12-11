@@ -21,13 +21,13 @@ test('la section témoignages disparaît quand il n’y en a aucun', () => {
 });
 
 test('aucun lien WhatsApp mort quand le numéro est vide', () => {
-  renderSections(root, SITE);
+  renderSections(root, { ...SITE, contact: { ...SITE.contact, whatsappE164: '' } });
   expect(root.querySelector('a[href^="https://wa.me"]')).toBeNull();
   expect(root.querySelectorAll('a[href=""], a:not([href])')).toHaveLength(0);
 });
 
 test('la section adresse disparaît tant que l’adresse est vide', () => {
-  renderSections(root, SITE);
+  renderSections(root, { ...SITE, contact: { ...SITE.contact, address: '' } });
   expect(root.querySelector('[data-section="address"]')).toBeNull();
 });
 
@@ -70,4 +70,19 @@ test('les numéros d’étape sont décoratifs, pas du contenu lu', () => {
     expect(num.getAttribute('aria-hidden')).toBe('true');
   }
   expect(root.querySelectorAll('.num').length).toBeGreaterThan(0);
+});
+
+test('le numéro du club ouvre bien les portes du site', () => {
+  renderSections(root, SITE);
+
+  expect(root.querySelectorAll('a[href^="https://wa.me/22394199360"]').length).toBeGreaterThan(0);
+});
+
+test('le local et ses horaires sont affichés', () => {
+  renderSections(root, SITE);
+  const section = root.querySelector('[data-section="address"]') as HTMLElement;
+
+  expect(section).not.toBeNull();
+  expect(section.textContent).toContain('ACI 2000');
+  expect(section.textContent).toContain('dimanche');
 });

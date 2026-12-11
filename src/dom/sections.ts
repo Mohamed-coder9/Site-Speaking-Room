@@ -147,7 +147,7 @@ function destinations(site: Site): string {
   </section>`;
 }
 
-/** Rendue seulement s'il existe de vrais témoignages. On n'en invente pas. */
+/** Rendue seulement s'il existe de vraies personnes à citer. On n'en invente pas. */
 function testimonials(site: Site): string {
   if (site.testimonials.length === 0) return '';
   const cards = site.testimonials
@@ -163,8 +163,8 @@ function testimonials(site: Site): string {
   return `
   <section data-section="testimonials">
     <div class="wrap">
-      <p class="kicker">Ils sont passés par là</p>
-      <h2 data-reveal>Ce qu'en disent <span class="shine">les membres.</span></h2>
+      <p class="kicker">Le club, ce sont eux</p>
+      <h2 data-reveal>Ceux qui prennent<br /><span class="shine">la parole.</span></h2>
       <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;
