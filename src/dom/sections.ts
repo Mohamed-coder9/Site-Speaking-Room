@@ -40,10 +40,6 @@ function hero(site: Site): string {
       <span class="orb orb-b" data-parallax="0.3"></span>
       <span class="orb orb-c" data-parallax="0.18"></span>
       <div class="floor-box" data-parallax="0.55"><div class="floor"></div></div>
-      <svg class="arc" data-parallax="0.85" viewBox="0 0 1200 240" preserveAspectRatio="none" focusable="false">
-        <path d="M-40 214 C 320 84, 880 84, 1240 214" />
-        <path class="spark" d="M-40 214 C 320 84, 880 84, 1240 214" />
-      </svg>
     </div>
 
     <div class="stage">
@@ -57,12 +53,6 @@ function hero(site: Site): string {
             Et ça ne s'arrête pas à la salle : certification, bourse, départ.</p>
           ${doors(site) || discover()}
         </div>
-
-        <div class="stack" aria-hidden="true">
-          <div class="sheet glass sheet-c"><span class="sheet-tag">Bourses d'études</span><strong>Six pays</strong></div>
-          <div class="sheet glass sheet-b"><span class="sheet-tag">Certifications</span><strong>TOEFL · EFSET</strong></div>
-          <div class="sheet glass sheet-a"><span class="sheet-tag">Le club</span><strong>Speaking Room</strong></div>
-        </div>
       </div>
     </div>
 
@@ -70,6 +60,129 @@ function hero(site: Site): string {
   </section>`;
 }
 
+
+/** Les mots que le globe attire à lui dès le premier défilement. Position en
+ *  vmin depuis le centre : ils s'éloignent avec l'écran plutôt que de rester
+ *  collés à la sphère sur un grand moniteur. */
+const WORDS: ReadonlyArray<readonly [string, string, string]> = [
+  ['Hello', '-27vmin', '-18vmin'],
+  ['Think', '25vmin', '-22vmin'],
+  ['Speak', '-31vmin', '6vmin'],
+  ['Listen', '29vmin', '10vmin'],
+  ['Grow', '-19vmin', '24vmin'],
+  ['Lead', '20vmin', '27vmin'],
+];
+
+/** Les continents, dessinés une fois sur une bande de 300 unités. La bande est
+ *  posée deux fois bout à bout et glissée sous un masque circulaire : c'est ce
+ *  glissement qui fait tourner le globe, sans la moindre géométrie 3D. */
+const LAND =
+  '<path d="M70 150C95 130 130 135 145 160C160 185 150 215 125 230C100 245 72 225 68 195Z"/>' +
+  '<path d="M165 120C185 112 205 125 198 142C191 159 168 158 160 142Z"/>' +
+  '<path d="M215 170C245 155 285 170 292 200C299 230 275 258 245 252C215 246 200 215 215 170Z"/>' +
+  '<path d="M110 265C135 255 165 268 168 290C171 312 145 325 122 315C99 305 92 278 110 265Z"/>' +
+  '<path d="M300 110C318 102 335 115 330 132C325 149 302 150 296 133Z"/>' +
+  '<path d="M318 215C338 205 352 222 345 240C338 258 315 255 310 236Z"/>';
+
+/** Quatre liaisons entre capitales anglophones. `pathLength="1"` normalise la
+ *  longueur : le tracé s'anime alors par simple `stroke-dashoffset` en CSS,
+ *  sans que personne ait à mesurer le chemin dans le document. */
+const ARCS =
+  '<path pathLength="1" d="M150 168Q186 96 222 150"/>' +
+  '<path pathLength="1" d="M142 148Q182 76 222 150"/>' +
+  '<path pathLength="1" d="M222 150Q300 180 268 272"/>' +
+  '<path pathLength="1" d="M150 168Q170 280 268 272"/>';
+
+/** Méridiens et parallèles. Posés deux fois : sombres sur le fond crème tant
+ *  que la sphère est vide, clairs sur l'océan une fois qu'elle est pleine. Un
+ *  disque sans eux n'est pas un globe, c'est une pastille. */
+const GRID =
+  '<circle cx="200" cy="200" r="150"/>' +
+  '<ellipse cx="200" cy="200" rx="52" ry="150"/><ellipse cx="200" cy="200" rx="104" ry="150"/>' +
+  '<line x1="200" y1="50" x2="200" y2="350"/>' +
+  '<ellipse cx="200" cy="200" rx="150" ry="42"/><ellipse cx="200" cy="200" rx="150" ry="88"/>' +
+  '<line x1="50" y1="200" x2="350" y2="200"/>';
+
+const CITIES =
+  '<circle cx="222" cy="150" r="5"/><circle cx="150" cy="168" r="5"/>' +
+  '<circle cx="142" cy="148" r="5"/><circle cx="268" cy="272" r="5"/>';
+
+/**
+ * Le globe qui traverse la page.
+ *
+ * Il vit hors du `<main>` et reste fixé au centre de l'écran : c'est le même
+ * objet du premier au dernier écran, pas trois illustrations qui se relaient.
+ * Tout son état tient dans des propriétés personnalisées écrites par
+ * `motion.ts` — une seule écriture par image, le reste est du CSS.
+ *
+ * `aria-hidden` : la scène ne dit rien que le texte ne dise déjà. La faire
+ * lire à voix haute n'ajouterait que six mots isolés hors contexte.
+ */
+function globe(): string {
+  const words = WORDS.map(
+    ([w, x, y]) => `<span class="globe-word" style="--x:${x};--y:${y}">${esc(w)}</span>`,
+  ).join('');
+
+  return `
+  <div class="globe-stage" data-globe aria-hidden="true">
+    <div class="globe-place">
+      <div class="globe-holder" data-globe-zoom>
+        <svg class="globe" viewBox="0 0 400 400" focusable="false">
+          <defs>
+            <clipPath id="globe-clip"><circle cx="200" cy="200" r="150"/></clipPath>
+            <!-- L'océan. Ces deux bleus n'existent pas en jeton : ils ne servent
+                 qu'ici, à creuser la sphère entre sa face éclairée et son bord. -->
+            <radialGradient id="globe-face" cx="36%" cy="30%" r="78%">
+              <stop offset="0%" stop-color="#36488A"/>
+              <stop offset="100%" stop-color="var(--ink)"/>
+            </radialGradient>
+            <radialGradient id="globe-shade" cx="38%" cy="32%" r="72%">
+              <stop offset="55%" stop-color="rgba(18,26,54,0)"/>
+              <stop offset="100%" stop-color="rgba(18,26,54,.30)"/>
+            </radialGradient>
+          </defs>
+
+          <g class="globe-sphere">
+            <circle class="globe-ball" cx="200" cy="200" r="150" fill="url(#globe-face)"/>
+
+            <g class="globe-land" clip-path="url(#globe-clip)">
+              <g data-globe-land>
+                <g>${LAND}</g>
+                <g transform="translate(300 0)">${LAND}</g>
+              </g>
+            </g>
+
+            <circle class="globe-shade" cx="200" cy="200" r="150" fill="url(#globe-shade)"/>
+
+            <g class="globe-wire" fill="none" stroke="var(--ink-soft)" stroke-opacity=".34">${GRID}</g>
+            <g class="globe-grid" fill="none" stroke="var(--band)">${GRID}</g>
+
+            <g class="globe-pulse" fill="none" stroke="var(--gold)">
+              <circle cx="200" cy="200" r="150"/>
+              <circle cx="200" cy="200" r="150"/>
+            </g>
+
+            <g class="globe-arcs" data-globe-arcs>
+              <g class="globe-lines" fill="none" stroke="var(--gold-light)">${ARCS}</g>
+              <g class="globe-cities" fill="var(--gold-light)">${CITIES}</g>
+            </g>
+          </g>
+
+          <g class="globe-bubble">
+            <path d="M110 128H290Q316 128 316 154V238Q316 264 290 264H212L176 300L182 264H110Q84 264 84 238V154Q84 128 110 128Z"
+                  fill="var(--gold-light)" stroke="var(--gold-deep)" stroke-width="3"/>
+            <g fill="var(--ink)">
+              <circle cx="160" cy="196" r="11"/>
+              <circle cx="200" cy="196" r="11"/>
+              <circle cx="240" cy="196" r="11"/>
+            </g>
+          </g>
+        </svg>
+        ${words}
+      </div>
+    </div>
+  </div>`;
+}
 
 /** Un bandeau qui ne s'arrête jamais : il donne le pouls de la page entre
  *  deux blocs, et il porte les touches d'anglais du club. */
@@ -242,6 +355,10 @@ export function sectionsHtml(site: Site): string {
   // la lecture mais pas le focus clavier, et le Tab suivant repart du haut.
   return (
     `<div class="progress" data-progress aria-hidden="true"></div>` +
+    // Hors du `<main>` : fixé à l'écran, il ne doit hériter d'aucune
+    // perspective ni d'aucune transformation de section, sans quoi
+    // `position: fixed` se recalerait sur elles.
+    globe() +
     `<main id="contenu" tabindex="-1">${body}</main>` +
     footer()
   );

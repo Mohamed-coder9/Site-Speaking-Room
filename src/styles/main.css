@@ -354,16 +354,6 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
   mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
 }
 
-/* L'arc du logo, repris à l'échelle de la page, et qui se trace au chargement. */
-.arc { position: absolute; inset-inline: 0; bottom: 6%; width: 100%; height: clamp(130px, 24vh, 250px); }
-.arc path {
-  fill: none; stroke: var(--gold); stroke-width: 3; opacity: .55;
-  filter: drop-shadow(0 0 20px rgba(227, 162, 8, .5));
-  stroke-dasharray: 1600; stroke-dashoffset: 1600;
-  animation: draw 2.4s .25s cubic-bezier(.2, .7, .2, 1) forwards;
-}
-@keyframes draw { to { stroke-dashoffset: 0; } }
-
 .scroll-hint {
   position: absolute; left: var(--pad); bottom: 1.4rem; z-index: 3;
   display: flex; align-items: center; gap: .65rem; color: var(--ink-soft);
@@ -382,32 +372,6 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 .hero-copy > *:nth-child(4) { animation-delay: .34s; }
 .hero-copy > *:nth-child(5) { animation-delay: .44s; }
 @keyframes rise { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
-
-/* La pile de verre : une seule perspective, et un flottement qui ne s'arrête
-   jamais. `translate` est une propriété à part : elle n'écrase pas `transform`. */
-.stack { position: relative; height: clamp(215px, 34vw, 310px); perspective: 1100px; }
-.sheet {
-  position: absolute; width: 65%; height: 46%;
-  border-radius: 22px; padding: 1.25rem 1.4rem;
-  display: flex; flex-direction: column; justify-content: flex-start; gap: .35rem;
-}
-.sheet strong { font-family: var(--display); font-weight: 800; letter-spacing: -.02em;
-  font-size: clamp(1.05rem, 2.3vw, 1.45rem); }
-.sheet-tag { font: 700 .62rem/1 var(--body); letter-spacing: .18em;
-  text-transform: uppercase; color: var(--gold-text); }
-.sheet-a { left: 0;   top: 54%; z-index: 3; transform: rotateY(-19deg) rotateX(8deg) scale(1);
-  animation: float 7.5s ease-in-out infinite; }
-.sheet-b { left: 17%; top: 27%; z-index: 2; transform: rotateY(-19deg) rotateX(8deg) scale(.93);
-  animation: float 8.5s ease-in-out -2.4s infinite; }
-.sheet-c { left: 34%; top: 0;   z-index: 1; transform: rotateY(-19deg) rotateX(8deg) scale(.86);
-  animation: float 9.5s ease-in-out -4.8s infinite; }
-@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -13px; } }
-
-.sheet::after {
-  content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit;
-  pointer-events: none; background: var(--glass-sheen);
-}
-.sheet > * { position: relative; z-index: 1; }
 
 /* ---------- grilles et cartes ---------- */
 .grid { display: grid; gap: clamp(.85rem, 1.6vw, 1.25rem); }
@@ -505,7 +469,9 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
 
 /* ---------- profondeur ---------- */
 /* La perspective vit sur le conteneur : ce sont les enfants qui s'enfoncent. */
-.stage { perspective: 1200px; perspective-origin: 50% 42%; }
+/* `z-index` explicite : le globe est fixé à l'écran au plan 1, et le texte
+   du héros doit rester devant lui. */
+.stage { position: relative; z-index: 2; perspective: 1200px; perspective-origin: 50% 42%; }
 .deep { perspective: 1100px; perspective-origin: 50% -10%; margin-top: 2.5rem; }
 [data-recede] { will-change: transform, opacity; }
 [data-arrive] { will-change: transform, opacity; }
@@ -516,18 +482,28 @@ html.motion-on [data-arrive] { opacity: 0; }
 .glass {
   position: relative;
   background: var(--glass-bg);
+  /* Après le raccourci `background`, qui remet la couleur à transparent.
+     Le globe passe derrière ces cartes : sans fond opaque, son océan bleu nuit
+     les assombrit et le texte secondaire tombe à 3,89:1, sous le plancher de
+     4,5:1. Cette couche rend à chaque carte le fond qu'elle aurait sans globe —
+     son aspect sur la page ne bouge pas d'un pixel, et le contraste non plus. */
+  background-color: var(--glass-under, var(--bg));
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(18px) saturate(140%);
+  /* Pas de `backdrop-filter` : avec un fond opaque il ne peut plus rien rendre,
+     et il ne rendait déjà rien sur un fond plat. Flouter seize cartes à chaque
+     image pour un résultat invisible était la dépense la plus inutile de la
+     page. Le verre tient à son dégradé, son liseré, son ombre et son reflet. */
 }
-/* Le flou coûte cher : c'est l'appareil jugé faible qui le perd, pas l'inverse. */
-html[data-capability='fallback'] .glass { backdrop-filter: none; }
+/* Cette section-là est posée sur une bande blanche, pas sur le crème. */
+.destinations { --glass-under: var(--band); }
 /* Et avec lui tout ce qui repeint en continu : le sol qui défile et la
    brillance qui balaie animent `background-position`, que le compositeur ne
    sait pas déléguer — c'est un repaint par image, tant que c'est à l'écran. */
-html[data-capability='fallback'] .floor,
-html[data-capability='fallback'] .arc .spark,
-html[data-capability='fallback'] .sheet::after { animation: none; }
+html[data-capability='fallback'] .floor { animation: none; }
+/* Les ondes du globe sont la seule chose qui se redessine en continu : c'est
+   la première à tomber sur un appareil qui peine. */
+html[data-capability='fallback'] .globe-pulse { display: none; }
 /* Trois disques de 54vw floutés à 80px, c'est la facture la plus lourde du
    héros sur un téléphone d'entrée de gamme. */
 html[data-capability='fallback'] .orb-a,
@@ -538,9 +514,109 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
   background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .7;
 }
 .card.glass:hover { transform: translateY(-5px); border-color: var(--gold); }
-/* `.glass` est déclaré après `.sheet` et lui imposait `position: relative`,
-   ce qui remettait les feuilles en colonne. On le reprend ici. */
-.stack .sheet { position: absolute; }
+/* ---------- le globe qui traverse la page ---------- */
+/* Une seule scène, fixée à l'écran, glissée entre les fonds de section et le
+   texte : les fonds passent dessous (ils ne sont pas positionnés), les `.wrap`
+   passent dessus. C'est ce qui permet au globe de rester au centre d'un bout à
+   l'autre sans jamais passer devant un mot à lire. */
+.globe-stage {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  display: grid; place-items: center;
+}
+.wrap, .marquee, footer { position: relative; z-index: 2; }
+
+.globe-place { display: grid; place-items: center; }
+/* Le texte courant du site est à 5,2:1 sur le crème : il ne reste presque rien
+   au-dessus du plancher de 4,5:1. Autrement dit, aucun globe digne d'être
+   regardé ne peut passer DERRIÈRE un paragraphe sans le rendre illisible. D'où
+   les deux régimes ci-dessous : sur grand écran on le sort de la colonne de
+   texte, sur petit écran — où le texte prend toute la largeur et où l'éviter
+   est impossible — on le réduit à une texture. */
+@media (min-width: 940px) {
+  /* Poussé à droite jusqu'à dégager les 46 caractères du texte. Il peut mordre
+     le bord de l'écran : une planète qui entre par la droite se lit très bien. */
+  .globe-place { translate: min(42vw, 420px) 0; }
+}
+@media (max-width: 939px) {
+  /* Sous cette largeur la colonne de texte occupe tout l'écran : le globe
+     passerait forcément derrière des paragraphes. Or le thème le plus serré
+     (ivoire) n'offre que 5,19:1 au texte courant — une sphère visible le fait
+     tomber à 3,60:1, et il faudrait descendre à 0,08 d'opacité, c'est-à-dire à
+     rien, pour tenir le plancher. Mieux vaut pas de globe qu'un texte illisible. */
+  .globe-stage { display: none; }
+}
+.globe-holder {
+  position: relative; width: min(72vmin, 340px); aspect-ratio: 1;
+  will-change: transform;
+}
+.globe { width: 100%; height: 100%; overflow: visible; }
+
+/* Tout l'état du globe arrive par ces propriétés, écrites une fois par image
+   par `motion.ts`. Leurs valeurs par défaut sont le premier acte : sans script,
+   la page montre un globe en fil de fer, entier et immobile. */
+/* Jamais tout à fait opaque : du texte passe derrière elle dans les sections
+   du bas, et un océan plein noircirait les cartes de verre posées dessus. */
+.globe-sphere { opacity: calc((1 - var(--bubble, 0)) * .88); }
+.globe-ball,
+.globe-shade { opacity: var(--texture, 0); }
+/* Des terres dorées sur un océan bleu nuit : c'est le contraste qui fait lire
+   une Terre. Du doré sur du doré ne donnait qu'une pastille tachetée. */
+.globe-land { opacity: var(--texture, 0); fill: var(--gold); fill-opacity: .88; }
+.globe-wire { opacity: var(--wire, 1); stroke-width: 1.2; }
+/* La grille claire prend le relais de la sombre à mesure que l'océan se remplit :
+   la sphère garde ses méridiens du premier au dernier écran. */
+.globe-grid { opacity: calc(var(--texture, 0) * .3); stroke-width: 1.1; }
+
+.globe-pulse circle {
+  stroke-width: 2; opacity: calc(var(--pulse, 0) * .45);
+  transform-box: view-box; transform-origin: 200px 200px;
+  transform: scale(calc(1 + var(--pulse, 0) * .11));
+}
+.globe-pulse circle:nth-child(2) {
+  opacity: calc(var(--pulse, 0) * .22);
+  transform: scale(calc(1 + var(--pulse, 0) * .25));
+}
+
+.globe-arcs { opacity: var(--arcs, 0); }
+.globe-lines {
+  stroke-width: 3; stroke-linecap: round;
+  filter: drop-shadow(0 0 7px var(--gold));
+}
+/* `pathLength="1"` posé dans le balisage : le trait se trace en une seule
+   déclaration, sans que personne ait à mesurer le chemin dans le document. */
+.globe-lines path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--arcs, 0)); }
+/* Les villes n'apparaissent qu'une fois les traits bien engagés : au carré. */
+.globe-cities {
+  opacity: calc(var(--arcs, 0) * var(--arcs, 0));
+  filter: drop-shadow(0 0 5px var(--gold));
+}
+
+/* Une bulle blanche sur un fond crème ne se voit pas. Elle prend donc la
+   couleur claire du club, un trait franc et une ombre portée : c'est elle qui
+   clôt le parcours, elle doit se lire du premier coup d'œil. */
+.globe-bubble {
+  opacity: var(--bubble, 0);
+  filter: drop-shadow(0 14px 26px rgba(18, 26, 54, .18));
+  transform-box: view-box; transform-origin: 200px 200px;
+  transform: scale(calc(.74 + var(--bubble, 0) * .26));
+}
+
+.globe-word {
+  position: absolute; left: 50%; top: 50%;
+  font: 800 clamp(.95rem, 2.1vmin, 1.35rem)/1 var(--display);
+  letter-spacing: -.02em; color: var(--gold-text); white-space: nowrap;
+  opacity: calc(var(--words, 1) * .5); filter: blur(1px);
+  transform:
+    translate(-50%, -50%)
+    translate(calc(var(--x) * var(--words, 1)), calc(var(--y) * var(--words, 1)))
+    scale(calc(.62 + var(--words, 1) * .38));
+}
+@media (prefers-reduced-motion: reduce) {
+  /* `motion.ts` n'écrit rien ici : sans cet état, le globe resterait un fil de
+     fer vide que rien ne viendrait jamais remplir. On montre la sphère
+     aboutie — continents et liaisons — en une seule image fixe. */
+  .globe-stage { --wire: .22; --texture: 1; --words: 0; --arcs: 1; --pulse: 0; --bubble: 0; }
+}
 
 /* ---------- jauge de lecture ---------- */
 .progress {
@@ -587,16 +663,6 @@ html.motion-on [data-reveal].is-in .w-in {
 .floor { animation: drift 16s linear infinite; }
 @keyframes drift { to { background-position: 0 96px; } }
 
-.arc .spark {
-  stroke: var(--gold-light); stroke-width: 5; opacity: .95;
-  stroke-dasharray: 70 1530; stroke-dashoffset: 1600;
-  animation: run 6.5s 2.6s cubic-bezier(.5, 0, .5, 1) infinite;
-  filter: drop-shadow(0 0 12px var(--gold));
-}
-@keyframes run { to { stroke-dashoffset: 0; } }
-
-.sheet::after { background-size: 250% 100%; animation: sweep 7.5s ease-in-out infinite; }
-@keyframes sweep { 0%, 62% { background-position: 135% 0; } 100% { background-position: -35% 0; } }
 
 /* ---------- curseur maison ---------- */
 @media (pointer: fine) { html.has-cursor, html.has-cursor * { cursor: none; } }

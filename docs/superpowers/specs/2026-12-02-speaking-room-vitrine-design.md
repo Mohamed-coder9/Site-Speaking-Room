@@ -285,3 +285,51 @@ les **six destinations** de bourses et la préparation au **TOEFL** ne figurent
 pas sur le site officiel, mais le client confirme qu'ils sont réels. Ils
 restent dans la vitrine, et la formulation prudente du §8 ne change pas : les
 bourses sont une possibilité ouverte par des partenaires, jamais une promesse.
+
+## Révision du 2026-12-12 — le globe qui traverse la page
+
+Le client a demandé une animation continue au défilement, sur le modèle des
+pages où un objet central se transforme d'une section à l'autre, et a choisi
+le concept « le globe qui évolue » : fil de fer immobile, puis continents et
+arcs entre capitales anglophones, puis bulle de dialogue. Il a aussi tranché
+que **le globe remplace la pile de verre** du héros ; les trois feuilles et
+l'arc doré sont retirés, ainsi que tout leur CSS.
+
+**Ni Three.js ni GSAP.** Le brut du client les recommandait. Mais une sphère
+*dessinée* en SVG, pilotée par les mathématiques de `src/dom/depth.ts` qui
+servent déjà au reste du site, donne la même transformation continue sans une
+seule dépendance ajoutée (196 Ko sur 500 au premier affichage). Et c'est la
+règle d'origine du projet : le défilement *produit* le relief, le site n'*est*
+pas en trois dimensions. Une salle Three.js avait déjà été refusée pour cette
+raison précise.
+
+L'état du globe vit dans `src/dom/globe.ts`, pur et éprouvé comme `depth.ts` :
+il répond à « à cette avancée, à quoi ressemble le globe ? ». `motion.ts`
+écrit six propriétés personnalisées par image, le CSS fait le reste.
+
+### Pourquoi le globe s'arrête aux grands écrans
+
+Le site garantit 4,5:1 au texte courant. Mesuré dans le navigateur, un globe
+visible derrière un paragraphe fait tomber ce texte à **3,60:1** sur le thème
+le plus serré (ivoire, qui ne part qu'à 5,19:1). Il faudrait descendre à 0,08
+d'opacité — c'est-à-dire à rien — pour tenir le plancher.
+
+- **Au-dessus de 940 px** : le globe est poussé à droite jusqu'à dégager la
+  colonne de texte. Vérifié à 1280, 1100 et 960 px : **aucun mot** ne croise la
+  sphère, à aucune hauteur de défilement. C'est l'écart qui protège, pas un voile.
+- **Sous 940 px** : la colonne prend toute la largeur, l'éviter est impossible,
+  le globe n'est pas rendu. Mieux vaut pas de globe qu'un texte illisible.
+  `tests/globe-contraste.test.ts` fige cette décision et ses chiffres.
+
+Reste ouvert : donner au téléphone sa propre version du globe — une bande qui
+lui appartienne, où aucun texte ne passe devant. Cela demande de retoucher la
+mise en page mobile, qui n'est pas dans cette révision.
+
+### Deux effets de bord assumés
+
+Les cartes de verre reçoivent un fond opaque (`--glass-under`) : sans lui,
+l'océan bleu nuit les traversait et le texte tombait à 3,89:1. Leur aspect sur
+la page ne change pas d'un pixel — le fond rendu est celui qu'elles avaient
+déjà. Le `backdrop-filter` est retiré en conséquence : il ne pouvait plus rien
+rendre, et ne rendait déjà rien sur un fond plat. Seize flous par image pour un
+résultat invisible étaient la dépense la plus inutile de la page.

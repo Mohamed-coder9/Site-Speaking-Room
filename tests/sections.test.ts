@@ -104,3 +104,33 @@ test('le local et ses horaires sont affichés', () => {
   expect(section.textContent).toContain('ACI 2000');
   expect(section.textContent).toContain('dimanche');
 });
+
+test('le globe est rendu hors du héros, pour traverser toute la page', () => {
+  const html = sectionsHtml(SITE);
+  const avantMain = html.slice(0, html.indexOf('<main'));
+
+  expect(avantMain).toContain('data-globe');
+});
+
+test('la pile de verre et l’arc ont cédé la place au globe', () => {
+  renderSections(root, SITE);
+
+  expect(root.querySelector('.stack')).toBeNull();
+  expect(root.querySelector('.arc')).toBeNull();
+  expect(root.querySelector('[data-globe]')).not.toBeNull();
+});
+
+test('le globe est décoratif : il n’est pas lu à voix haute', () => {
+  renderSections(root, SITE);
+  const globe = root.querySelector('[data-globe]') as HTMLElement;
+
+  expect(globe.getAttribute('aria-hidden')).toBe('true');
+});
+
+test('les arcs se tracent par longueur normalisée, sans mesurer le DOM', () => {
+  renderSections(root, SITE);
+  const arcs = [...root.querySelectorAll('[data-globe-arcs] path')];
+
+  expect(arcs.length).toBeGreaterThan(0);
+  expect(arcs.every((a) => a.getAttribute('pathLength') === '1')).toBe(true);
+});

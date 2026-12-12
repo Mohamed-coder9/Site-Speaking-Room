@@ -1,4 +1,5 @@
 import { arriveAt, pageProgress, parallax, recedeAt, scrollOut, viewProgress } from './depth';
+import { globeState } from './globe';
 import { splitWords } from './text';
 
 /**
@@ -59,6 +60,17 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
     items: [...el.querySelectorAll<HTMLElement>('[data-arrive]')],
   }));
 
+  // Le globe s'étend du premier écran jusqu'au bas de l'appel à l'action : c'est
+  // là que la bulle se forme, et la page a encore une adresse et un pied à
+  // montrer après. Sans l'un des deux, pas de globe à animer.
+  const globe = root.querySelector<HTMLElement>('[data-globe]');
+  const globeEnd = root.querySelector<HTMLElement>('[data-section="cta"]');
+  const globeZoom = globe?.querySelector<HTMLElement>('[data-globe-zoom]') ?? null;
+  const globeLand = globe?.querySelector<SVGGElement>('[data-globe-land]') ?? null;
+  // Le globe est caché sous cette largeur (voir la feuille de style) : inutile
+  // de lui écrire huit propriétés par image pour un élément qui ne peint rien.
+  const grandEcran = win.matchMedia('(min-width: 940px)');
+
   // Posé seulement maintenant : sans script, rien ne doit être caché.
   doc.documentElement.classList.add('motion-on');
 
@@ -77,6 +89,11 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
       return viewProgress(rect.top, rect.height, vh);
     });
 
+    // Fin de course du globe en coordonnées du document. `pageProgress` traite
+    // ce point comme s'il était le bas de la page : même calcul, borné plus tôt.
+    const globeVisible = Boolean(globe && globeEnd) && grandEcran.matches;
+    const globeFin = globeVisible ? globeEnd!.getBoundingClientRect().bottom + scrollY : 0;
+
     // --- écritures ---
     if (bar) {
       const p = pageProgress(scrollY, docHeight, vh);
@@ -90,6 +107,27 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
       recede.style.transform = `translate3d(0, 0, ${z.toFixed(1)}px)`;
       recede.style.opacity = opacity.toFixed(3);
       recede.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : '';
+    }
+
+    if (globeVisible) {
+      const g = globeState(pageProgress(scrollY, globeFin, vh));
+      const st = globe!.style;
+      st.setProperty('--wire', g.wire.toFixed(3));
+      st.setProperty('--texture', g.texture.toFixed(3));
+      st.setProperty('--words', g.words.toFixed(3));
+      st.setProperty('--arcs', g.arcs.toFixed(3));
+      st.setProperty('--pulse', g.pulse.toFixed(3));
+      st.setProperty('--bubble', g.bubble.toFixed(3));
+
+      if (globeZoom) globeZoom.style.transform = `scale(${g.scale.toFixed(3)})`;
+
+      // La rotation : deux copies des continents bout à bout, glissées sous un
+      // masque circulaire. Au bout d'une bande, la suivante a pris sa place —
+      // le raccord est invisible et la rotation ne s'arrête jamais.
+      if (globeLand) {
+        const tour = ((g.spin / 360) % 1) * 300;
+        globeLand.setAttribute('transform', `translate(${(-tour).toFixed(1)} 0)`);
+      }
     }
 
     for (const layer of layers) {
