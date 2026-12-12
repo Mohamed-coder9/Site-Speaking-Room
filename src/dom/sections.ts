@@ -334,34 +334,32 @@ function destinations(site: Site): string {
 }
 
 /** Rendue seulement s'il existe de vraies personnes à citer. On n'en invente pas. */
-function testimonials(site: Site): string {
-  if (site.testimonials.length === 0) return '';
-  const voix = site.testimonials
-    .map(
-      (t) => `
-        <li class="voice" data-arrive>
-          <blockquote>${esc(t.quote)}</blockquote>
-          <div class="who"><strong>${esc(t.name)}</strong><span>${esc(t.role)}</span></div>
-        </li>`,
-    )
+function members(site: Site): string {
+  if (site.members.length === 0) return '';
+  // Chaque carte est un passe-partout opaque, et pas par goût du cadre : les
+  // portraits traversent la colonne où passe le globe, et un nom posé à nu
+  // par-dessus l'océan tombe sous le plancher de contraste. Le carton le porte.
+  const cartes = site.members
+    .map((m, i) => {
+      const role = m.role ? `<span data-role>${esc(m.role)}</span>` : '';
+      const mots = m.words ? `<blockquote>${esc(m.words)}</blockquote>` : '';
+      // La première carte est celle du responsable : elle s'étend et porte
+      // ses mots à côté du visage. Les autres portent un visage et un nom.
+      const rang = i === 0 ? ' member--lead' : '';
+      return `
+        <li class="member${rang}" data-member data-arrive>
+          <img class="member-face" src="${esc(m.photo)}" width="${m.width}" height="${m.height}"
+               loading="lazy" decoding="async" alt="${esc(m.name)}" />
+          <div class="member-who"><strong>${esc(m.name)}</strong>${role}${mots}</div>
+        </li>`;
+    })
     .join('');
-  // Les voix à gauche, la photo à droite : c'est de ce côté que passe le
-  // globe, et une photo opaque peut lui passer devant, pas du texte nu.
   return `
-  <section data-section="testimonials">
+  <section data-section="members">
     <div class="wrap">
       <p class="kicker">Le club, ce sont eux</p>
-      <h2 data-reveal>Ceux qui prennent<br /><span class="shine">la parole.</span></h2>
-      <div class="voices">
-        <ol class="voices-list" data-arrive-group>${voix}</ol>
-        <figure class="shot shot--tall" data-arrive>
-          <img src="/photos/distinction.webp" width="560" height="746" loading="lazy"
-               decoding="async"
-               alt="Trois membres du club tenant une distinction encadrée, dans le local" />
-          <figcaption>Deux des trois citations ci-contre sont celles d'une distinction
-            remise par le club, un dimanche, comme ici.</figcaption>
-        </figure>
-      </div>
+      <h2 data-reveal>Les membres<br /><span class="shine">permanents.</span></h2>
+      <ul class="members" data-arrive-group>${cartes}</ul>
     </div>
   </section>`;
 }
@@ -389,17 +387,10 @@ function address(site: Site): string {
   if (!addr) return '';
   return `
   <section id="adresse" data-section="address">
-    <div class="wrap voices">
-      <div>
-        <p class="kicker">Nous trouver</p>
-        <h2 data-reveal>Le local.</h2>
-        <p class="lead">${esc(addr)}${hours ? `<br />${esc(hours)}` : ''}</p>
-      </div>
-      <figure class="shot" data-arrive>
-        <img src="/photos/local.webp" width="920" height="690" loading="lazy"
-             decoding="async"
-             alt="Les membres du club réunis dans le local, à ACI 2000" />
-      </figure>
+    <div class="wrap">
+      <p class="kicker">Nous trouver</p>
+      <h2 data-reveal>Le local.</h2>
+      <p class="lead">${esc(addr)}${hours ? `<br />${esc(hours)}` : ''}</p>
     </div>
   </section>`;
 }
@@ -429,7 +420,7 @@ export function sectionsHtml(site: Site): string {
     steps(site),
     marquee(),
     offers(site),
-    testimonials(site),
+    members(site),
     // Les bourses viennent après le club lui-même : c'est une porte qui
     // s'ouvre ensuite, pas ce qu'on vend en premier.
     destinations(site),

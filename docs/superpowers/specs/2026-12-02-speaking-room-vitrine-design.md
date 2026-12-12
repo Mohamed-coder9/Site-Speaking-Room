@@ -423,3 +423,137 @@ qu'à la révision précédente ; il est noté ici pour la suivante.
 - Le sur-titre en capitales espacées et la ligne « A · B · C » du héros sont
   deux tics d'époque. Ils sont cohérents sur toute la page et le client ne les
   a jamais remis en cause : on n'y touche pas sans lui demander.
+
+## Révision du 2026-12-12 (seconde) — des visages, pas des groupes
+
+**La demande.** « Il faut laisser les photos en groupe. Il faut prendre
+seulement les photos qui sont personnelles, avec leur nom et mots,
+présentation des membres permanents, quoi. Pas des photos de groupe. Comme
+voilà, ceux qui sont là, responsables, tel responsable, etc. »
+
+Autrement dit : la section des voix devient une présentation des membres, et
+aucune photo de groupe ne reste sur la page.
+
+### Où étaient les portraits
+
+Le site du club a dix images, toutes inspectées à la révision précédente, et
+aucune n'était un portrait utilisable en dehors de celle du membre du mois.
+Ce qui avait été manqué : la page Membres porte **six vidéos**, et chaque
+vidéo a une affiche (`poster-video-2` à `poster-video-6`, plus
+`poster-groupe`). Ces affiches sont des portraits individuels, nommés, pris
+dans le même décor, le même cadrage, la même lumière. C'est exactement ce que
+la demande réclame, et c'était là depuis le début. Une liste d'images n'est
+pas une liste de ce qu'une page contient : `<video poster>` n'apparaît pas
+dans `document.images`.
+
+Chaque affiche porte l'habillage du club incrusté en haut (bandeau rouge et
+blanc, nom en italique). Les portraits sont donc recadrés à partir de y=105,
+sous l'habillage et au-dessus de toutes les têtes, au format 4/5, puis réduits
+à 420×525 en WebP de qualité 72 : **51 Ko pour cinq portraits**, contre 87 Ko
+pour les deux photos de groupe qu'ils remplacent.
+
+### Qui est sur la page, et qui n'y est pas
+
+- **Moussa Koita**, président du club et modérateur des séances, avec ses
+  mots. C'est le seul membre dont le club publie un rôle, et le seul dont il
+  publie une phrase qui soit de lui.
+- **Mr Diaby, Mohamed, Mariam, Mr Bakaye** : visage et nom. Le club ne publie
+  ni leur rôle ni leurs mots écrits — leurs prises de parole sont des vidéos.
+- **Barou** est laissé de côté. Sa seule image est l'affiche de sa vidéo, et
+  l'image d'ouverture le saisit les yeux baissés sur ses notes. Publier cela
+  sur la vitrine d'un club n'est pas un service à lui rendre. Une autre photo
+  et il revient : c'est une ligne de données.
+- **Lassina Koné et Mohamed Dramé** sortent de la page. Ils n'ont aucun
+  portrait — seulement des affiches promotionnelles composées, écartées à la
+  révision précédente. Et ce qui leur tenait lieu de mots était la citation de
+  leur distinction, c'est-à-dire les mots du club à leur sujet, pas les leurs.
+
+**La règle, et le test qui la tient.** Un rôle ne s'invente pas. Le type
+`Member` porte `role` et `words` comme des chaînes qui peuvent être vides, la
+carte n'affiche alors ni l'un ni l'autre, et trois tests pincent le fait :
+exactement un membre a un rôle, exactement un a des mots, et c'est le même.
+Le jour où le club publie ses autres responsables, les tests tombent et
+disent où écrire.
+
+### Les deux photos de groupe retirées
+
+`distinction.webp` (trois membres tenant une distinction encadrée) et
+`local.webp` (le club entier posant dans la salle). La seconde est la photo de
+groupe par excellence, et c'était la seule image que le club ait de son local.
+**La section « Le local » est donc redevenue du texte seul** — c'est une perte
+réelle, assumée sur instruction. Elle a aussi un effet heureux : la bulle de
+dialogue, troisième acte du globe, occupe désormais seule la droite de ce
+dernier écran.
+
+### Ce que la grille fait
+
+Cinq cartes, toutes montées sur un passe-partout opaque. Ce n'est pas un
+ornement : les portraits traversent la colonne où passe le globe, et un nom
+posé à nu par-dessus l'océan tombe sous le plancher de contraste. Le carton le
+porte, comme pour la légende de la révision précédente.
+
+La carte du responsable s'étend sur deux colonnes, portrait à gauche et mots à
+droite ; les autres portent un visage et un nom. La hiérarchie vient de ce
+qu'il y a à lire, pas d'une ombre plus forte. Deux colonnes sous 760 px, trois
+au-delà, et la carte du responsable passe pleine largeur sur téléphone.
+
+La grille étire la carte du responsable à la hauteur de sa voisine, plus
+haute. Sans correction, son portrait gardait son 4/5 et laissait 190 px de
+vide sous lui ; `height: 100%` avec `aspect-ratio: auto` le fait remplir.
+
+### Le piège de mesure, troisième du projet
+
+L'audit « aucun texte par-dessus le globe » a d'abord rendu **zéro
+chevauchement à cinq largeurs** — un résultat entièrement faux.
+
+`html` porte `scroll-behavior: smooth`. `window.scrollTo(0, y)` n'est donc pas
+un saut mais une animation : dans une boucle synchrone, `scrollY` ne bouge
+jamais, et les trente-et-une positions mesuraient trente-et-une fois le haut
+de la page. Un audit qui ne défile pas ne trouve rien, et ne trouver rien
+ressemble beaucoup à aller bien.
+
+Deux corrections, les deux nécessaires :
+
+1. `window.scrollTo({ top: y, behavior: 'instant' })`, **et** un contrôle que
+   la position a été atteinte (`|scrollY − y| ≤ 2`) avant de compter la
+   mesure. Le compte des positions atteintes est rendu avec le résultat :
+   « 31/31 » fait partie de la preuve, pas « 0 chevauchement » tout seul.
+2. Le rayon du disque ne se lit plus sur la boîte du `<svg>`. Ce zoom-là est
+   écrit par la boucle rAF, donc dépend de ce que la dernière image a laissé —
+   et quand la boucle est ralentie (panneau masqué, ~1,6 image/s), il est
+   périmé. Le rayon se calcule maintenant sur la boîte **non transformée** de
+   `.globe-holder`, gonflée du zoom maximal (1,16). Entre les deux lectures il
+   y avait 193 contre 208 px, et c'est ce 208 — le zoom compté deux fois — qui
+   avait produit un faux chevauchement sur le paragraphe de l'appel.
+
+Même leçon qu'aux deux fois précédentes : un sondage qui conclut « rien » doit
+d'abord prouver qu'il a regardé.
+
+### Mesuré
+
+- `npx vitest run` : **97 tests, 10 fichiers, tout vert.** Les sept nouveaux
+  ont été vus rouges d'abord, chacun pour la bonne raison.
+- `npx tsc --noEmit` : propre.
+- `npm run build` : **261 Ko / 500** au premier affichage (299 avant).
+- Texte par-dessus le globe : **0 chevauchement**, pénétration maximale 0 px,
+  à 1440, 1280, 1100, 1024, 960 et 944 px, 31 positions atteintes sur 31
+  à chaque largeur, 120 à 134 rectangles de texte examinés. Sous 940 px,
+  `.globe-stage` passe à `display: none`.
+- Contrastes mesurés dans le navigateur : nom du membre 17,12 ; mots 17,12 ;
+  rôle 7,77 ; sur-titre 8,07 ; adresse du local 7,58. Plancher 4,5.
+- Carte devant le globe : elle atteint l'opacité 1 **alors qu'elle est encore
+  devant lui** (relevé à 8 positions). Le globe ne transparaît que pendant la
+  rampe d'arrivée, comme pour tout autre élément de la page.
+- Téléphone 375×812 : globe `none`, deux colonnes de 160,4 px, cinq portraits
+  chargés, cinq portes WhatsApp, **défilement horizontal 0**.
+
+### Ce qui reste ouvert
+
+- Le club ne publie qu'un seul responsable. Les quatre autres cartes attendent
+  un rôle et une phrase ; la structure les reçoit sans retouche de code.
+- Le « Mohamed » des portraits et le « Mohamed Dramé » distingué Best Speaker
+  sont peut-être la même personne — l'homme à lunettes et barbe de la photo de
+  distinction lui ressemble. Le site ne le dit pas, et on ne le suppose pas.
+- Barou attend une photo.
+- « Le local » n'a plus d'image.
+- Le téléphone n'a toujours pas de globe.

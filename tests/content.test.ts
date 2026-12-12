@@ -74,11 +74,24 @@ test('l’adresse et les horaires du local sont renseignés', () => {
   expect(SITE.contact.hours).toContain('dimanche');
 });
 
-test('les témoignages nomment de vraies personnes du club', () => {
-  expect(SITE.testimonials.map((t) => t.name)).toEqual([
+test('les membres publiés sont de vraies personnes, chacune avec son portrait', () => {
+  expect(SITE.members.map((m) => m.name)).toEqual([
     'Moussa Koita',
-    'Lassina Koné',
-    'Mohamed Dramé',
+    'Mr Diaby',
+    'Mohamed',
+    'Mariam',
+    'Mr Bakaye',
   ]);
-  expect(SITE.testimonials.every((t) => t.quote.length > 0 && t.role.length > 0)).toBe(true);
+  expect(SITE.members.every((m) => /^\/photos\/[a-z-]+\.webp$/.test(m.photo))).toBe(true);
+  expect(SITE.members.every((m) => m.width > 0 && m.height > 0)).toBe(true);
+});
+
+test("seul le responsable que le club nomme porte un rôle : on n'en invente pas", () => {
+  const avecRole = SITE.members.filter((m) => m.role !== '');
+  expect(avecRole.map((m) => m.name)).toEqual(['Moussa Koita']);
+  expect(avecRole[0]?.role).toContain('Président');
+});
+
+test("les mots affichés sont ceux que le club a publiés, et rien d'autre", () => {
+  expect(SITE.members.filter((m) => m.words !== '').map((m) => m.name)).toEqual(['Moussa Koita']);
 });

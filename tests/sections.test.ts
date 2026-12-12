@@ -15,9 +15,32 @@ test('les six destinations sont rendues', () => {
   expect(root.querySelectorAll('[data-destination]')).toHaveLength(6);
 });
 
-test('la section témoignages disparaît quand il n’y en a aucun', () => {
-  renderSections(root, { ...SITE, testimonials: [] });
-  expect(root.querySelector('[data-section="testimonials"]')).toBeNull();
+test('la section des membres disparaît quand il n’y en a aucun', () => {
+  renderSections(root, SITE);
+  expect(root.querySelector('[data-section="members"]')).not.toBeNull();
+  renderSections(root, { ...SITE, members: [] });
+  expect(root.querySelector('[data-section="members"]')).toBeNull();
+});
+
+test('chaque membre paraît avec son portrait', () => {
+  renderSections(root, SITE);
+  const cartes = [...root.querySelectorAll('[data-member]')];
+  expect(cartes).toHaveLength(SITE.members.length);
+  expect(cartes.every((c) => c.querySelector('img[src^="/photos/"]') !== null)).toBe(true);
+});
+
+test('aucune photo de groupe ne subsiste dans la page', () => {
+  renderSections(root, SITE);
+  const srcs = [...root.querySelectorAll('img')].map((i) => i.getAttribute('src') ?? '');
+  expect(srcs.filter((s) => /local\.webp|distinction\.webp/.test(s))).toEqual([]);
+});
+
+test("rôle et mots ne laissent pas d'élément vide quand le club n'en publie pas", () => {
+  const nu = { ...SITE.members[0]!, role: '', words: '' };
+  renderSections(root, { ...SITE, members: [nu] });
+  const carte = root.querySelector('[data-member]');
+  expect(carte?.querySelector('blockquote')).toBeNull();
+  expect(carte?.querySelector('[data-role]')).toBeNull();
 });
 
 test('aucun lien WhatsApp mort quand le numéro est vide', () => {

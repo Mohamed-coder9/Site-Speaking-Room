@@ -12,7 +12,20 @@ export type Destination = { slug: string; name: string; label: string };
 
 export type Step = { slug: string; title: string; body: string };
 
-export type Testimonial = { name: string; role: string; quote: string };
+/** Un membre du club, tel que le club le présente lui-même. */
+export type Member = {
+  slug: string;
+  name: string;
+  /** Ce dont la personne répond dans le club, tel que le club le publie.
+   *  Vide tant qu'il ne l'a pas publié : un titre ne s'invente pas. */
+  role: string;
+  /** Ses mots, les siens. Vide quand le club n'en publie aucun : une
+   *  citation de distinction est celle du club, pas celle du membre. */
+  words: string;
+  photo: string;
+  width: number;
+  height: number;
+};
 
 export type Contact = {
   whatsappE164: string;
@@ -27,7 +40,7 @@ export type Site = {
   offers: Offer[];
   destinations: Destination[];
   steps: Step[];
-  testimonials: Testimonial[];
+  members: Member[];
   contact: Contact;
 };
 
@@ -96,22 +109,56 @@ export const SITE: Site = {
   // Moussa Koita parle en son nom ; les deux autres lignes sont les citations
   // des distinctions remises par le club — d'où le mot « distingué » dans
   // leur rôle, pour ne pas faire dire à quelqu'un ce qu'il n'a pas dit.
-  testimonials: [
+  // Les portraits viennent du site du club : l'affiche du membre du mois pour
+  // le président, et l'image d'ouverture de la prise de parole filmée de
+  // chacun des autres, recadrée au-dessus de l'habillage vidéo. Un seul rôle
+  // est publié par le club ; les autres restent vides jusqu'à ce qu'il les
+  // publie, et les cartes n'affichent alors que le visage et le nom.
+  members: [
     {
+      slug: 'moussa-koita',
       name: 'Moussa Koita',
       role: 'Président du club · modérateur des séances',
-      quote: "You don't just speak English, you open doors to the world.",
+      words: "You don't just speak English, you open doors to the world.",
+      photo: '/photos/moussa-koita.webp',
+      width: 420,
+      height: 525,
     },
     {
-      name: 'Lassina Koné',
-      role: 'Distingué « Best of the Week »',
-      quote:
-        "The Best of our Club — pour son travail, sa discipline et sa participation active, un exemple pour tous.",
+      slug: 'mr-diaby',
+      name: 'Mr Diaby',
+      role: '',
+      words: '',
+      photo: '/photos/mr-diaby.webp',
+      width: 420,
+      height: 525,
     },
     {
-      name: 'Mohamed Dramé',
-      role: 'Distingué « Best Speaker »',
-      quote: 'You spoke. You inspired. You were the best!',
+      slug: 'mohamed',
+      name: 'Mohamed',
+      role: '',
+      words: '',
+      photo: '/photos/mohamed.webp',
+      width: 420,
+      height: 525,
+    },
+    {
+      slug: 'mariam',
+      name: 'Mariam',
+      role: '',
+      words: '',
+      photo: '/photos/mariam.webp',
+      width: 420,
+      height: 525,
+    },
+    {
+      slug: 'mr-bakaye',
+      name: 'Mr Bakaye',
+      role: '',
+      words: '',
+      photo: '/photos/mr-bakaye.webp',
+      width: 420,
+      height: 525,
     },
   ],
 

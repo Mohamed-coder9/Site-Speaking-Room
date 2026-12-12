@@ -485,57 +485,61 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 }
 .flag-allemagne { background: linear-gradient(180deg, #111 33.3%, #D00 33.3% 66.6%, #FFCE00 66.6%); }
 
-/* ---------- témoignages et photos ---------- */
-/* Trois citations dans trois cartes identiques, c'était trois produits en
-   rayon. Ce sont des voix : une liste suffit, et le filet doré porte la
-   hiérarchie que l'ombre portait avant. */
-.voices {
-  display: grid; gap: clamp(1.5rem, 4vw, 3rem);
-  align-items: start; margin-top: 2.25rem;
+/* ---------- les membres ---------- */
+/* Des visages, pas des cartes de produit. Chaque carte est un passe-partout
+   opaque, comme autour d'un tirage : ce n'est pas un ornement, c'est ce qui
+   permet au portrait et au nom de traverser la colonne où passe le globe
+   sans que le nom tombe sous le plancher de contraste. */
+.members {
+  list-style: none; margin-top: 2.5rem;
+  display: grid; gap: clamp(.9rem, 2vw, 1.4rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-@media (min-width: 900px) {
-  /* Les voix à gauche, la photo à droite : le globe passe de ce côté, et
-     seule une image opaque peut lui passer devant sans perdre en lisibilité. */
-  .voices { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+@media (min-width: 760px) {
+  .members { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.voices-list { list-style: none; display: grid; gap: clamp(1.4rem, 3vw, 2.1rem); }
-.voice { border-left: 3px solid var(--gold); padding-left: clamp(1rem, 2.4vw, 1.6rem); }
-.voice blockquote {
-  font: 500 clamp(1.05rem, 1.9vw, 1.3rem)/1.45 var(--display);
-  color: var(--ink); text-wrap: pretty; max-width: 42ch;
-}
-.who { margin-top: .7rem; }
-.who strong { display: block; font-size: .95rem; }
-.who span { font-size: .8rem; color: var(--ink-soft); }
-
-/* Les vraies photos du club. Deux ombres : une courte qui pose l'image sur la
-   page, une longue et teintée qui la décolle. Le liseré clair tient lieu de
-   bord blanc, comme sur un tirage. */
-.shot { position: relative; }
-.shot img {
-  display: block; width: 100%; height: auto; border-radius: 16px;
-  box-shadow:
-    0 1px 2px rgba(18, 26, 54, .10),
-    0 18px 40px -16px rgba(74, 48, 0, .45),
-    0 0 0 1px rgba(255, 255, 255, .9) inset;
-}
-.shot figcaption {
-  margin-top: .8rem; font-size: .82rem; line-height: 1.45;
-  color: var(--ink-soft); max-width: 36ch;
-}
-
-/* Un passe-partout, comme autour d'un tirage encadré. Il n'est pas décoratif :
-   la photo est du côté où passe le globe, et une légende posée à nu par-dessus
-   l'océan tombait sous le plancher de contraste. Le carton la porte. */
-.shot--tall {
-  background: var(--band); padding: clamp(.7rem, 1.4vw, 1rem);
-  border-radius: 20px;
+.member {
+  background: var(--band); border-radius: 18px;
+  padding: clamp(.55rem, 1.2vw, .8rem);
   box-shadow:
     0 1px 2px rgba(18, 26, 54, .08),
-    0 22px 48px -20px rgba(74, 48, 0, .42);
+    0 18px 40px -22px rgba(74, 48, 0, .42);
 }
-.shot--tall img { border-radius: 12px; box-shadow: 0 1px 3px rgba(18, 26, 54, .16); }
-.shot--tall figcaption { margin: .85rem .25rem .2rem; max-width: none; }
+.member-face {
+  display: block; width: 100%; height: auto;
+  aspect-ratio: 4 / 5; object-fit: cover;
+  border-radius: 12px; box-shadow: 0 1px 3px rgba(18, 26, 54, .16);
+}
+.member-who { padding: .7rem .35rem .2rem; }
+.member-who strong {
+  display: block; color: var(--ink);
+  font: 600 clamp(.95rem, 1.5vw, 1.05rem)/1.3 var(--display);
+}
+.member-who [data-role] {
+  display: block; margin-top: .3rem; color: var(--ink-soft);
+  font-size: .78rem; line-height: 1.45;
+}
+.member-who blockquote {
+  margin-top: .9rem; padding-left: clamp(.8rem, 1.6vw, 1.1rem);
+  border-left: 3px solid var(--gold); color: var(--ink);
+  font: 500 clamp(1rem, 1.7vw, 1.2rem)/1.45 var(--display);
+  text-wrap: pretty; max-width: 34ch;
+}
+
+/* Le responsable : la seule carte qui s'étend, parce que c'est la seule qui
+   porte un rôle et des mots. La hiérarchie vient de ce qu'il y a à lire. */
+.member--lead { grid-column: span 2; }
+@media (min-width: 560px) {
+  .member--lead {
+    display: grid; align-items: stretch;
+    grid-template-columns: minmax(0, .4fr) minmax(0, 1fr);
+    gap: clamp(.8rem, 2vw, 1.4rem);
+  }
+  /* La grille étire cette carte à la hauteur de sa voisine, plus haute. Sans
+     cela le portrait gardait son 4/5 et laissait du vide sous lui. */
+  .member--lead .member-face { height: 100%; aspect-ratio: auto; }
+  .member--lead .member-who { align-self: center; padding: .4rem .8rem .4rem .2rem; }
+}
 
 /* ---------- appel final ---------- */
 .cta { text-align: center; border-top: 1px solid var(--line); }
