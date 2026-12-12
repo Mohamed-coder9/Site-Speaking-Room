@@ -333,3 +333,93 @@ la page ne change pas d'un pixel — le fond rendu est celui qu'elles avaient
 déjà. Le `backdrop-filter` est retiré en conséquence : il ne pouvait plus rien
 rendre, et ne rendait déjà rien sur un fond plat. Seize flous par image pour un
 résultat invisible étaient la dépense la plus inutile de la page.
+
+## Révision du 2026-12-12 — du relief, une hiérarchie, et de vraies photos
+
+Une relecture extérieure de la page a conclu : « propre mais plat ». Trois
+reproches, tous justes — l'objet central trop schématique, des cartes toutes
+pareilles, des transitions sans continuité physique. Elle recommandait GSAP
+ScrollTrigger, Lenis et un globe Three.js. **Rien de tout cela n'a été ajouté**,
+et c'est une décision, pas une omission :
+
+- Le manque de relief venait du dessin, pas de la technologie. Un dégradé
+  radial, un reflet, un bord qui s'allume, un halo, une ombre portée décalée
+  et du grain suffisent à poser une sphère dans l'espace. Tout est en SVG.
+- Three.js donnerait un globe *réel*. C'est précisément l'approche écartée au
+  début du projet : le client l'avait trouvée « Minecraft ». Elle coûterait
+  aussi 150 Ko à un public qui ouvre la page en données mobiles à Bamako.
+- Lenis remplace le défilement natif par un défilement simulé en JavaScript.
+  Ce qu'on en voulait — l'inertie — s'obtient en faisant glisser *l'objet*
+  vers sa cible plutôt qu'en détournant le défilement de la page. La barre,
+  le clavier et les ancres restent ceux du navigateur.
+
+Le client a tranché en ce sens avant le début du travail.
+
+### Ce qui a changé
+
+**La matière du globe.** `.globe-terre` regroupe tout ce qui a de la masse, et
+porte seul l'opacité qui monte avec `--texture` : le grain garde ainsi une
+opacité fixe, son filtre est calculé une fois puis recomposé. Aucun filtre
+n'est posé sur ce qui bouge. Les continents, qui n'étaient que six taches
+rondes, sont redessinés avec des côtes découpées, doublés d'une copie sombre
+décalée qui leur donne l'épaisseur, et bordés d'un trait de côte.
+
+**L'inertie.** `approche(courant, cible, facteur)` dans `globe.ts`. Le rabattage
+sur la cible sous 0,0005 n'est pas une coquetterie : sans lui, l'écart se
+divise sans jamais s'annuler et la boucle d'animation ne se rendort plus.
+
+**Le morphing.** La sphère et la bulle sont le même tracé. `bulleGeom(t)`
+interpole un rectangle arrondi dont le rayon vaut d'abord la moitié du côté —
+donc un cercle exactement superposé au globe — et qui se resserre en poussant
+sa queue. Les trois abscisses de la queue se rejoignent au centre quand la
+forme est ronde : sinon elles dessineraient un éperon hors du disque, là où
+le bord bas se réduit à un point. La sphère s'efface plus vite que la bulle
+n'arrive, si bien qu'il reste un instant un simple disque d'or.
+
+**La hiérarchie des cartes.** Les étapes sont une suite : carte à plat, chiffre
+sorti du coin, c'est lui qui porte la structure. Les formations se choisissent :
+ce sont les seules qui flottent, et seules celles qui annoncent un prix
+prennent le liseré doré. Les témoignages ne sont pas des produits : plus de
+carte du tout, trois voix sur un filet doré.
+
+**Les photos.** Deux, prises sur thespeakingroom.site, 87 Ko à elles deux en
+WebP. La salle à ACI 2000 sous « Le local ». La remise d'une distinction
+encadrée auprès des citations — deux des trois sont justement celles d'une
+distinction. Les huit autres images du site n'ont pas été reprises : quatre
+sont des affiches promotionnelles (couronnes, confettis, fond noir et bleu)
+qui jurent avec la page, deux sont des programmes de séance illisibles à
+cette taille, deux font doublon.
+
+### Deux corrections de plan trouvées à la mesure
+
+La bande blanche des bourses n'avait pas de `z-index` : un fond de section
+sans contexte d'empilement se peint **sous** un élément fixé au plan 1. Le
+globe venait donc s'installer entre les pastilles de pays. La bande passe au
+plan 2 et il la traverse par-derrière.
+
+La légende de la photo tombait dans la colonne du globe, à nu. Elle est montée
+sur un passe-partout opaque — un carton, comme autour d'un tirage encadré.
+
+### Ce qui a été mesuré
+
+- Aucun texte ne se lit par-dessus le globe, à 960, 1100, 1280 et 1440 px,
+  sur 31 positions de défilement chacune. Le disque pris en compte va
+  jusqu'au halo (rayon 196 du viewBox 400), pas jusqu'à la sphère.
+- Douze rôles de texte mesurés dans le navigateur, du plus serré au plus
+  large : 7,58:1 au minimum pour du texte courant, plancher 4,5:1.
+- Téléphone (375 px) : aucun débordement horizontal, six images chargées,
+  huit portes, globe toujours masqué sous 940 px.
+- Premier affichage : 299 Ko sur un plafond de 500.
+
+Une sonde de mesure a produit deux faux positifs avant d'être corrigée : elle
+exigeait une couleur de fond opaque et ignorait les éléments qui ne masquent
+qu'avec une image de fond — la bande défilante, notamment. Le même piège
+qu'à la révision précédente ; il est noté ici pour la suivante.
+
+### Reste ouvert
+
+- Le téléphone n'a toujours pas de globe, pour la raison mesurée à la
+  révision précédente. Cela demande une mise en page mobile à part.
+- Le sur-titre en capitales espacées et la ligne « A · B · C » du héros sont
+  deux tics d'époque. Ils sont cohérents sur toute la page et le client ne les
+  a jamais remis en cause : on n'y touche pas sans lui demander.
