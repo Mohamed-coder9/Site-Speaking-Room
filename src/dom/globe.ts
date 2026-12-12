@@ -72,3 +72,85 @@ export function globeState(t: number): GlobeState {
     bubble: ramp(p, 0.78, 0.98),
   };
 }
+
+/**
+ * Glisse `courant` vers `cible` d'une fraction de l'écart.
+ *
+ * Le globe suivait la molette au pixel près : un défilement par à-coups se
+ * lisait tel quel sur la sphère. En le faisant glisser, le mouvement garde
+ * un reste d'élan après l'arrêt du doigt — l'inertie se voit sur l'objet
+ * sans qu'on ait à détourner le défilement de la page, qui reste celui du
+ * navigateur, avec sa barre, son clavier et ses ancres.
+ *
+ * Le rabattage final n'est pas une coquetterie : sans lui, l'écart se divise
+ * sans jamais s'annuler et la boucle d'animation ne se rendort plus.
+ */
+export function approche(courant: number, cible: number, facteur: number): number {
+  const de = Number.isFinite(courant) ? courant : 0;
+  const vers = Number.isFinite(cible) ? cible : de;
+  const f = clamp01(facteur);
+  if (Math.abs(vers - de) < 0.0005) return vers;
+  return de + (vers - de) * f;
+}
+
+/** La forme intermédiaire entre le disque et la bulle, en unités du viewBox. */
+export type BulleGeom = {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  /** Rayon des coins. À mi-côté, le rectangle arrondi EST un cercle. */
+  r: number;
+  /** Profondeur de la queue sous le bord bas. */
+  queue: number;
+  queueD: number;
+  queuePointe: number;
+  queueG: number;
+};
+
+/** Interpole linéairement, sans surprise. */
+function entre(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+/**
+ * La sphère ne s'efface plus derrière une bulle qui apparaît : c'est une
+ * seule forme qui se resserre. À `t = 0` le rayon des coins vaut la moitié du
+ * côté, ce qui donne un disque de rayon 150 centré comme le globe ; à `t = 1`
+ * c'est la bulle de dialogue. Les trois abscisses de la queue se rejoignent
+ * au centre quand la forme est ronde, sinon elles dessineraient un éperon
+ * hors du disque, là où le bord bas se réduit à un point.
+ */
+export function bulleGeom(t: number): BulleGeom {
+  const p = clamp01(t);
+  const cx = 200;
+  return {
+    x0: entre(50, 84, p),
+    y0: entre(50, 128, p),
+    x1: entre(350, 316, p),
+    y1: entre(350, 264, p),
+    r: entre(150, 26, p),
+    queue: 36 * p,
+    queueD: cx + 12 * p,
+    queuePointe: cx - 24 * p,
+    queueG: cx - 18 * p,
+  };
+}
+
+/** Arrondit court : un `d` à six décimales pèse pour rien. */
+function n(v: number): string {
+  return (Math.round(v * 100) / 100).toString();
+}
+
+/** Le `d` du rectangle arrondi à queue, pour l'état `t`. */
+export function bulleD(t: number): string {
+  const g = bulleGeom(t);
+  return (
+    `M${n(g.x0 + g.r)} ${n(g.y0)}` +
+    `H${n(g.x1 - g.r)}Q${n(g.x1)} ${n(g.y0)} ${n(g.x1)} ${n(g.y0 + g.r)}` +
+    `V${n(g.y1 - g.r)}Q${n(g.x1)} ${n(g.y1)} ${n(g.x1 - g.r)} ${n(g.y1)}` +
+    `H${n(g.queueD)}L${n(g.queuePointe)} ${n(g.y1 + g.queue)}L${n(g.queueG)} ${n(g.y1)}` +
+    `H${n(g.x0 + g.r)}Q${n(g.x0)} ${n(g.y1)} ${n(g.x0)} ${n(g.y1 - g.r)}` +
+    `V${n(g.y0 + g.r)}Q${n(g.x0)} ${n(g.y0)} ${n(g.x0 + g.r)} ${n(g.y0)}Z`
+  );
+}

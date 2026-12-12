@@ -1,5 +1,5 @@
 import { arriveAt, pageProgress, parallax, recedeAt, scrollOut, viewProgress } from './depth';
-import { globeState } from './globe';
+import { approche, bulleD, globeState } from './globe';
 import { splitWords } from './text';
 
 /**
@@ -67,6 +67,7 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
   const globeEnd = root.querySelector<HTMLElement>('[data-section="cta"]');
   const globeZoom = globe?.querySelector<HTMLElement>('[data-globe-zoom]') ?? null;
   const globeLand = globe?.querySelector<SVGGElement>('[data-globe-land]') ?? null;
+  const globeBulle = globe?.querySelector<SVGPathElement>('[data-globe-bulle]') ?? null;
   // Le globe est caché sous cette largeur (voir la feuille de style) : inutile
   // de lui écrire huit propriétés par image pour un élément qui ne peint rien.
   const grandEcran = win.matchMedia('(min-width: 940px)');
@@ -76,8 +77,17 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
 
   let frame = 0;
 
+  // L'avancement que le globe suit vraiment. Il glisse vers celui du
+  // défilement au lieu de l'épouser : c'est de là que vient l'inertie, et
+  // c'est tout ce qu'on prend du défilement fluide — la page, elle, continue
+  // de défiler comme partout ailleurs, avec sa barre, son clavier, ses ancres.
+  let globeLisse = 0;
+  let globePose = false;
+  let bulleEcrite = '';
+
   const draw = (): void => {
     frame = 0;
+    let glisse = false;
 
     // --- lectures ---
     const vh = win.innerHeight;
@@ -110,7 +120,20 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
     }
 
     if (globeVisible) {
-      const g = globeState(pageProgress(scrollY, globeFin, vh));
+      const cible = pageProgress(scrollY, globeFin, vh);
+      // Au tout premier calcul on se pose sur la cible : sinon le globe
+      // rejoindrait sa place en glissant à l'ouverture de la page, y compris
+      // quand on arrive directement sur une ancre, au milieu du document.
+      if (!globePose) {
+        globeLisse = cible;
+        globePose = true;
+      } else {
+        const suivant = approche(globeLisse, cible, 0.12);
+        glisse = suivant !== globeLisse;
+        globeLisse = suivant;
+      }
+
+      const g = globeState(globeLisse);
       const st = globe!.style;
       st.setProperty('--wire', g.wire.toFixed(3));
       st.setProperty('--texture', g.texture.toFixed(3));
@@ -127,6 +150,17 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
       if (globeLand) {
         const tour = ((g.spin / 360) % 1) * 300;
         globeLand.setAttribute('transform', `translate(${(-tour).toFixed(1)} 0)`);
+      }
+
+      // Le morphing : la sphère et la bulle sont le même tracé. Tant qu'il
+      // reste un cercle invisible, on ne le réécrit pas — c'est la moitié
+      // haute de la page, et ce serait une écriture par image pour rien.
+      if (globeBulle && g.bubble > 0) {
+        const d = bulleD(g.bubble);
+        if (d !== bulleEcrite) {
+          globeBulle.setAttribute('d', d);
+          bulleEcrite = d;
+        }
       }
     }
 
@@ -161,6 +195,10 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
         item.style.opacity = opacity.toFixed(3);
       });
     });
+
+    // Tant que le globe n'a pas rejoint sa cible, on redemande une image.
+    // `approche` se rabat exactement sur la cible : la boucle se rendort.
+    if (glisse) request();
   };
 
   const request = (): void => {

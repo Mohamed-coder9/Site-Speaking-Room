@@ -554,18 +554,40 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 /* Tout l'état du globe arrive par ces propriétés, écrites une fois par image
    par `motion.ts`. Leurs valeurs par défaut sont le premier acte : sans script,
    la page montre un globe en fil de fer, entier et immobile. */
-/* Jamais tout à fait opaque : du texte passe derrière elle dans les sections
-   du bas, et un océan plein noircirait les cartes de verre posées dessus. */
-.globe-sphere { opacity: calc((1 - var(--bubble, 0)) * .88); }
-.globe-ball,
-.globe-shade { opacity: var(--texture, 0); }
+/* Le texte ne passe plus derrière la sphère : au-dessus de 940 px elle est
+   poussée hors de la colonne, en dessous elle n'est pas rendue. Elle peut donc
+   être pleinement opaque, et c'est ce qui lui donne sa matière. */
+/* La sphère s'efface plus vite que la bulle n'arrive : il y a un instant où
+   il ne reste qu'un disque d'or, et c'est lui qui fait lire la transformation
+   plutôt qu'une superposition trouble des deux formes. */
+.globe-sphere { opacity: calc(1 - min(1, var(--bubble, 0) / .55)); }
+
+/* Ce qui pose un objet dans l'espace : une ombre portée décalée, un halo
+   d'atmosphère, un reflet, un bord qui s'allume, du grain. Sans eux, une
+   sphère n'est qu'un disque avec un dégradé dessus. */
+.globe-ombre { opacity: calc(var(--texture, 0) * .9); }
+.globe-halo { opacity: var(--texture, 0); }
+
+/* Un seul groupe porte l'opacité de la Terre. Le grain garde donc une opacité
+   fixe : son filtre est calculé une fois, puis simplement recomposé — un
+   filtre dont l'opacité varie se recalculerait à chaque image. */
+.globe-terre { opacity: var(--texture, 0); }
+.globe-grain { opacity: .3; mix-blend-mode: overlay; }
+.globe-spec { mix-blend-mode: screen; }
+
 /* Des terres dorées sur un océan bleu nuit : c'est le contraste qui fait lire
-   une Terre. Du doré sur du doré ne donnait qu'une pastille tachetée. */
-.globe-land { opacity: var(--texture, 0); fill: var(--gold); fill-opacity: .88; }
+   une Terre. La copie sombre, décalée de trois unités, leur donne l'épaisseur
+   qu'un aplat n'a pas. */
+.globe-land-bas { fill: #080D20; fill-opacity: .55; transform: translate(2px, 4px); }
+.globe-land-haut {
+  fill: var(--gold); fill-opacity: .96;
+  stroke: #7A4E00; stroke-opacity: .5; stroke-width: 1.1; stroke-linejoin: round;
+}
+
 .globe-wire { opacity: var(--wire, 1); stroke-width: 1.2; }
 /* La grille claire prend le relais de la sombre à mesure que l'océan se remplit :
    la sphère garde ses méridiens du premier au dernier écran. */
-.globe-grid { opacity: calc(var(--texture, 0) * .3); stroke-width: 1.1; }
+.globe-grid { opacity: calc(var(--texture, 0) * .26); stroke-width: 1.1; }
 
 .globe-pulse circle {
   stroke-width: 2; opacity: calc(var(--pulse, 0) * .45);
@@ -578,9 +600,15 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 }
 
 .globe-arcs { opacity: var(--arcs, 0); }
+/* Deux ombres portées plutôt qu'un second tracé : une sombre et serrée, qui
+   détache la liaison quand elle passe au-dessus d'un continent doré, et une
+   dorée et large, qui lui donne sa lueur. Un trait doublé laissait, lui, un
+   point gris à la pointe du tracé en cours. */
 .globe-lines {
-  stroke-width: 3; stroke-linecap: round;
-  filter: drop-shadow(0 0 7px var(--gold));
+  stroke-width: 3.2; stroke-linecap: round;
+  filter:
+    drop-shadow(0 0 2px rgba(10, 16, 38, .95))
+    drop-shadow(0 0 9px rgba(255, 201, 74, .85));
 }
 /* `pathLength="1"` posé dans le balisage : le trait se trace en une seule
    déclaration, sans que personne ait à mesurer le chemin dans le document. */
@@ -588,18 +616,23 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 /* Les villes n'apparaissent qu'une fois les traits bien engagés : au carré. */
 .globe-cities {
   opacity: calc(var(--arcs, 0) * var(--arcs, 0));
-  filter: drop-shadow(0 0 5px var(--gold));
+  stroke: #0A1026; stroke-opacity: .8; stroke-width: 1.6;
+  filter: drop-shadow(0 0 6px var(--gold));
 }
 
-/* Une bulle blanche sur un fond crème ne se voit pas. Elle prend donc la
-   couleur claire du club, un trait franc et une ombre portée : c'est elle qui
-   clôt le parcours, elle doit se lire du premier coup d'œil. */
+/* La bulle n'apparaît pas par-dessus la sphère : c'est la même forme. Son
+   tracé part d'un cercle exactement superposé au globe et se resserre —
+   `motion.ts` réécrit son `d` à chaque image. D'où l'absence de toute
+   transformation ici : une mise à l'échelle décalerait les deux formes. */
 .globe-bubble {
-  opacity: var(--bubble, 0);
-  filter: drop-shadow(0 14px 26px rgba(18, 26, 54, .18));
-  transform-box: view-box; transform-origin: 200px 200px;
-  transform: scale(calc(.74 + var(--bubble, 0) * .26));
+  opacity: min(1, calc(var(--bubble, 0) / .45));
+  filter:
+    drop-shadow(0 2px 3px rgba(18, 26, 54, .14))
+    drop-shadow(0 18px 34px rgba(120, 78, 0, .26));
 }
+/* Les trois points ne viennent qu'une fois la bulle formée : plus tôt, ils
+   flotteraient au milieu de l'océan. */
+.globe-bubble-dots { opacity: calc(max(0, (var(--bubble, 0) - .5)) * 2); }
 
 .globe-word {
   position: absolute; left: 50%; top: 50%;

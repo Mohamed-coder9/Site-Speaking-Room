@@ -1,5 +1,6 @@
 import type { Site } from '../content';
 import { whatsappUrl } from '../content';
+import { bulleD } from './globe';
 
 const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -77,12 +78,25 @@ const WORDS: ReadonlyArray<readonly [string, string, string]> = [
  *  posée deux fois bout à bout et glissée sous un masque circulaire : c'est ce
  *  glissement qui fait tourner le globe, sans la moindre géométrie 3D. */
 const LAND =
-  '<path d="M70 150C95 130 130 135 145 160C160 185 150 215 125 230C100 245 72 225 68 195Z"/>' +
-  '<path d="M165 120C185 112 205 125 198 142C191 159 168 158 160 142Z"/>' +
-  '<path d="M215 170C245 155 285 170 292 200C299 230 275 258 245 252C215 246 200 215 215 170Z"/>' +
-  '<path d="M110 265C135 255 165 268 168 290C171 312 145 325 122 315C99 305 92 278 110 265Z"/>' +
-  '<path d="M300 110C318 102 335 115 330 132C325 149 302 150 296 133Z"/>' +
-  '<path d="M318 215C338 205 352 222 345 240C338 258 315 255 310 236Z"/>';
+  // Un grand continent à l'ouest, découpé, avec un golfe et une pointe sud.
+  '<path d="M56 116C74 101 106 105 118 124C130 143 125 163 133 181C141 199 139 227 124 246' +
+  'C112 262 93 257 86 237C79 217 71 197 62 180C52 162 42 131 56 116Z"/>' +
+  // Une masse septentrionale large, qui s'étire et pousse une presqu'île.
+  '<path d="M126 70C158 57 207 62 238 77C256 86 261 101 247 111C232 122 207 116 187 125' +
+  'C170 133 151 130 139 117C132 110 128 98 125 88C123 81 121 73 126 70Z"/>' +
+  // Une langue de terre qui s'effile vers le sud.
+  '<path d="M250 147C268 139 284 152 281 171C278 190 268 203 265 221C262 240 254 264 243 259' +
+  'C233 254 236 230 233 211C231 193 232 159 250 147Z"/>' +
+  // Une île-continent trapue, posée bas.
+  '<path d="M90 281C111 270 141 274 152 289C163 305 153 321 134 323C115 325 95 316 87 303' +
+  'C81 293 83 285 90 281Z"/>' +
+  // Un archipel : c'est lui qui empêche la sphère de ressembler à un pois.
+  '<path d="M197 166C208 160 219 169 214 180C209 191 195 188 193 177Z"/>' +
+  '<path d="M174 210C183 204 193 211 190 220C187 230 175 229 171 221Z"/>' +
+  '<path d="M36 194C45 188 54 196 50 205C46 214 35 211 33 203Z"/>' +
+  '<path d="M269 94C278 88 288 95 284 104C280 114 269 111 267 103Z"/>' +
+  '<path d="M212 299C222 293 232 301 228 310C224 320 212 317 210 308Z"/>' +
+  '<path d="M152 246C160 242 168 248 165 255C162 262 153 260 151 253Z"/>';
 
 /** Quatre liaisons entre capitales anglophones. `pathLength="1"` normalise la
  *  longueur : le tracé s'anime alors par simple `stroke-dashoffset` en CSS,
@@ -137,22 +151,78 @@ function globe(): string {
               <stop offset="100%" stop-color="var(--ink)"/>
             </radialGradient>
             <radialGradient id="globe-shade" cx="38%" cy="32%" r="72%">
-              <stop offset="55%" stop-color="rgba(18,26,54,0)"/>
-              <stop offset="100%" stop-color="rgba(18,26,54,.30)"/>
+              <stop offset="52%" stop-color="rgba(18,26,54,0)"/>
+              <stop offset="100%" stop-color="rgba(18,26,54,.52)"/>
             </radialGradient>
+
+            <!-- Ce qui fait qu'une sphere est une sphere et non une pastille :
+                 un reflet, un bord qui s'allume, une ombre portee et du grain.
+                 Tout en degrades, aucun filtre sur ce qui bouge : le globe
+                 tourne a chaque image, et un filtre s'y recalculerait a chaque
+                 fois. Seul le grain en porte un, et il ne bouge jamais. -->
+            <radialGradient id="globe-spec" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(255,255,255,.52)"/>
+              <stop offset="48%" stop-color="rgba(255,255,255,.14)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+            </radialGradient>
+            <radialGradient id="globe-rim">
+              <stop offset="84%" stop-color="rgba(154,178,255,0)"/>
+              <stop offset="96%" stop-color="rgba(154,178,255,.50)"/>
+              <stop offset="100%" stop-color="rgba(154,178,255,0)"/>
+            </radialGradient>
+            <radialGradient id="globe-halo">
+              <stop offset="66%" stop-color="rgba(84,112,212,0)"/>
+              <stop offset="80%" stop-color="rgba(84,112,212,.17)"/>
+              <stop offset="100%" stop-color="rgba(84,112,212,0)"/>
+            </radialGradient>
+            <radialGradient id="globe-ombre">
+              <stop offset="0%" stop-color="rgba(18,26,54,.22)"/>
+              <stop offset="60%" stop-color="rgba(18,26,54,.17)"/>
+              <stop offset="100%" stop-color="rgba(18,26,54,0)"/>
+            </radialGradient>
+            <linearGradient id="globe-or" x1="16%" y1="4%" x2="82%" y2="98%">
+              <stop offset="0%" stop-color="var(--gold-light)"/>
+              <stop offset="54%" stop-color="var(--gold)"/>
+              <stop offset="100%" stop-color="var(--gold-deep)"/>
+            </linearGradient>
+            <filter id="globe-grain-f" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/>
+              <feColorMatrix type="saturate" values="0"/>
+            </filter>
           </defs>
 
           <g class="globe-sphere">
-            <circle class="globe-ball" cx="200" cy="200" r="150" fill="url(#globe-face)"/>
+            <circle class="globe-ombre" cx="208" cy="216" r="164" fill="url(#globe-ombre)"/>
+            <circle class="globe-halo" cx="200" cy="200" r="196" fill="url(#globe-halo)"/>
 
-            <g class="globe-land" clip-path="url(#globe-clip)">
-              <g data-globe-land>
-                <g>${LAND}</g>
-                <g transform="translate(300 0)">${LAND}</g>
+            <!-- Tout ce qui a de la matiere vit dans un seul groupe, dont
+                 l'opacite est la seule chose qui change quand la Terre se
+                 remplit. Le grain garde ainsi une opacite fixe : son filtre
+                 est calcule une fois, puis recompose. -->
+            <g class="globe-terre">
+              <circle class="globe-ball" cx="200" cy="200" r="150" fill="url(#globe-face)"/>
+
+              <g class="globe-land" clip-path="url(#globe-clip)">
+                <g data-globe-land>
+                  <g class="globe-land-bas">
+                    <g>${LAND}</g>
+                    <g transform="translate(300 0)">${LAND}</g>
+                  </g>
+                  <g class="globe-land-haut">
+                    <g>${LAND}</g>
+                    <g transform="translate(300 0)">${LAND}</g>
+                  </g>
+                </g>
               </g>
-            </g>
 
-            <circle class="globe-shade" cx="200" cy="200" r="150" fill="url(#globe-shade)"/>
+              <circle class="globe-shade" cx="200" cy="200" r="150" fill="url(#globe-shade)"/>
+              <rect class="globe-grain" x="50" y="50" width="300" height="300"
+                    clip-path="url(#globe-clip)" filter="url(#globe-grain-f)"/>
+              <ellipse class="globe-spec" cx="152" cy="136" rx="64" ry="47"
+                       transform="rotate(-26 152 136)" clip-path="url(#globe-clip)"
+                       fill="url(#globe-spec)"/>
+              <circle class="globe-rim" cx="200" cy="200" r="150" fill="url(#globe-rim)"/>
+            </g>
 
             <g class="globe-wire" fill="none" stroke="var(--ink-soft)" stroke-opacity=".34">${GRID}</g>
             <g class="globe-grid" fill="none" stroke="var(--band)">${GRID}</g>
@@ -163,15 +233,15 @@ function globe(): string {
             </g>
 
             <g class="globe-arcs" data-globe-arcs>
-              <g class="globe-lines" fill="none" stroke="var(--gold-light)">${ARCS}</g>
+              <g class="globe-lines" fill="none" stroke="#FFE4A0">${ARCS}</g>
               <g class="globe-cities" fill="var(--gold-light)">${CITIES}</g>
             </g>
           </g>
 
           <g class="globe-bubble">
-            <path d="M110 128H290Q316 128 316 154V238Q316 264 290 264H212L176 300L182 264H110Q84 264 84 238V154Q84 128 110 128Z"
-                  fill="var(--gold-light)" stroke="var(--gold-deep)" stroke-width="3"/>
-            <g fill="var(--ink)">
+            <path data-globe-bulle d="${bulleD(0)}"
+                  fill="url(#globe-or)" stroke="var(--gold-deep)" stroke-width="3"/>
+            <g class="globe-bubble-dots" fill="var(--ink)">
               <circle cx="160" cy="196" r="11"/>
               <circle cx="200" cy="196" r="11"/>
               <circle cx="240" cy="196" r="11"/>
