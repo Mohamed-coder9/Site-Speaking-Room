@@ -336,22 +336,32 @@ function destinations(site: Site): string {
 /** Rendue seulement s'il existe de vraies personnes à citer. On n'en invente pas. */
 function testimonials(site: Site): string {
   if (site.testimonials.length === 0) return '';
-  const cards = site.testimonials
+  const voix = site.testimonials
     .map(
       (t) => `
-      <article class="card glass" data-arrive data-tilt>
-        <span class="quote-mark" aria-hidden="true">&ldquo;</span>
-        <blockquote>${esc(t.quote)}</blockquote>
-        <div class="who"><strong>${esc(t.name)}</strong><span>${esc(t.role)}</span></div>
-      </article>`,
+        <li class="voice" data-arrive>
+          <blockquote>${esc(t.quote)}</blockquote>
+          <div class="who"><strong>${esc(t.name)}</strong><span>${esc(t.role)}</span></div>
+        </li>`,
     )
     .join('');
+  // Les voix à gauche, la photo à droite : c'est de ce côté que passe le
+  // globe, et une photo opaque peut lui passer devant, pas du texte nu.
   return `
   <section data-section="testimonials">
     <div class="wrap">
       <p class="kicker">Le club, ce sont eux</p>
       <h2 data-reveal>Ceux qui prennent<br /><span class="shine">la parole.</span></h2>
-      <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
+      <div class="voices">
+        <ol class="voices-list" data-arrive-group>${voix}</ol>
+        <figure class="shot shot--tall" data-arrive>
+          <img src="/photos/distinction.webp" width="560" height="746" loading="lazy"
+               decoding="async"
+               alt="Trois membres du club tenant une distinction encadrée, dans le local" />
+          <figcaption>Deux des trois citations ci-contre sont celles d'une distinction
+            remise par le club, un dimanche, comme ici.</figcaption>
+        </figure>
+      </div>
     </div>
   </section>`;
 }
@@ -379,10 +389,17 @@ function address(site: Site): string {
   if (!addr) return '';
   return `
   <section id="adresse" data-section="address">
-    <div class="wrap">
-      <p class="kicker">Nous trouver</p>
-      <h2 data-reveal>Le local.</h2>
-      <p class="lead">${esc(addr)}${hours ? `<br />${esc(hours)}` : ''}</p>
+    <div class="wrap voices">
+      <div>
+        <p class="kicker">Nous trouver</p>
+        <h2 data-reveal>Le local.</h2>
+        <p class="lead">${esc(addr)}${hours ? `<br />${esc(hours)}` : ''}</p>
+      </div>
+      <figure class="shot" data-arrive>
+        <img src="/photos/local.webp" width="920" height="690" loading="lazy"
+             decoding="async"
+             alt="Les membres du club réunis dans le local, à ACI 2000" />
+      </figure>
     </div>
   </section>`;
 }

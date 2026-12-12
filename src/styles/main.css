@@ -407,16 +407,72 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 }
 .note { color: var(--ink-soft); font-size: .92rem; margin-top: .7rem; max-width: 46ch; }
 
+/* ---------- hiérarchie des cartes ----------
+   Toutes les cartes se ressemblaient : même arrondi, même ombre, même verre,
+   qu'il s'agisse d'une étape d'un parcours ou d'une formation à 25 000 F.
+   Trois traitements, donc, selon ce que la carte demande au lecteur. */
+
+/* Les étapes forment une suite : c'est le chiffre qui porte la structure, pas
+   l'ombre. Carte posée à plat, chiffre débordant du coin. */
+[data-section='steps'] .card {
+  background-image: linear-gradient(152deg,
+    rgba(255, 255, 255, .92), rgba(255, 248, 232, .86));
+  box-shadow:
+    0 1px 2px rgba(18, 26, 54, .06),
+    0 10px 26px -14px rgba(74, 48, 0, .34),
+    inset 0 0 0 1px rgba(158, 106, 0, .14);
+  padding-top: clamp(2rem, 3.4vw, 2.6rem);
+}
+[data-section='steps'] .card .num {
+  position: absolute; top: clamp(-.5rem, -1vw, -.9rem); left: clamp(.9rem, 2vw, 1.3rem);
+  font-size: clamp(3.4rem, 6vw, 4.6rem); margin: 0; opacity: 1;
+}
+[data-section='steps'] .card h3 { margin-top: clamp(1.4rem, 2.4vw, 1.8rem); }
+
+/* Les formations, elles, se choisissent : ce sont elles qui ont le droit de
+   flotter, et seules celles qui annoncent un prix prennent le liseré doré. */
+[data-section='offers'] .card:hover,
+.dest:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    0 2px 4px rgba(18, 26, 54, .08),
+    0 26px 54px -22px rgba(74, 48, 0, .52),
+    0 0 46px -16px rgba(232, 160, 0, .55),
+    inset 0 0 0 1px rgba(158, 106, 0, .2);
+}
+[data-section='offers'] .card:has(.price) { border-top: 3px solid var(--gold); }
+
 /* ---------- bande des bourses ---------- */
-.destinations { background: var(--band); }
-.dest { border-radius: 14px; overflow: hidden; transition: transform .25s cubic-bezier(.2,.8,.3,1); }
-.dest:hover { transform: translateY(-5px); }
-.dest .flag { height: 64px; display: block; }
+/* La bande blanche est un plan, pas un fond : sans `z-index`, le globe se
+   peignait par-dessus elle et venait s'installer entre les pastilles. Elle le
+   masque donc le temps de la section, et il ressort après — ce qui se lit
+   comme un objet qui passe derrière un panneau. */
+.destinations { background: var(--band); position: relative; z-index: 2; }
+.dest {
+  border-radius: 14px; overflow: hidden;
+  transition: transform .25s cubic-bezier(.2,.8,.3,1), box-shadow .25s;
+}
+/* Le drapeau n'est pas un aplat : un voile en diagonale et un liseré interne
+   lui donnent l'épaisseur d'un objet posé, pas d'un rectangle de couleur. */
+.dest .flag { height: 64px; display: block; position: relative; }
+.dest .flag::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(118deg,
+    rgba(255, 255, 255, .34), rgba(255, 255, 255, .04) 40%, rgba(0, 0, 0, .14));
+  box-shadow: inset 0 0 0 1px rgba(18, 26, 54, .14);
+}
 .dest .name { padding: .75rem .9rem .9rem; }
 .dest .name strong { font: 700 .95rem/1.2 var(--body); display: block; }
 .dest .name span { font-size: .72rem; color: var(--gold-text); }
 
-.flag-chine { background: linear-gradient(135deg, #DE2910, #9E1B0A); }
+.flag-chine {
+  background-color: #DE2910;
+  /* Les cinq étoiles, dessinées plutôt que suggérées : un rectangle rouge
+     n'est pas un drapeau. `background-size` en hauteur seule pour qu'elles
+     gardent leur forme quelle que soit la largeur de la pastille. */
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2012'%20fill='%23FFDE00'%3E%3Cpolygon%20points='5.00,2.00%205.67,4.07%207.85,4.07%206.09,5.35%206.76,7.43%205.00,6.15%203.24,7.43%203.91,5.35%202.15,4.07%204.33,4.07'/%3E%3Cpolygon%20points='9.06,2.57%209.58,1.96%209.17,1.28%209.91,1.59%2010.43,0.99%2010.36,1.78%2011.10,2.10%2010.32,2.28%2010.25,3.07%209.84,2.39'/%3E%3Cpolygon%20points='10.90,4.58%2011.64,4.28%2011.59,3.48%2012.10,4.09%2012.84,3.79%2012.42,4.47%2012.93,5.08%2012.16,4.89%2011.74,5.57%2011.68,4.77'/%3E%3Cpolygon%20points='10.96,7.13%2011.76,7.15%2012.03,6.40%2012.26,7.17%2013.06,7.19%2012.40,7.64%2012.62,8.41%2011.99,7.92%2011.33,8.37%2011.60,7.62'/%3E%3Cpolygon%20points='9.22,9.22%209.93,9.58%2010.50,9.02%2010.37,9.81%2011.09,10.17%2010.30,10.30%2010.17,11.09%209.81,10.37%209.02,10.50%209.58,9.93'/%3E%3C/svg%3E");
+  background-size: auto 58%; background-position: 16% 50%; background-repeat: no-repeat;
+}
 .flag-indonesie { background: linear-gradient(180deg, #CE1126 50%, #F7F7F7 50%); }
 .flag-russie { background: linear-gradient(180deg, #F7F7F7 33.3%, #0039A6 33.3% 66.6%, #D52B1E 66.6%); }
 .flag-france { background: linear-gradient(90deg, #0055A4 33.3%, #F7F7F7 33.3% 66.6%, #EF4135 66.6%); }
@@ -429,11 +485,57 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 }
 .flag-allemagne { background: linear-gradient(180deg, #111 33.3%, #D00 33.3% 66.6%, #FFCE00 66.6%); }
 
-/* ---------- témoignages ---------- */
-.quote-mark { font-family: var(--display); font-size: 3rem; line-height: .7; color: var(--gold); opacity: .7; }
-blockquote { font-size: 1.02rem; margin: .8rem 0 1.2rem; }
+/* ---------- témoignages et photos ---------- */
+/* Trois citations dans trois cartes identiques, c'était trois produits en
+   rayon. Ce sont des voix : une liste suffit, et le filet doré porte la
+   hiérarchie que l'ombre portait avant. */
+.voices {
+  display: grid; gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start; margin-top: 2.25rem;
+}
+@media (min-width: 900px) {
+  /* Les voix à gauche, la photo à droite : le globe passe de ce côté, et
+     seule une image opaque peut lui passer devant sans perdre en lisibilité. */
+  .voices { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+}
+.voices-list { list-style: none; display: grid; gap: clamp(1.4rem, 3vw, 2.1rem); }
+.voice { border-left: 3px solid var(--gold); padding-left: clamp(1rem, 2.4vw, 1.6rem); }
+.voice blockquote {
+  font: 500 clamp(1.05rem, 1.9vw, 1.3rem)/1.45 var(--display);
+  color: var(--ink); text-wrap: pretty; max-width: 42ch;
+}
+.who { margin-top: .7rem; }
 .who strong { display: block; font-size: .95rem; }
 .who span { font-size: .8rem; color: var(--ink-soft); }
+
+/* Les vraies photos du club. Deux ombres : une courte qui pose l'image sur la
+   page, une longue et teintée qui la décolle. Le liseré clair tient lieu de
+   bord blanc, comme sur un tirage. */
+.shot { position: relative; }
+.shot img {
+  display: block; width: 100%; height: auto; border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgba(18, 26, 54, .10),
+    0 18px 40px -16px rgba(74, 48, 0, .45),
+    0 0 0 1px rgba(255, 255, 255, .9) inset;
+}
+.shot figcaption {
+  margin-top: .8rem; font-size: .82rem; line-height: 1.45;
+  color: var(--ink-soft); max-width: 36ch;
+}
+
+/* Un passe-partout, comme autour d'un tirage encadré. Il n'est pas décoratif :
+   la photo est du côté où passe le globe, et une légende posée à nu par-dessus
+   l'océan tombait sous le plancher de contraste. Le carton la porte. */
+.shot--tall {
+  background: var(--band); padding: clamp(.7rem, 1.4vw, 1rem);
+  border-radius: 20px;
+  box-shadow:
+    0 1px 2px rgba(18, 26, 54, .08),
+    0 22px 48px -20px rgba(74, 48, 0, .42);
+}
+.shot--tall img { border-radius: 12px; box-shadow: 0 1px 3px rgba(18, 26, 54, .16); }
+.shot--tall figcaption { margin: .85rem .25rem .2rem; max-width: none; }
 
 /* ---------- appel final ---------- */
 .cta { text-align: center; border-top: 1px solid var(--line); }
