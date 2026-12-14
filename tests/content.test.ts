@@ -74,24 +74,34 @@ test('l’adresse et les horaires du local sont renseignés', () => {
   expect(SITE.contact.hours).toContain('dimanche');
 });
 
-test('les membres publiés sont de vraies personnes, chacune avec son portrait', () => {
-  expect(SITE.members.map((m) => m.name)).toEqual([
+test("l'équipe publiée est celle que le club annonce, avec les rôles qu'il donne", () => {
+  expect(SITE.team.map((m) => m.name)).toEqual([
+    'Mr Kouyaté',
     'Moussa Koita',
-    'Mr Diaby',
-    'Mohamed',
-    'Mariam',
-    'Mr Bakaye',
+    'Mariam Sacko',
+    'Mr Dramé',
   ]);
-  expect(SITE.members.every((m) => /^\/photos\/[a-z-]+\.webp$/.test(m.photo))).toBe(true);
-  expect(SITE.members.every((m) => m.width > 0 && m.height > 0)).toBe(true);
+  expect(SITE.team.every((m) => m.role !== '' && m.bio !== '')).toBe(true);
+  expect(SITE.team.every((m) => /^\/photos\/[a-z-]+\.webp$/.test(m.photo))).toBe(true);
+  expect(SITE.team.every((m) => m.width > 0 && m.height > 0)).toBe(true);
 });
 
-test("seul le responsable que le club nomme porte un rôle : on n'en invente pas", () => {
-  const avecRole = SITE.members.filter((m) => m.role !== '');
-  expect(avecRole.map((m) => m.name)).toEqual(['Moussa Koita']);
-  expect(avecRole[0]?.role).toContain('Président');
+test('une seule citation, celle du président : le club ne publie que la sienne', () => {
+  expect(SITE.team.filter((m) => m.words !== '').map((m) => m.name)).toEqual(['Moussa Koita']);
 });
 
-test("les mots affichés sont ceux que le club a publiés, et rien d'autre", () => {
-  expect(SITE.members.filter((m) => m.words !== '').map((m) => m.name)).toEqual(['Moussa Koita']);
+test("les voix portent un visage et un nom, sans rôle qu'on leur inventerait", () => {
+  expect(SITE.voices.map((v) => v.name)).toEqual(['Mr Diaby', 'Mr Bakaye']);
+  expect(SITE.voices.every((v) => /^\/photos\/[a-z-]+\.webp$/.test(v.photo))).toBe(true);
+});
+
+test("« Nous écrire » ne fait pas dire au visiteur qu'il s'inscrit", () => {
+  expect(SITE.contact.whatsappMessage).toMatch(/inscrire/);
+  expect(SITE.contact.whatsappAsk).not.toMatch(/inscrire/);
+  expect(SITE.contact.whatsappAsk).toMatch(/informations/);
+});
+
+test("l'e-mail et le TikTok du club sont renseignés", () => {
+  expect(SITE.contact.email).toContain('@');
+  expect(SITE.contact.tiktok).toContain('tiktok.com/@');
 });

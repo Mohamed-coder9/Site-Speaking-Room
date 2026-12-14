@@ -12,16 +12,28 @@ export type Destination = { slug: string; name: string; label: string };
 
 export type Step = { slug: string; title: string; body: string };
 
-/** Un membre du club, tel que le club le présente lui-même. */
+/** Une personne qui encadre le club : fiche complète, comme sur toute
+ *  page d'équipe — un portrait, un titre, et ce qu'elle fait pour vous. */
 export type Member = {
   slug: string;
   name: string;
-  /** Ce dont la personne répond dans le club, tel que le club le publie.
-   *  Vide tant qu'il ne l'a pas publié : un titre ne s'invente pas. */
+  /** Son titre, tel que le club l'annonce. */
   role: string;
+  /** Ce qu'elle fait le dimanche, en une phrase ou deux. */
+  bio: string;
   /** Ses mots, les siens. Vide quand le club n'en publie aucun : une
-   *  citation de distinction est celle du club, pas celle du membre. */
+   *  citation de distinction est celle du club, pas celle de la personne. */
   words: string;
+  photo: string;
+  width: number;
+  height: number;
+};
+
+/** Un membre qui prend la parole face caméra : un visage et un nom. Pas de
+ *  rôle, parce que le club ne lui en donne pas, et qu'on n'en invente pas. */
+export type Voice = {
+  slug: string;
+  name: string;
   photo: string;
   width: number;
   height: number;
@@ -29,7 +41,14 @@ export type Member = {
 
 export type Contact = {
   whatsappE164: string;
+  /** Le message de la porte « Je m'inscris ». */
   whatsappMessage: string;
+  /** Celui de « Nous écrire ». Les deux portes partageaient le premier, si
+   *  bien qu'une simple question faisait dire au visiteur qu'il s'inscrivait.
+   *  Le texte est celui que le club emploie lui-même sur sa page Contact. */
+  whatsappAsk: string;
+  email: string;
+  tiktok: string;
   address: string;
   hours: string;
 };
@@ -40,7 +59,8 @@ export type Site = {
   offers: Offer[];
   destinations: Destination[];
   steps: Step[];
-  members: Member[];
+  team: Member[];
+  voices: Voice[];
   contact: Contact;
 };
 
@@ -109,72 +129,79 @@ export const SITE: Site = {
   // Moussa Koita parle en son nom ; les deux autres lignes sont les citations
   // des distinctions remises par le club — d'où le mot « distingué » dans
   // leur rôle, pour ne pas faire dire à quelqu'un ce qu'il n'a pas dit.
-  // Les portraits viennent du site du club : l'affiche du membre du mois pour
-  // le président, et l'image d'ouverture de la prise de parole filmée de
-  // chacun des autres, recadrée au-dessus de l'habillage vidéo. Un seul rôle
-  // est publié par le club ; les autres restent vides jusqu'à ce qu'il les
-  // publie, et les cartes n'affichent alors que le visage et le nom.
-  members: [
+  // L'équipe telle que le club la publie : trois fiches sur sa page « À
+  // propos », plus le président, annoncé sur sa page « Membres ». Les titres
+  // sont les siens, mot pour mot. Les phrases sont une réécriture des
+  // descriptions du club, raccourcies et mises à la deuxième personne.
+  team: [
+    {
+      slug: 'mr-kouyate',
+      name: 'Mr Kouyaté',
+      role: 'CEO & fondateur',
+      bio: "Il a ouvert la salle pour que plus personne n'ait peur de parler anglais à voix haute. Sa devise est devenue celle du club : Learn today, lead tomorrow.",
+      words: '',
+      photo: '/photos/mr-kouyate.webp',
+      width: 420,
+      height: 525,
+    },
     {
       slug: 'moussa-koita',
       name: 'Moussa Koita',
-      role: 'Président du club · modérateur des séances',
+      role: 'Président · modérateur des séances',
+      bio: "C'est lui qui ouvre le dimanche, distribue les rôles, et vient te chercher quand tu n'oses pas lever la main.",
       words: "You don't just speak English, you open doors to the world.",
       photo: '/photos/moussa-koita.webp',
       width: 420,
       height: 525,
     },
     {
-      slug: 'mr-diaby',
-      name: 'Mr Diaby',
-      role: '',
+      slug: 'mariam-sacko',
+      name: 'Mariam Sacko',
+      role: 'Vice-présidente',
+      bio: "Elle tient l'organisation des séances et veille à ce que les plus discrets passent, eux aussi, devant le groupe.",
       words: '',
-      photo: '/photos/mr-diaby.webp',
+      photo: '/photos/mariam-sacko.webp',
       width: 420,
       height: 525,
     },
     {
-      slug: 'mohamed',
-      name: 'Mohamed',
-      role: '',
+      slug: 'mr-drame',
+      name: 'Mr Dramé',
+      role: 'Évaluateur des séances',
+      bio: 'Après chaque prise de parole, il te rend un avis précis : prononciation, structure, aisance. Pour te faire progresser, jamais pour te juger.',
       words: '',
-      photo: '/photos/mohamed.webp',
-      width: 420,
-      height: 525,
-    },
-    {
-      slug: 'mariam',
-      name: 'Mariam',
-      role: '',
-      words: '',
-      photo: '/photos/mariam.webp',
-      width: 420,
-      height: 525,
-    },
-    {
-      slug: 'mr-bakaye',
-      name: 'Mr Bakaye',
-      role: '',
-      words: '',
-      photo: '/photos/mr-bakaye.webp',
+      photo: '/photos/mr-drame.webp',
       width: 420,
       height: 525,
     },
   ],
 
+  // Les membres filmés en train de parler. Leurs portraits sont les images
+  // d'ouverture de ces vidéos, recadrées sous l'habillage incrusté. Deux
+  // autres attendent : « Mariam » et « Mohamed » pourraient être la
+  // vice-présidente et l'évaluateur sous leur prénom, et personne ne doit
+  // paraître deux fois sur la page sous deux noms.
+  voices: [
+    { slug: 'mr-diaby', name: 'Mr Diaby', photo: '/photos/mr-diaby.webp', width: 420, height: 525 },
+    { slug: 'mr-bakaye', name: 'Mr Bakaye', photo: '/photos/mr-bakaye.webp', width: 420, height: 525 },
+  ],
+
   contact: {
     whatsappE164: '+223 94 19 93 60',
     whatsappMessage: "Bonjour The Speaking Room ! Je voudrais m'inscrire au club.",
+    whatsappAsk: "Bonjour The Speaking Room ! J'aimerais avoir des informations sur le club.",
+    email: 'mrkouyate99@gmail.com',
+    tiktok: 'https://www.tiktok.com/@the.speaking.room',
     address: 'EUTG, ACI 2000 — non loin de Bougie Ba, Bamako',
     hours: 'Chaque dimanche, de 14 h à 17 h',
   },
 };
 
-export function whatsappUrl(c: Contact): string | null {
+export function whatsappUrl(c: Contact, message: string = c.whatsappMessage): string | null {
   // wa.me n'accepte que des chiffres. Le numéro sera saisi à la main par
   // quelqu'un qui ne lit pas ce fichier : on nettoie ici plutôt que d'espérer
   // la bonne forme, parce que ce champ nourrit toutes les portes du site.
   const digits = c.whatsappE164.replace(/\D/g, '');
   if (!digits) return null;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(c.whatsappMessage)}`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }

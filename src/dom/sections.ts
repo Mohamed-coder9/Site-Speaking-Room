@@ -8,12 +8,20 @@ const esc = (s: string): string =>
 /** Les trois portes. Une porte dont la donnée manque n'est pas rendue :
  *  jamais de lien mort (spec, Review Focus 1). */
 function doors(site: Site): string {
+  // Deux portes, deux messages. Elles partageaient le premier, si bien que
+  // « Nous écrire » faisait dire au visiteur qu'il voulait s'inscrire alors
+  // qu'il n'avait qu'une question.
   const wa = whatsappUrl(site.contact);
+  const waQuestion = whatsappUrl(site.contact, site.contact.whatsappAsk);
   const out: string[] = [];
   if (wa) {
     out.push(
       `<a class="btn" data-magnet data-door="inscription" href="${esc(wa)}" target="_blank" rel="noopener">Je m'inscris</a>`,
-      `<a class="btn-ghost" data-magnet data-door="contact" href="${esc(wa)}" target="_blank" rel="noopener">Nous écrire</a>`,
+    );
+  }
+  if (waQuestion) {
+    out.push(
+      `<a class="btn-ghost" data-magnet data-door="contact" href="${esc(waQuestion)}" target="_blank" rel="noopener">Nous écrire</a>`,
     );
   }
   if (site.contact.address) {
@@ -334,32 +342,52 @@ function destinations(site: Site): string {
 }
 
 /** Rendue seulement s'il existe de vraies personnes à citer. On n'en invente pas. */
-function members(site: Site): string {
-  if (site.members.length === 0) return '';
-  // Chaque carte est un passe-partout opaque, et pas par goût du cadre : les
-  // portraits traversent la colonne où passe le globe, et un nom posé à nu
-  // par-dessus l'océan tombe sous le plancher de contraste. Le carton le porte.
-  const cartes = site.members
-    .map((m, i) => {
-      const role = m.role ? `<span data-role>${esc(m.role)}</span>` : '';
+function team(site: Site): string {
+  if (site.team.length === 0 && site.voices.length === 0) return '';
+  // La fiche standard d'une page d'équipe : portrait, nom, titre, puis ce que
+  // la personne fait pour le lecteur. Chaque carte est un passe-partout
+  // opaque — les portraits traversent la colonne où passe le globe, et un nom
+  // posé à nu par-dessus l'océan tombe sous le plancher de contraste.
+  const fiches = site.team
+    .map((m) => {
       const mots = m.words ? `<blockquote>${esc(m.words)}</blockquote>` : '';
-      // La première carte est celle du responsable : elle s'étend et porte
-      // ses mots à côté du visage. Les autres portent un visage et un nom.
-      const rang = i === 0 ? ' member--lead' : '';
       return `
-        <li class="member${rang}" data-member data-arrive>
+        <li class="member" data-member data-arrive>
           <img class="member-face" src="${esc(m.photo)}" width="${m.width}" height="${m.height}"
                loading="lazy" decoding="async" alt="${esc(m.name)}" />
-          <div class="member-who"><strong>${esc(m.name)}</strong>${role}${mots}</div>
+          <div class="member-who">
+            <strong>${esc(m.name)}</strong>
+            <span data-role>${esc(m.role)}</span>
+            <p data-bio>${esc(m.bio)}</p>${mots}
+          </div>
         </li>`;
     })
     .join('');
+  const voix = site.voices
+    .map(
+      (v) => `
+          <li class="voice" data-voice data-arrive>
+            <img src="${esc(v.photo)}" width="${v.width}" height="${v.height}"
+                 loading="lazy" decoding="async" alt="${esc(v.name)}" />
+            <span>${esc(v.name)}</span>
+          </li>`,
+    )
+    .join('');
+  const grille = site.team.length ? `<ul class="members" data-arrive-group>${fiches}</ul>` : '';
+  const bande = site.voices.length
+    ? `<div class="voices-strip">
+        <p>Et chaque dimanche, ils passent devant le groupe.</p>
+        <ul data-arrive-group>${voix}</ul>
+      </div>`
+    : '';
   return `
-  <section data-section="members">
+  <section data-section="team">
     <div class="wrap">
-      <p class="kicker">Le club, ce sont eux</p>
-      <h2 data-reveal>Les membres<br /><span class="shine">permanents.</span></h2>
-      <ul class="members" data-arrive-group>${cartes}</ul>
+      <p class="kicker">L&rsquo;équipe</p>
+      <h2 data-reveal>Tu ne seras<br /><span class="shine">jamais seul.</span></h2>
+      <p class="lead">Le dimanche, tu n&rsquo;arrives pas dans une salle vide. On t&rsquo;accueille,
+        on te donne la parole, et on te dit ensuite ce qui a marché et ce qui reste à travailler.</p>
+      ${grille}${bande}
     </div>
   </section>`;
 }
@@ -383,14 +411,23 @@ function cta(site: Site): string {
 
 /** Rendue seulement si l'adresse existe (spec, Review Focus 1). */
 function address(site: Site): string {
-  const { address: addr, hours } = site.contact;
+  const { address: addr, hours, email, tiktok } = site.contact;
   if (!addr) return '';
+  const joindre = [
+    email ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : '',
+    tiktok
+      ? `<a href="${esc(tiktok)}" target="_blank" rel="noopener">Nos séances sur TikTok</a>`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('');
   return `
   <section id="adresse" data-section="address">
     <div class="wrap">
       <p class="kicker">Nous trouver</p>
       <h2 data-reveal>Le local.</h2>
       <p class="lead">${esc(addr)}${hours ? `<br />${esc(hours)}` : ''}</p>
+      ${joindre ? `<p class="reach">${joindre}</p>` : ''}
     </div>
   </section>`;
 }
@@ -420,7 +457,7 @@ export function sectionsHtml(site: Site): string {
     steps(site),
     marquee(),
     offers(site),
-    members(site),
+    team(site),
     // Les bourses viennent après le club lui-même : c'est une porte qui
     // s'ouvre ensuite, pas ce qu'on vend en premier.
     destinations(site),

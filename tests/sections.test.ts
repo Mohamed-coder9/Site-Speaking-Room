@@ -15,18 +15,33 @@ test('les six destinations sont rendues', () => {
   expect(root.querySelectorAll('[data-destination]')).toHaveLength(6);
 });
 
-test('la section des membres disparaît quand il n’y en a aucun', () => {
+test('la section de l’équipe disparaît quand il n’y a personne à montrer', () => {
   renderSections(root, SITE);
-  expect(root.querySelector('[data-section="members"]')).not.toBeNull();
-  renderSections(root, { ...SITE, members: [] });
-  expect(root.querySelector('[data-section="members"]')).toBeNull();
+  expect(root.querySelector('[data-section="team"]')).not.toBeNull();
+  renderSections(root, { ...SITE, team: [], voices: [] });
+  expect(root.querySelector('[data-section="team"]')).toBeNull();
 });
 
-test('chaque membre paraît avec son portrait', () => {
+test('chaque fiche porte un portrait, un nom, un rôle et une phrase', () => {
   renderSections(root, SITE);
-  const cartes = [...root.querySelectorAll('[data-member]')];
-  expect(cartes).toHaveLength(SITE.members.length);
-  expect(cartes.every((c) => c.querySelector('img[src^="/photos/"]') !== null)).toBe(true);
+  const fiches = [...root.querySelectorAll('[data-member]')];
+  expect(fiches).toHaveLength(SITE.team.length);
+  expect(
+    fiches.every(
+      (f) =>
+        f.querySelector('img[src^="/photos/"]') !== null &&
+        f.querySelector('[data-role]') !== null &&
+        f.querySelector('[data-bio]') !== null,
+    ),
+  ).toBe(true);
+});
+
+test('les voix paraissent à part : un visage, un nom, et pas de rôle', () => {
+  renderSections(root, SITE);
+  const voix = [...root.querySelectorAll('[data-voice]')];
+  expect(voix).toHaveLength(SITE.voices.length);
+  expect(voix.every((v) => v.querySelector('[data-role]') === null)).toBe(true);
+  expect(voix.every((v) => v.querySelector('img[src^="/photos/"]') !== null)).toBe(true);
 });
 
 test('aucune photo de groupe ne subsiste dans la page', () => {
@@ -35,12 +50,18 @@ test('aucune photo de groupe ne subsiste dans la page', () => {
   expect(srcs.filter((s) => /local\.webp|distinction\.webp/.test(s))).toEqual([]);
 });
 
-test("rôle et mots ne laissent pas d'élément vide quand le club n'en publie pas", () => {
-  const nu = { ...SITE.members[0]!, role: '', words: '' };
-  renderSections(root, { ...SITE, members: [nu] });
-  const carte = root.querySelector('[data-member]');
-  expect(carte?.querySelector('blockquote')).toBeNull();
-  expect(carte?.querySelector('[data-role]')).toBeNull();
+test('« Nous écrire » et « Je m’inscris » ne portent pas le même message', () => {
+  renderSections(root, SITE);
+  const inscription = root.querySelector('[data-door="inscription"]')?.getAttribute('href') ?? '';
+  const ecrire = root.querySelector('[data-door="contact"]')?.getAttribute('href') ?? '';
+  expect(inscription).not.toBe(ecrire);
+  expect(decodeURIComponent(ecrire)).not.toMatch(/inscrire/);
+});
+
+test("l'e-mail et le TikTok du club sont atteignables depuis la page", () => {
+  renderSections(root, SITE);
+  expect(root.querySelector('a[href^="mailto:"]')).not.toBeNull();
+  expect(root.querySelector('a[href*="tiktok.com"]')).not.toBeNull();
 });
 
 test('aucun lien WhatsApp mort quand le numéro est vide', () => {

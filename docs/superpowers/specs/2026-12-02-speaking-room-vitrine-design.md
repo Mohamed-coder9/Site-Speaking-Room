@@ -557,3 +557,116 @@ d'abord prouver qu'il a regardé.
 - Barou attend une photo.
 - « Le local » n'a plus d'image.
 - Le téléphone n'a toujours pas de globe.
+
+## Révision du 2026-12-14 — l'équipe, en fiches, et les mots pour le dire
+
+**La demande.** Trois reproches : les règles d'affichage d'une page d'équipe
+n'étaient pas suivies ; « membres permanents » n'est pas la bonne formule et
+les phrases doivent être du marketing clair et attractif ; et tout le
+personnel n'avait pas été repris du site officiel. Plus : finaliser le reste
+des informations.
+
+### Le bureau était sur une page que je n'avais pas lue
+
+La page « À propos » porte une section **L'ÉQUIPE — Ceux qui font vivre le
+club**, avec trois fiches : Mr Kouyaté (CEO & fondateur), Mariam Sacko
+(vice-présidente), Mr Dramé (Evaluator). Chacune a sa photo professionnelle
+et son paragraphe. La page « Approche » nomme en plus le président, Moussa
+Koita. Quatre personnes, donc, et je n'en avais pris qu'une.
+
+La leçon est la même qu'à la révision précédente, où les portraits dormaient
+dans des attributs `poster` : **lire une page ne suffit pas, il faut lire
+toutes les pages.** Deux fois de suite, ce que le client demandait était déjà
+publié par lui, ailleurs sur son propre site.
+
+### Les règles d'affichage
+
+La fiche standard d'une page d'équipe, dans cet ordre : portrait, nom, titre,
+puis ce que la personne fait pour le lecteur. C'est ce qui est appliqué :
+
+- Les quatre fiches sont **identiques en forme**. La carte large du
+  responsable a disparu : sur une page d'équipe, la hiérarchie se lit dans
+  l'ordre et dans le titre, pas dans la taille de la carte.
+- Le titre est sous le nom, **en doré**, et non en capitales espacées : la
+  page en a déjà son compte, et une capitale espacée de plus est un tic.
+- Le portrait est cadré en 4/5, `object-position: 50% 22%` pour tenir les
+  visages hauts quand les sources sont de focales différentes.
+- Les quatre cartes tiennent sur une colonne sous 620 px, deux jusqu'à
+  1100 px, quatre au-delà.
+
+### Les phrases
+
+Recherche faite : **aucun skill de rédaction marketing** dans la bibliothèque
+du client (`SearchSkills` sur six formulations, zéro résultat). C'est la
+section « écriture » du skill de design qui gouverne : verbes simples, voix
+active, pas de remplissage, chaque élément fait un seul travail, et on écrit
+du point de vue de celui qui lit.
+
+Deux décisions de langue :
+
+- **« Membres permanents » est mort.** Le sur-titre dit « L'équipe », le
+  titre dit « Tu ne seras jamais seul. » Le titre énonce le bénéfice, le
+  sur-titre nomme la section — c'est le partage habituel, et il évite
+  l'étiquette administrative.
+- **La page tutoie**, partout : le héros dit « on te laisse parler dès le
+  premier jour », les bourses disent « on t'aide à y voir clair ». Les fiches
+  s'y rangent : « il vient te chercher quand tu n'oses pas lever la main »,
+  « il te rend un avis précis ». Un vouvoiement isolé aurait sonné faux.
+
+Les titres sont ceux du club, mot pour mot. Les phrases sont une réécriture
+des siennes — raccourcies, mises à la deuxième personne, tournées vers ce que
+le lecteur y gagne. Le client doit pouvoir les corriger : c'est dit.
+
+### Qui paraît, et qui attend
+
+Quatre fiches : Mr Kouyaté, Moussa Koita, Mariam Sacko, Mr Dramé. Seul le
+président a une citation, parce que c'est la seule que le club publie.
+
+Sous les fiches, une bande de pastilles — visage rond et nom — pour ceux qui
+prennent la parole sans porter de rôle : **Mr Diaby et Mr Bakaye**.
+
+**« Mariam » et « Mohamed » sont retirés de la page.** Comparaison des
+visages faite, agrandie : le « Mohamed » des vidéos ressemble beaucoup à Mr
+Dramé — mêmes lunettes fines, même barbe, même sourire — et « Mariam »
+pourrait être Mariam Sacko sous son prénom. Le site ne le dit nulle part, et
+personne ne doit paraître deux fois sur la même page sous deux noms. Leurs
+fichiers sont sortis de `public/` : tout ce qui s'y trouve pèse sur le
+budget, affiché ou non. Un mot du client et ils reviennent.
+
+### Les informations finalisées
+
+- **Les deux portes ne portent plus le même message.** « Nous écrire »
+  faisait dire au visiteur qu'il voulait s'inscrire. Le texte employé est
+  celui que le club écrit lui-même sur sa page Contact : « J'aimerais avoir
+  des informations sur le club. » `whatsappUrl` prend désormais un message en
+  second paramètre, celui du contact par défaut.
+- **L'e-mail et le TikTok** rejoignent « Le local » :
+  `mrkouyate99@gmail.com` et `tiktok.com/@the.speaking.room`. Ce sont les
+  deux seuls réseaux dont le site donne une adresse réelle — Facebook et
+  Instagram y figurent sans lien.
+
+### Mesuré
+
+- `npx vitest run` : **101 tests, 10 fichiers, tout vert.** Les dix nouveaux
+  ont été vus rouges d'abord.
+- `npx tsc --noEmit` : propre. `npm run build` : **299 Ko / 500**.
+- Texte par-dessus le globe : **0 chevauchement**, pénétration 0 px, à 1440,
+  1280, 1100, 1024, 960 et 944 px, **31 positions atteintes sur 31** à chaque
+  largeur (méthode de la révision précédente : `behavior: 'instant'`, contrôle
+  de la position atteinte, rayon pris sur la boîte non transformée), 128 à
+  173 rectangles de texte examinés.
+- Contrastes (thème `creme`) : nom 17,12 ; citation 17,12 ; nom en pastille
+  17,12 ; titre doré 8,27 ; e-mail et TikTok 8,07 ; phrase de fiche 7,77 ;
+  chapô 7,58 ; ligne des voix 7,58. Plancher 4,5.
+- Téléphone 375×812 : une colonne, globe `none`, **défilement horizontal 0**,
+  six portraits chargés, cinq portes WhatsApp, un `mailto:`, un lien TikTok.
+
+### Ce qui reste ouvert
+
+- L'identité de « Mariam » et « Mohamed » face à Mariam Sacko et Mr Dramé.
+- Barou attend une photo où il ne soit pas les yeux baissés.
+- « Le local » n'a toujours pas d'image : la seule du club est une photo de
+  groupe, et les photos de groupe sont écartées.
+- Le téléphone n'a toujours pas de globe.
+- Les phrases des fiches sont de moi, d'après celles du club : à relire par
+  lui.
