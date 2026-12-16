@@ -18,7 +18,7 @@ test('les six destinations sont rendues', () => {
 test('la section de l’équipe disparaît quand il n’y a personne à montrer', () => {
   renderSections(root, SITE);
   expect(root.querySelector('[data-section="team"]')).not.toBeNull();
-  renderSections(root, { ...SITE, team: [], voices: [] });
+  renderSections(root, { ...SITE, team: [] });
   expect(root.querySelector('[data-section="team"]')).toBeNull();
 });
 
@@ -36,12 +36,51 @@ test('chaque fiche porte un portrait, un nom, un rôle et une phrase', () => {
   ).toBe(true);
 });
 
-test('les voix paraissent à part : un visage, un nom, et pas de rôle', () => {
+test('le bandeau défilant a disparu de la page', () => {
   renderSections(root, SITE);
-  const voix = [...root.querySelectorAll('[data-voice]')];
-  expect(voix).toHaveLength(SITE.voices.length);
-  expect(voix.every((v) => v.querySelector('[data-role]') === null)).toBe(true);
-  expect(voix.every((v) => v.querySelector('img[src^="/photos/"]') !== null)).toBe(true);
+  expect(root.querySelector('.marquee')).toBeNull();
+  expect(root.innerHTML).not.toMatch(/Get certified/i);
+});
+
+test("la section de l’équipe ne montre que l’équipe", () => {
+  renderSections(root, SITE);
+  expect(root.querySelectorAll('[data-voice]')).toHaveLength(0);
+  expect(root.querySelectorAll('[data-member]')).toHaveLength(SITE.team.length);
+});
+
+test('le déroulé d’une séance est rendu en trois temps', () => {
+  renderSections(root, SITE);
+  expect(root.querySelectorAll('[data-section="session"] [data-beat]')).toHaveLength(3);
+});
+
+test("le héros ne porte que deux portes : s'inscrire, ou venir voir", () => {
+  renderSections(root, SITE);
+  const hero = root.querySelector('[data-section="hero"]');
+  expect([...hero!.querySelectorAll('[data-door]')].map((d) => d.getAttribute('data-door'))).toEqual([
+    'inscription',
+    'invite',
+  ]);
+  // Les quatre restent en bas de page, où le lecteur a tout lu.
+  const bas = root.querySelector('[data-section="cta"]');
+  expect(bas!.querySelectorAll('[data-door]')).toHaveLength(4);
+});
+
+test("venir en invité a sa propre porte et son propre message", () => {
+  renderSections(root, SITE);
+  const porte = root.querySelector('[data-door="invite"]');
+  expect(porte).not.toBeNull();
+  expect(decodeURIComponent(porte?.getAttribute('href') ?? '')).toMatch(/invité/i);
+});
+
+test("ce que l’adhésion donne et les formules sont affichés", () => {
+  renderSections(root, SITE);
+  expect(root.querySelectorAll('[data-benefit]')).toHaveLength(SITE.benefits.length);
+  expect(root.querySelectorAll('[data-track]')).toHaveLength(SITE.tracks.length);
+});
+
+test("les trois temps de l’inscription sont affichés", () => {
+  renderSections(root, SITE);
+  expect(root.querySelectorAll('[data-joining]')).toHaveLength(SITE.joining.length);
 });
 
 test('aucune photo de groupe ne subsiste dans la page', () => {
@@ -177,4 +216,15 @@ test('les arcs se tracent par longueur normalisée, sans mesurer le DOM', () => 
 
   expect(arcs.length).toBeGreaterThan(0);
   expect(arcs.every((a) => a.getAttribute('pathLength') === '1')).toBe(true);
+});
+
+test("aucun élément à révéler n'est laissé hors de son groupe", () => {
+  renderSections(root, SITE);
+  // `html.motion-on [data-arrive] { opacity: 0 }`, et seul le parcours des
+  // `[data-arrive-group]` les ramène à 1. Un `data-arrive` posé hors groupe
+  // n'est donc pas une animation ratée : c'est un bloc invisible à jamais.
+  const orphelins = [...root.querySelectorAll('[data-arrive]')]
+    .filter((e) => !e.closest('[data-arrive-group]'))
+    .map((e) => e.className || e.tagName);
+  expect(orphelins).toEqual([]);
 });

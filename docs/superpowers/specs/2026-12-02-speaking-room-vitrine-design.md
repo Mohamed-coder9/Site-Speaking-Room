@@ -670,3 +670,114 @@ budget, affiché ou non. Un mot du client et ils reviennent.
 - Le téléphone n'a toujours pas de globe.
 - Les phrases des fiches sont de moi, d'après celles du club : à relire par
   lui.
+
+## Révision du 2026-12-16 — ce qui part, ce qui rentre
+
+Quatre remarques du propriétaire, dont deux retraits et un manque.
+
+### Le bandeau défilant s'en va
+
+« Speak up · On parle · Get certified · On se certifie · Fly · On part »
+tournait en boucle, deux fois dans la page. Il est retiré : la fonction
+`marquee()`, ses deux appels, son bloc CSS, ses trois jetons de thème
+(`--marquee-bg`, `--marquee-stroke`, `--marquee-dot`) et l'animation
+`slide`. `.marquee` sortait aussi de la règle `z-index: 2` qui protège le
+contenu du globe ; la règle ne nomme plus que `.wrap` et `footer`.
+
+Conséquence mesurée : le bandeau avait un fond opaque, donc il masquait le
+globe sur toute sa bande. Son retrait expose ce qui passait derrière, d'où
+la reprise complète de l'audit de recouvrement ci-dessous.
+
+### Les pastilles des voix s'en vont
+
+`Voice`, `site.voices`, la bande `.voices-strip`, son CSS et les deux
+portraits `mr-diaby.webp` et `mr-bakaye.webp`. La section des personnes ne
+montre plus que l'équipe : quatre fiches, et rien d'autre.
+
+### Ce qui manquait du site officiel
+
+Relevé page par page. Cinq manques, du plus fort au plus faible :
+
+1. **La première séance est gratuite, en invité, sans engagement.** Le club
+   l'écrit sur sa page d'accueil et sur sa page Adhésion ; la vitrine n'en
+   disait rien. C'est l'argument qui coûte le moins au visiteur et qui lui
+   demande le moins. Il entre dans l'appel final (`.free`) et il gagne sa
+   propre porte, avec son propre message WhatsApp (`whatsappGuest`).
+2. **Le déroulé d'une séance** — Warm-up, Speak, Grow. Nouvelle section
+   `session`, placée après les trois étapes et avant les prix : ce qui se
+   passe vraiment un dimanche vient avant ce que ça coûte.
+3. **Ce que l'adhésion donne** — les six points de la page Adhésion, dans
+   son ordre.
+4. **Les formules** — six, en étiquettes et non en cartes : c'est une
+   énumération, pas six choix à peser.
+5. **Les trois temps de l'inscription** — tu écris, le club répond, tu
+   passes le test de niveau à 2 000 F et tu commences. Le visiteur sait ce
+   qui l'attend après le clic.
+
+### Deux portes dans le héros, quatre en bas
+
+Le héros en portait quatre, sur deux lignes. Un premier écran qui propose
+quatre chemins n'en propose aucun : il garde « Je m'inscris » et « Venir en
+invité », les deux seuls qui engagent. `doors(site, 'deux' | 'toutes')`.
+Les quatre reparaissent dans l'appel final, où le lecteur a tout lu.
+
+### Le trou entre 939 et 940 px
+
+Défaut antérieur, trouvé en mesurant. Le globe était caché par
+`@media (max-width: 939px)` et décalé par `@media (min-width: 940px)`. Sur
+un écran à mise à l'échelle fractionnaire la largeur CSS tombe entre les
+deux — mesuré à 939 px : `matchMedia` répondait `false` des deux côtés. Ni
+le masquage ni le décalage ne s'appliquaient : le globe reparaissait au
+centre exact, en plein sur le texte.
+
+Une seule borne, dans un seul sens : `.globe-stage { display: none }` par
+défaut, et `@media (min-width: 940px)` pose ensemble l'affichage **et** le
+décalage. Deux tests tiennent la règle.
+
+### Les orphelins de `data-arrive`
+
+`html.motion-on [data-arrive] { opacity: 0 }`, et seul le parcours des
+`[data-arrive-group]` les ramène à 1. Un `data-arrive` posé hors groupe
+n'est donc pas une animation ratée : c'est un bloc **invisible à jamais**.
+`.gives` et `.tracks` l'étaient. Un test interdit désormais tout
+`[data-arrive]` sans `[data-arrive-group]` au-dessus de lui.
+
+### La colonne que le globe laisse libre
+
+Les temps d'une séance n'ont pas de fond opaque — c'est un déroulé, pas
+trois cartes — donc rien ne les protège du globe. Deux jetons calculent
+l'écart une fois pour toutes :
+
+- `--globe-r: calc(min(72vmin, 340px) * .57)` — le rayon du disque, zoom
+  maximum compris (0,49 × 1,16).
+- `--globe-clear` pour un bloc aligné à gauche, `--globe-clear-mid` pour un
+  bloc centré, qui s'étend des deux côtés du milieu et à qui il ne reste
+  donc que le décalage du globe. 24 px de marge dans les deux cas.
+
+Les quatre portes de l'appel final sont centrées et les boutons fantômes
+sont à 4,5 % d'opacité : le globe se lisait au travers. Elles passent à la
+ligne plutôt que de l'atteindre.
+
+### Un contraste sous le plancher
+
+Les numéros de l'inscription étaient en `--gold-text` sur `--gold` :
+**3,73:1**, sous le plancher de 4,5. Le bouton principal emploie
+`--btn-ink` sur le même or : **7,48:1** mesuré après correction.
+
+### Mesures
+
+- **113 tests**, 10 fichiers. `tsc --noEmit` propre. Premier affichage
+  **281 Ko / 500**.
+- **Recouvrement texte–globe : 0** à 940, 960, 1024, 1100, 1280 et 1440 px,
+  **31 positions de défilement atteintes sur 31** à chaque largeur, les
+  lignes de texte mesurées par `Range.getClientRects()` et non par la boîte
+  des blocs — un bloc fait toute la largeur même quand son texte tient en
+  trois mots, et c'est ce qui donnait les faux positifs du premier passage.
+  À 939 px : globe absent.
+- **Contrastes** (thème crème) : nom de membre 17,12 ; titre de temps et
+  titre d'adhésion 16,71 ; rôle 8,27 ; numéro de temps et séance gratuite
+  8,07 ; formule 7,77 ; chapô, texte de temps, ligne d'adhésion et ligne
+  d'inscription 7,58 ; numéro d'inscription 7,48. Plancher 4,5.
+- **Téléphone (375 × 812)** : débordement horizontal 0, globe absent,
+  3 temps, 6 avantages, 6 formules, 3 étapes d'inscription, 4 portraits,
+  6 liens WhatsApp.

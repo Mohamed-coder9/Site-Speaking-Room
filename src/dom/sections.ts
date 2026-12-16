@@ -7,25 +7,41 @@ const esc = (s: string): string =>
 
 /** Les trois portes. Une porte dont la donnée manque n'est pas rendue :
  *  jamais de lien mort (spec, Review Focus 1). */
-function doors(site: Site): string {
+/** Les portes du club.
+ *
+ *  Le héros n'en porte que deux : s'inscrire, ou venir voir sans payer. Un
+ *  premier écran qui propose quatre chemins n'en propose aucun. Les quatre
+ *  reparaissent en bas de page, où le lecteur a tout lu et sait ce qu'il veut.
+ */
+function doors(site: Site, combien: 'deux' | 'toutes' = 'toutes'): string {
   // Deux portes, deux messages. Elles partageaient le premier, si bien que
   // « Nous écrire » faisait dire au visiteur qu'il voulait s'inscrire alors
   // qu'il n'avait qu'une question.
   const wa = whatsappUrl(site.contact);
   const waQuestion = whatsappUrl(site.contact, site.contact.whatsappAsk);
+  const waInvite = whatsappUrl(site.contact, site.contact.whatsappGuest);
   const out: string[] = [];
   if (wa) {
     out.push(
       `<a class="btn" data-magnet data-door="inscription" href="${esc(wa)}" target="_blank" rel="noopener">Je m'inscris</a>`,
     );
   }
-  if (waQuestion) {
+  if (waInvite) {
     out.push(
-      `<a class="btn-ghost" data-magnet data-door="contact" href="${esc(waQuestion)}" target="_blank" rel="noopener">Nous écrire</a>`,
+      `<a class="btn-ghost" data-magnet data-door="invite" href="${esc(waInvite)}" target="_blank" rel="noopener">Venir en invité</a>`,
     );
   }
-  if (site.contact.address) {
-    out.push(`<a class="btn-ghost" data-magnet data-door="local" href="#adresse">Passer au local</a>`);
+  if (combien === 'toutes') {
+    if (waQuestion) {
+      out.push(
+        `<a class="btn-ghost" data-magnet data-door="contact" href="${esc(waQuestion)}" target="_blank" rel="noopener">Nous écrire</a>`,
+      );
+    }
+    if (site.contact.address) {
+      out.push(
+        `<a class="btn-ghost" data-magnet data-door="local" href="#adresse">Passer au local</a>`,
+      );
+    }
   }
   return out.length ? `<div class="doors">${out.join('')}</div>` : '';
 }
@@ -60,7 +76,7 @@ function hero(site: Site): string {
           <h1 data-reveal>Ici, on parle anglais<br /><span class="shine">pour de vrai.</span></h1>
           <p class="lead">Débutant ou pas, on te laisse parler dès le premier jour.
             Et ça ne s'arrête pas à la salle : certification, bourse, départ.</p>
-          ${doors(site) || discover()}
+          ${doors(site, 'deux') || discover()}
         </div>
       </div>
     </div>
@@ -264,11 +280,6 @@ function globe(): string {
 
 /** Un bandeau qui ne s'arrête jamais : il donne le pouls de la page entre
  *  deux blocs, et il porte les touches d'anglais du club. */
-function marquee(): string {
-  const words = ['Speak up', 'On parle', 'Get certified', 'On se certifie', 'Fly', 'On part'];
-  const group = words.map((w) => `<span>${esc(w)}</span><b aria-hidden="true"></b>`).join('');
-  return `<div class="marquee" aria-hidden="true"><div class="marquee-row">${group}${group}</div></div>`;
-}
 
 function steps(site: Site): string {
   const cards = site.steps
@@ -287,6 +298,33 @@ function steps(site: Site): string {
       <p class="kicker">Comment ça marche</p>
       <h2 data-reveal>Trois étapes,<br /><span class="shine">un seul chemin.</span></h2>
       <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
+    </div>
+  </section>`;
+}
+
+function session(site: Site): string {
+  if (site.session.length === 0) return '';
+  // La question de quelqu'un qui n'est jamais venu n'est pas « que propose le
+  // club », c'est « il se passe quoi, un dimanche à 14 h ». Les trois temps y
+  // répondent, et ce sont ceux que le club nomme lui-même.
+  const temps = site.session
+    .map(
+      (t, i) => `
+      <li class="beat" data-beat data-arrive>
+        <span class="beat-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+        <h3>${esc(t.title)}</h3>
+        <p>${esc(t.body)}</p>
+      </li>`,
+    )
+    .join('');
+  return `
+  <section data-section="session">
+    <div class="wrap">
+      <p class="kicker">Un dimanche au club</p>
+      <h2 data-reveal>Trois heures,<br /><span class="shine">trois temps.</span></h2>
+      <p class="lead">Le format ne change pas d&rsquo;une semaine à l&rsquo;autre. Tu sais, en arrivant,
+        ce qui t&rsquo;attend — et à quel moment ce sera ton tour.</p>
+      <ol class="beats" data-arrive-group>${temps}</ol>
     </div>
   </section>`;
 }
@@ -314,6 +352,23 @@ function offers(site: Site): string {
       <p class="note">On commence par un test de niveau à ${esc(site.levelTest)} :
         il situe où tu en es, rien de plus.</p>
       <div class="grid grid-4 deep" data-arrive-group>${cards}</div>
+      ${
+        site.benefits.length
+          ? `<div class="gives">
+        <h3>Ce que l&rsquo;adhésion te donne</h3>
+        <ul data-arrive-group>${site.benefits
+          .map((b) => `<li data-benefit data-arrive>${esc(b)}</li>`)
+          .join('')}</ul>
+      </div>`
+          : ''
+      }
+      ${
+        site.tracks.length
+          ? `<p class="tracks">${site.tracks
+              .map((t) => `<span data-track>${esc(t)}</span>`)
+              .join('')}</p>`
+          : ''
+      }
     </div>
   </section>`;
 }
@@ -343,7 +398,7 @@ function destinations(site: Site): string {
 
 /** Rendue seulement s'il existe de vraies personnes à citer. On n'en invente pas. */
 function team(site: Site): string {
-  if (site.team.length === 0 && site.voices.length === 0) return '';
+  if (site.team.length === 0) return '';
   // La fiche standard d'une page d'équipe : portrait, nom, titre, puis ce que
   // la personne fait pour le lecteur. Chaque carte est un passe-partout
   // opaque — les portraits traversent la colonne où passe le globe, et un nom
@@ -363,23 +418,7 @@ function team(site: Site): string {
         </li>`;
     })
     .join('');
-  const voix = site.voices
-    .map(
-      (v) => `
-          <li class="voice" data-voice data-arrive>
-            <img src="${esc(v.photo)}" width="${v.width}" height="${v.height}"
-                 loading="lazy" decoding="async" alt="${esc(v.name)}" />
-            <span>${esc(v.name)}</span>
-          </li>`,
-    )
-    .join('');
   const grille = site.team.length ? `<ul class="members" data-arrive-group>${fiches}</ul>` : '';
-  const bande = site.voices.length
-    ? `<div class="voices-strip">
-        <p>Et chaque dimanche, ils passent devant le groupe.</p>
-        <ul data-arrive-group>${voix}</ul>
-      </div>`
-    : '';
   return `
   <section data-section="team">
     <div class="wrap">
@@ -387,7 +426,7 @@ function team(site: Site): string {
       <h2 data-reveal>Tu ne seras<br /><span class="shine">jamais seul.</span></h2>
       <p class="lead">Le dimanche, tu n&rsquo;arrives pas dans une salle vide. On t&rsquo;accueille,
         on te donne la parole, et on te dit ensuite ce qui a marché et ce qui reste à travailler.</p>
-      ${grille}${bande}
+      ${grille}
     </div>
   </section>`;
 }
@@ -404,7 +443,19 @@ function cta(site: Site): string {
       <h2 data-reveal>Viens parler.<br /><span class="shine">On t'attend.</span></h2>
       <p class="lead">Pas de test d'entrée. Pas de niveau minimum.
         Tu viens, tu t'assois, tu parles.</p>
+      <p class="free">La première séance ne coûte rien. Tu viens en invité, tu écoutes,
+        tu parles si tu veux — et tu décides après. Préviens juste le club avant de venir.</p>
       ${d}${fallbackNote}
+      ${
+        site.joining.length
+          ? `<ol class="joining" data-arrive-group>${site.joining
+              .map(
+                (t, i) =>
+                  `<li data-joining data-arrive><span aria-hidden="true">${i + 1}</span>${esc(t)}</li>`,
+              )
+              .join('')}</ol>`
+          : ''
+      }
     </div>
   </section>`;
 }
@@ -455,13 +506,13 @@ export function sectionsHtml(site: Site): string {
   const body = [
     hero(site),
     steps(site),
-    marquee(),
+    // Ce qui se passe vraiment un dimanche, avant ce que ça coûte.
+    session(site),
     offers(site),
     team(site),
     // Les bourses viennent après le club lui-même : c'est une porte qui
     // s'ouvre ensuite, pas ce qu'on vend en premier.
     destinations(site),
-    marquee(),
     cta(site),
     address(site),
   ].join('');

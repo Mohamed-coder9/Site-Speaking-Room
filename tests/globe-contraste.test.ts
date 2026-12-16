@@ -48,9 +48,22 @@ function themes(): { nom: string; ink: number[]; soft: number[]; bg: number[] }[
 }
 
 test('le globe ne s’affiche pas sous 940 px : il passerait derrière le texte', () => {
-  const regle = /@media \(max-width: 939px\) \{[\s\S]*?\.globe-stage \{ display: none; \}/;
+  // Caché par défaut, montré au-dessus de la borne. L'inverse — caché par une
+  // « max-width: 939px » face à une « min-width: 940px » — laisse un trou :
+  // sur un écran à mise à l'échelle fractionnaire la largeur CSS tombe entre
+  // les deux, aucune des deux ne s'applique, et le globe reparaît sans son
+  // décalage, c'est-à-dire en plein milieu du texte. Mesuré à 939 px :
+  // matchMedia donnait false des deux côtés.
+  expect(CSS).toMatch(/\.globe-stage \{ display: none; \}/);
+  expect(CSS).not.toMatch(/@media \(max-width: 9\d\dpx\)[\s\S]{0,400}?\.globe-stage/);
+});
 
-  expect(CSS).toMatch(regle);
+test('l’affichage du globe et son décalage sont posés par la même règle', () => {
+  // Séparés, une largeur fractionnaire pouvait montrer l'un sans l'autre.
+  const bloc = CSS.match(/@media \(min-width: 940px\) \{[\s\S]*?\n\}/g) ?? [];
+  const ensemble = bloc.find((b) => b.includes('.globe-stage { display: grid; }'));
+  expect(ensemble).toBeDefined();
+  expect(ensemble).toMatch(/\.globe-place \{ translate: min\(/);
 });
 
 test('sur grand écran, c’est l’écart horizontal qui protège le texte, pas un voile', () => {

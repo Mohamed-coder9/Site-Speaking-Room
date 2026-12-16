@@ -50,9 +50,6 @@
   --ghost-border: rgba(16, 23, 51, .2);
   --footer-bg: #F1E9DA;
   --num-stroke: var(--gold);
-  --marquee-bg: color-mix(in srgb, var(--band) 55%, transparent);
-  --marquee-stroke: var(--gold);
-  --marquee-dot: var(--gold);
 }
 
 /* ---------- thème : ciel (bleu très clair) ---------- */
@@ -169,10 +166,6 @@
   --glass-edge: inset 0 0 0 1px rgba(158, 106, 0, .16);
   --num-stroke: var(--gold-deep);
 
-  --marquee-bg: linear-gradient(90deg, #FFD469, #FFC02E 50%, #FFD469);
-  --marquee-stroke: rgba(18, 26, 54, .78);
-  --marquee-dot: var(--ink);
-
   --ghost-bg: rgba(255, 203, 88, .26);
   --ghost-border: rgba(170, 114, 0, .40);
   --footer-bg: #FFF3DE;
@@ -224,6 +217,20 @@
   --body: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --pad: clamp(1.25rem, 5vw, 5rem);
   --maxw: 1180px;
+  /* Le rayon du disque : 0,49 de la largeur de son cadre, fois le zoom
+     maximum de 1,16. Il suit le cadre, qui rétrécit sur un écran bas. */
+  --globe-r: calc(min(72vmin, 340px) * .57);
+  /* La colonne que le globe laisse libre à sa gauche. Le texte courant du
+     thème le plus serré tient à 5,19:1 : rien ne peut passer derrière le
+     globe sans tomber sous le plancher, donc la seule issue est l'écart.
+     24 px de marge de sûreté. */
+  --globe-clear: calc(
+    50vw + min(42vw, 420px) - var(--globe-r)
+    - max(0px, (100vw - var(--maxw)) / 2) - var(--pad) - 24px
+  );
+  /* La même colonne, pour un bloc centré : il s'étend des deux côtés du
+     milieu, donc seul le décalage du globe lui reste. */
+  --globe-clear-mid: calc((min(42vw, 420px) - var(--globe-r) - 24px) * 2);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -532,29 +539,81 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
   font: 500 .95rem/1.45 var(--display); text-wrap: pretty;
 }
 
-/* Ceux qui prennent la parole sans porter de rôle : une pastille, un visage,
-   un nom. Le format tient à deux comme à six. */
-.voices-strip { margin-top: clamp(2rem, 4vw, 3rem); }
-.voices-strip > p {
-  margin-bottom: .95rem; color: var(--ink-soft); font-size: .88rem;
+/* ---------- un dimanche au club ---------- */
+/* Trois temps, lus dans l'ordre : une liste numérotée, pas trois cartes. Le
+   filet doré à gauche porte la suite ; une carte par temps en aurait fait
+   trois choix, alors que c'est un déroulé. */
+.beats { list-style: none; margin-top: 2.4rem; display: grid; gap: clamp(1.2rem, 2.6vw, 1.8rem); }
+@media (min-width: 860px) { .beats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Les temps n'ont pas de fond opaque — c'est un déroulé, pas trois cartes —
+   donc rien ne les protège du globe : ils s'arrêtent avant lui. */
+@media (min-width: 940px) { .beats { max-width: var(--globe-clear); } }
+.beat {
+  position: relative; padding-left: clamp(1rem, 2.2vw, 1.5rem);
+  border-left: 3px solid var(--gold);
 }
-.voices-strip ul {
-  list-style: none; display: flex; flex-wrap: wrap;
-  gap: clamp(.7rem, 1.6vw, 1rem);
+.beat-num {
+  display: block; color: var(--gold-text);
+  font: 800 .78rem/1 var(--body); letter-spacing: .08em;
 }
-.voice {
-  display: flex; align-items: center; gap: .7rem;
-  background: var(--band); border-radius: 999px;
-  padding: .35rem 1.1rem .35rem .35rem;
-  box-shadow:
-    0 1px 2px rgba(18, 26, 54, .08),
-    0 12px 26px -16px rgba(74, 48, 0, .42);
+.beat h3 {
+  margin-top: .45rem; color: var(--ink);
+  font: 700 clamp(1.1rem, 2vw, 1.4rem)/1.2 var(--display);
 }
-.voice img {
-  display: block; width: 46px; height: 46px;
-  border-radius: 50%; object-fit: cover; object-position: 50% 18%;
+.beat p {
+  margin-top: .5rem; color: var(--ink-soft);
+  font-size: .9rem; line-height: 1.6; text-wrap: pretty;
 }
-.voice span { font: 600 .9rem/1 var(--display); color: var(--ink); }
+
+/* ---------- ce que l'adhésion donne ---------- */
+.gives { margin-top: clamp(2rem, 4vw, 2.8rem); max-width: 56ch; }
+.gives h3 {
+  color: var(--ink); font: 700 clamp(1rem, 1.8vw, 1.2rem)/1.3 var(--display);
+}
+.gives ul { list-style: none; margin-top: .9rem; display: grid; gap: .5rem; }
+@media (min-width: 720px) { .gives ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gives li {
+  position: relative; padding-left: 1.35rem;
+  color: var(--ink-soft); font-size: .88rem; line-height: 1.5;
+}
+.gives li::before {
+  content: ''; position: absolute; left: 0; top: .45em;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
+}
+
+/* Les formules, en étiquettes : une énumération, pas six cartes de plus. */
+.tracks {
+  display: flex; flex-wrap: wrap; gap: .45rem;
+  margin-top: clamp(1.4rem, 3vw, 2rem); max-width: 60ch;
+}
+.tracks span {
+  padding: .32rem .8rem; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--band);
+  color: var(--ink-soft); font-size: .8rem; line-height: 1.4;
+}
+
+/* ---------- la première séance ---------- */
+/* L'argument le plus fort du club, et il n'était nulle part sur la page. */
+.free {
+  max-width: 48ch; margin: 1.1rem auto 0;
+  color: var(--gold-text); font-size: .95rem; line-height: 1.6; text-wrap: pretty;
+}
+.joining {
+  list-style: none; display: grid; gap: .65rem;
+  margin: clamp(1.8rem, 4vw, 2.6rem) auto 0; max-width: 42ch; text-align: left;
+}
+.joining li {
+  display: flex; align-items: baseline; gap: .7rem;
+  color: var(--ink-soft); font-size: .88rem; line-height: 1.5;
+}
+.joining li > span {
+  flex: none; width: 1.45rem; height: 1.45rem; border-radius: 50%;
+  display: grid; place-items: center;
+  /* --gold-text sur l'or ne donne que 3,73:1, sous le plancher de 4,5. Le
+     bouton principal emploie --btn-ink sur le même or : 7,7:1. */
+  background: var(--gold); color: var(--btn-ink);
+  font: 700 .74rem/1 var(--body);
+}
 
 /* Joindre le club autrement que par WhatsApp. */
 .reach {
@@ -567,6 +626,12 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 .cta { text-align: center; border-top: 1px solid var(--line); }
 .cta .lead { margin-inline: auto; }
 .cta .doors { justify-content: center; }
+/* Les boutons fantômes sont presque transparents : le globe se lirait au
+   travers. Les quatre portes s'arrêtent donc avant lui, et passent à la
+   ligne plutôt que de l'atteindre. */
+@media (min-width: 940px) {
+  .cta .doors { max-width: var(--globe-clear-mid); margin-inline: auto; }
+}
 .cta-logo { width: clamp(180px, 32vw, 300px); margin: 0 auto 2rem;
   filter: drop-shadow(0 14px 36px rgba(227, 162, 8, .35)); }
 
@@ -651,8 +716,16 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
   display: grid; place-items: center;
 }
-.wrap, .marquee, footer { position: relative; z-index: 2; }
+.wrap, footer { position: relative; z-index: 2; }
 
+/* Le globe est caché par défaut et ne reparaît qu'au-dessus de 940 px.
+   Il l'était par une requête « max-width: 939px » face à une « min-width:
+   940px » : sur un écran à mise à l'échelle fractionnaire, la largeur CSS
+   tombe entre les deux (939,5 px) et aucune des deux ne s'applique — le
+   globe reparaissait sans être poussé à droite, c'est-à-dire en plein
+   milieu du texte. Une seule borne, dans un seul sens, ne laisse pas de
+   trou. */
+.globe-stage { display: none; }
 .globe-place { display: grid; place-items: center; }
 /* Le texte courant du site est à 5,2:1 sur le crème : il ne reste presque rien
    au-dessus du plancher de 4,5:1. Autrement dit, aucun globe digne d'être
@@ -661,18 +734,19 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
    texte, sur petit écran — où le texte prend toute la largeur et où l'éviter
    est impossible — on le réduit à une texture. */
 @media (min-width: 940px) {
-  /* Poussé à droite jusqu'à dégager les 46 caractères du texte. Il peut mordre
-     le bord de l'écran : une planète qui entre par la droite se lit très bien. */
+  /* Sous 940 px la colonne de texte occupe tout l'écran : le globe passerait
+     forcément derrière des paragraphes. Or le thème le plus serré (ivoire)
+     n'offre que 5,19:1 au texte courant — une sphère visible le fait tomber à
+     3,60:1, et il faudrait descendre à 0,08 d'opacité, c'est-à-dire à rien,
+     pour tenir le plancher. Mieux vaut pas de globe qu'un texte illisible.
+     Au-dessus, l'écart suffit : poussé à droite jusqu'à dégager la colonne.
+     Il peut mordre le bord — une planète qui entre par la droite se lit très
+     bien. L'affichage et le décalage sont posés ensemble : séparés, une
+     largeur fractionnaire pouvait montrer l'un sans l'autre. */
+  .globe-stage { display: grid; }
   .globe-place { translate: min(42vw, 420px) 0; }
 }
-@media (max-width: 939px) {
-  /* Sous cette largeur la colonne de texte occupe tout l'écran : le globe
-     passerait forcément derrière des paragraphes. Or le thème le plus serré
-     (ivoire) n'offre que 5,19:1 au texte courant — une sphère visible le fait
-     tomber à 3,60:1, et il faudrait descendre à 0,08 d'opacité, c'est-à-dire à
-     rien, pour tenir le plancher. Mieux vaut pas de globe qu'un texte illisible. */
-  .globe-stage { display: none; }
-}
+
 .globe-holder {
   position: relative; width: min(72vmin, 340px); aspect-ratio: 1;
   will-change: transform;
@@ -802,23 +876,6 @@ html.motion-on [data-reveal].is-in .w-in {
   from { opacity: 0; translate: 0 105%; }
   to   { opacity: 1; translate: 0 0; }
 }
-
-/* ---------- bandeau défilant ---------- */
-.marquee {
-  overflow: hidden; padding-block: clamp(.9rem, 2.2vw, 1.5rem);
-  border-block: 1px solid var(--line);
-  background: var(--marquee-bg);
-}
-.marquee-row { display: flex; align-items: center; width: max-content; animation: slide 28s linear infinite; }
-.marquee-row > * { margin-right: clamp(1.1rem, 2.4vw, 2.2rem); }
-.marquee span {
-  font-family: var(--display); font-weight: 800; letter-spacing: -.02em;
-  font-size: clamp(1.25rem, 3.2vw, 2.3rem); color: var(--ink); white-space: nowrap;
-}
-.marquee span:nth-child(4n + 1) { color: transparent; -webkit-text-stroke: 1.4px var(--marquee-stroke); }
-.marquee b { width: 9px; height: 9px; border-radius: 50%; background: var(--marquee-dot); flex: none; }
-@keyframes slide { to { translate: -50% 0; } }
-.marquee:hover .marquee-row { animation-play-state: paused; }
 
 /* ---------- vie permanente du décor ---------- */
 .floor { animation: drift 16s linear infinite; }

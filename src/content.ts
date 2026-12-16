@@ -29,15 +29,6 @@ export type Member = {
   height: number;
 };
 
-/** Un membre qui prend la parole face caméra : un visage et un nom. Pas de
- *  rôle, parce que le club ne lui en donne pas, et qu'on n'en invente pas. */
-export type Voice = {
-  slug: string;
-  name: string;
-  photo: string;
-  width: number;
-  height: number;
-};
 
 export type Contact = {
   whatsappE164: string;
@@ -47,6 +38,8 @@ export type Contact = {
    *  bien qu'une simple question faisait dire au visiteur qu'il s'inscrivait.
    *  Le texte est celui que le club emploie lui-même sur sa page Contact. */
   whatsappAsk: string;
+  /** Celui de « Venir en invité ». Le club demande d'être prévenu avant. */
+  whatsappGuest: string;
   email: string;
   tiktok: string;
   address: string;
@@ -60,7 +53,14 @@ export type Site = {
   destinations: Destination[];
   steps: Step[];
   team: Member[];
-  voices: Voice[];
+  /** Les trois temps d'une séance, tels que le club les nomme. */
+  session: Step[];
+  /** Ce que l'adhésion donne, point par point. */
+  benefits: string[];
+  /** Les formules que le club propose. */
+  tracks: string[];
+  /** Ce qui se passe entre le message et la première séance. */
+  joining: string[];
   contact: Contact;
 };
 
@@ -176,20 +176,59 @@ export const SITE: Site = {
     },
   ],
 
-  // Les membres filmés en train de parler. Leurs portraits sont les images
-  // d'ouverture de ces vidéos, recadrées sous l'habillage incrusté. Deux
-  // autres attendent : « Mariam » et « Mohamed » pourraient être la
-  // vice-présidente et l'évaluateur sous leur prénom, et personne ne doit
-  // paraître deux fois sur la page sous deux noms.
-  voices: [
-    { slug: 'mr-diaby', name: 'Mr Diaby', photo: '/photos/mr-diaby.webp', width: 420, height: 525 },
-    { slug: 'mr-bakaye', name: 'Mr Bakaye', photo: '/photos/mr-bakaye.webp', width: 420, height: 525 },
+  // Les trois temps d'une séance, repris du site du club. C'est la réponse
+  // à la question que se pose quelqu'un qui n'est jamais venu : il se passe
+  // quoi, exactement, un dimanche à 14 h ?
+  session: [
+    {
+      slug: 'warm-up',
+      title: 'Warm-up',
+      body: "On se présente et on se met en confiance autour du thème du jour — Communication, Technologie, et ce qui vient.",
+    },
+    {
+      slug: 'speak',
+      title: 'Speak',
+      body: 'Discussion, débat, discours, interprétation, grammaire et jeux : chacun a un rôle, et chacun passe.',
+    },
+    {
+      slug: 'grow',
+      title: 'Grow',
+      body: "Retours bienveillants, temps chronométré, et les distinctions « Best of the Week ». On repart en sachant quoi travailler.",
+    },
+  ],
+
+  // Repris de la page Adhésion du club, dans son ordre.
+  benefits: [
+    'Accès à toutes les séances du club',
+    'Un feedback personnalisé sur tes prises de parole',
+    "Des rôles de leadership dans l'animation des séances",
+    'La participation aux défis et aux compétitions',
+    'Les informations sur les bourses, les formations et les certifications',
+    'Un réseau de membres motivés à Bamako',
+  ],
+
+  tracks: [
+    'Anglais général',
+    'Anglais professionnel',
+    'Préparation aux voyages',
+    'Préparation aux entretiens',
+    'Conversation club',
+    "Préparation à l'EF SET English Certificate",
+  ],
+
+  // Le club fait passer par un formulaire ; ici la porte est WhatsApp, mais
+  // la suite est la sienne, test de niveau compris.
+  joining: [
+    'Tu écris au club sur WhatsApp.',
+    'Le club te répond et fixe le rendez-vous.',
+    'Tu passes le test de niveau (2 000 F) et tu commences.',
   ],
 
   contact: {
     whatsappE164: '+223 94 19 93 60',
     whatsappMessage: "Bonjour The Speaking Room ! Je voudrais m'inscrire au club.",
     whatsappAsk: "Bonjour The Speaking Room ! J'aimerais avoir des informations sur le club.",
+    whatsappGuest: 'Bonjour The Speaking Room ! Je voudrais venir à une séance en invité, un dimanche.',
     email: 'mrkouyate99@gmail.com',
     tiktok: 'https://www.tiktok.com/@the.speaking.room',
     address: 'EUTG, ACI 2000 — non loin de Bougie Ba, Bamako',

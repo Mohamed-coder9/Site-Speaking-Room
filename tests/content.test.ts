@@ -90,9 +90,30 @@ test('une seule citation, celle du président : le club ne publie que la sienne'
   expect(SITE.team.filter((m) => m.words !== '').map((m) => m.name)).toEqual(['Moussa Koita']);
 });
 
-test("les voix portent un visage et un nom, sans rôle qu'on leur inventerait", () => {
-  expect(SITE.voices.map((v) => v.name)).toEqual(['Mr Diaby', 'Mr Bakaye']);
-  expect(SITE.voices.every((v) => /^\/photos\/[a-z-]+\.webp$/.test(v.photo))).toBe(true);
+test('le déroulé d’une séance est celui que le club publie', () => {
+  expect(SITE.session.map((s) => s.title)).toEqual(['Warm-up', 'Speak', 'Grow']);
+  expect(SITE.session.every((s) => s.body.length > 0)).toBe(true);
+});
+
+test("ce que l'adhésion donne est repris du club, point par point", () => {
+  expect(SITE.benefits).toHaveLength(6);
+  expect(SITE.benefits.some((b) => /feedback/i.test(b))).toBe(true);
+  expect(SITE.benefits.some((b) => /bourses/i.test(b))).toBe(true);
+});
+
+test('les formules du club sont listées, EF SET compris', () => {
+  expect(SITE.tracks.length).toBeGreaterThanOrEqual(6);
+  expect(SITE.tracks.some((t) => /EF ?SET/i.test(t))).toBe(true);
+});
+
+test("venir en invité est gratuit, et ne dit pas qu'on s'inscrit", () => {
+  expect(SITE.contact.whatsappGuest).toMatch(/invité/i);
+  expect(SITE.contact.whatsappGuest).not.toMatch(/inscrire/);
+});
+
+test("les trois temps de l'inscription sont dits, test de niveau compris", () => {
+  expect(SITE.joining).toHaveLength(3);
+  expect(SITE.joining.some((s) => s.includes('2 000 F'))).toBe(true);
 });
 
 test("« Nous écrire » ne fait pas dire au visiteur qu'il s'inscrit", () => {
