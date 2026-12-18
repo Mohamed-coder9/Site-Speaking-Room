@@ -189,23 +189,33 @@
   --grid-a: rgba(180, 124, 0, .34);
   --grid-b: rgba(18, 26, 54, .10);
 
-  /* les composants, eux, sont jaunes */
-  --glass-bg: linear-gradient(152deg,
-    rgba(255, 216, 128, .94), rgba(255, 234, 186, .80) 46%, rgba(255, 196, 66, .86));
-  --glass-border: rgba(255, 255, 255, .88);
+  /* Les composants : du crème éclairé, pas de l'or.
+     Treize surfaces étaient remplies d'un dégradé doré — très au-dessus des 2 %
+     d'accent qui font l'air haut de gamme de la référence. L'or ne reste qu'au
+     bouton principal, aux filets et au globe.
+
+     Le dégradé descend du blanc, là où la lumière frappe l'arête haute, vers un
+     crème à peine plus chaud en bas : le relief vient de l'ombre et de l'arête,
+     pas du remplissage. Et il reste opaque d'un bout à l'autre — c'est lui qui
+     protège le texte du globe qui passe derrière. */
+  --glass-bg: linear-gradient(176deg,
+    rgba(255, 255, 255, 1), rgba(255, 253, 248, .98) 52%, rgba(255, 249, 238, .96));
+  --glass-border: rgba(255, 255, 255, .9);
+  /* Empruntée au système de lumière, jamais écrite à la main : une ombre posée
+     ici serait une ombre de plus à contredire la source. */
   --glass-shadow:
-    0 30px 58px -26px rgba(120, 78, 0, .32),
-    0 0 48px -18px rgba(232, 160, 0, .50),
-    inset 0 1px 0 rgba(255, 255, 255, .95),
-    inset 0 -1px 0 rgba(176, 118, 0, .24),
-    inset 0 0 0 1px rgba(158, 106, 0, .16);
+    var(--shadow-contact),
+    var(--shadow-halo),
+    var(--edge-light),
+    inset 0 -1px 0 rgba(176, 118, 0, .10),
+    inset 0 0 0 1px rgba(18, 26, 54, .07);
   --glass-sheen: linear-gradient(118deg,
-    rgba(255, 255, 255, .62), rgba(255, 255, 255, .08) 32%, transparent 56%);
-  --glass-edge: inset 0 0 0 1px rgba(158, 106, 0, .16);
+    rgba(255, 255, 255, .55), rgba(255, 255, 255, .06) 32%, transparent 56%);
+  --glass-edge: inset 0 0 0 1px rgba(18, 26, 54, .07);
   --num-stroke: var(--gold-deep);
 
-  --ghost-bg: rgba(255, 203, 88, .26);
-  --ghost-border: rgba(170, 114, 0, .40);
+  --ghost-bg: rgba(18, 26, 54, .04);
+  --ghost-border: rgba(18, 26, 54, .18);
   --footer-bg: #FFF3DE;
 }
 

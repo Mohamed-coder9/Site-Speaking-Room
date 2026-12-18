@@ -1,5 +1,7 @@
-import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+
+import { CSS } from './helpers/css';
+import { contraste, rvb } from './helpers/contraste';
 
 /**
  * Pourquoi le globe s'arrête aux grands écrans.
@@ -15,23 +17,6 @@ import { expect, test } from 'vitest';
  * rallume le globe sur petit écran, et aussi — volontairement — si les thèmes
  * gagnent assez de contraste pour que la question mérite d'être rouverte.
  */
-const CSS = readFileSync('src/styles/main.css', 'utf8');
-
-/** WCAG 2.1 — luminance relative d'une couleur sRGB. */
-function luminance([r, g, b]: number[]): number {
-  const canal = (c: number): number => {
-    const v = c / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
-}
-
-function contraste(a: number[], b: number[]): number {
-  const [x, y] = [luminance(a), luminance(b)];
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-}
-
-const rvb = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 /** Chaque bloc qui déclare `--ink` est un thème du site. */
 function themes(): { nom: string; ink: number[]; soft: number[]; bg: number[] }[] {
