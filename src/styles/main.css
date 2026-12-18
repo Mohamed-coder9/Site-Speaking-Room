@@ -50,6 +50,44 @@
   --ghost-border: rgba(16, 23, 51, .2);
   --footer-bg: #F1E9DA;
   --num-stroke: var(--gold);
+
+  /* ---------- la lumière : une source, et tout lui obéit ----------
+     Déclarée ici une seule fois. Les quatre thèmes non servis en héritent sans
+     réglage : les accorder un par un multiplierait par cinq le cœur du travail,
+     pour des thèmes que personne ne voit.
+
+     `motion.ts` réécrit --sun-x / --sun-y / --sun-len à chaque trame de
+     défilement. Les valeurs ci-dessous sont celles du haut de page : la page
+     prérendue est donc déjà éclairée avant que le moindre script tourne. */
+  --sun-x: .82;
+  --sun-y: .08;
+  --sun-len: 1;
+
+  /* Deux couches, jamais une : un contact court et serré, un halo long et doux.
+     Le décalage horizontal se déduit de la position de la source — c'est ce qui
+     empêche une ombre de contredire les autres. Et elles sont chaudes : un gris
+     neutre sur un fond crème se lit comme de la saleté. */
+  --shadow-contact:
+    calc(-8px * (var(--sun-x) - .5) * var(--sun-len))
+    calc(4px * var(--sun-len))
+    calc(8px * var(--sun-len))
+    rgba(120, 78, 0, .18);
+  --shadow-halo:
+    calc(-30px * (var(--sun-x) - .5) * var(--sun-len))
+    calc(30px * var(--sun-len))
+    calc(58px * var(--sun-len))
+    calc(-24px * var(--sun-len))
+    rgba(120, 78, 0, .24);
+
+  /* La lumière qui frappe l'arête haute d'une surface claire. */
+  --edge-light: inset 0 1px 0 rgba(255, 255, 255, .95);
+
+  /* Une seule valeur d'espacement commande ; les autres s'en déduisent. */
+  --space: clamp(1.5rem, 1.06rem + 1.8vw, 3rem);
+  --space-sm: calc(var(--space) / 2);
+  --space-3xs: calc(var(--space) / 6);
+  --space-copy: calc(var(--space) * 2 / 3);
+  --space-lg: calc(var(--space) * 1.5);
 }
 
 /* ---------- thème : ciel (bleu très clair) ---------- */
@@ -653,8 +691,12 @@ footer { background: var(--footer-bg); border-top: 1px solid var(--line); paddin
 .sticky-bar {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 50;
   display: flex; gap: .6rem; padding: .7rem .9rem calc(.7rem + env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(12px); border-top: 1px solid var(--line);
+  /* Opaque, et sans `backdrop-filter` : §7.1 l'interdit sans exception, et
+     c'est ici qu'un flou par image coûterait le plus cher — la barre n'existe
+     que sur téléphone, et le public ouvre la page sur Android. */
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  box-shadow: var(--shadow-halo);
 }
 .sticky-bar .btn, .sticky-bar .btn-ghost { flex: 1; padding: .95rem .6rem; font-size: .9rem; }
 body:has(.sticky-bar) footer { padding-bottom: 6rem; }

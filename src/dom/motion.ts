@@ -1,5 +1,6 @@
 import { arriveAt, pageProgress, parallax, recedeAt, scrollOut, viewProgress } from './depth';
 import { approche, bulleD, globeState } from './globe';
+import { sunAt } from './light';
 import { splitWords } from './text';
 
 /**
@@ -70,6 +71,7 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
   const globeBulle = globe?.querySelector<SVGPathElement>('[data-globe-bulle]') ?? null;
   // Le globe est caché sous cette largeur (voir la feuille de style) : inutile
   // de lui écrire huit propriétés par image pour un élément qui ne peint rien.
+  const racine = doc.documentElement.style;
   const grandEcran = win.matchMedia('(min-width: 940px)');
 
   // Posé seulement maintenant : sans script, rien ne doit être caché.
@@ -104,12 +106,28 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
     const globeVisible = Boolean(globe && globeEnd) && grandEcran.matches;
     const globeFin = globeVisible ? globeEnd!.getBoundingClientRect().bottom + scrollY : 0;
 
+    const avance = pageProgress(scrollY, docHeight, vh);
+
     // --- écritures ---
+
+    // La source de lumière descend pendant le défilement, comme un soleil :
+    // les ombres s'allongent, l'éclat du globe migre, les arêtes éclairées
+    // changent de côté — toutes ensemble, parce que toute la feuille de style
+    // lit ces trois variables-là. C'est le mouvement de la page, et il ne
+    // coûte rien de plus qu'une écriture par trame.
+    //
+    // Sous mouvement réduit on n'arrive jamais ici : `mountMotion` sort plus
+    // haut. Ce sont alors les valeurs de repli de `:root` qui tiennent, et un
+    // test garde qu'elles valent exactement `sunAt(0)`.
+    const soleil = sunAt(avance);
+    racine.setProperty('--sun-x', soleil.x.toFixed(4));
+    racine.setProperty('--sun-y', soleil.y.toFixed(4));
+    racine.setProperty('--sun-len', soleil.length.toFixed(3));
+
     if (bar) {
-      const p = pageProgress(scrollY, docHeight, vh);
       // `transform` plutôt que la propriété `scale` : celle-ci n'existe pas
       // avant Chrome 104, et la barre resterait alors pleine en permanence.
-      bar.style.transform = `scaleX(${p.toFixed(4)})`;
+      bar.style.transform = `scaleX(${avance.toFixed(4)})`;
     }
 
     if (recede) {

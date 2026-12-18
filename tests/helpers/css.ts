@@ -1,0 +1,29 @@
+import { readFileSync } from 'node:fs';
+
+/** La feuille de style du site, telle qu'elle est livrée. */
+export const CSS = readFileSync('src/styles/main.css', 'utf8');
+
+/**
+ * La valeur déclarée d'une propriété personnalisée — la première trouvée.
+ *
+ * Pour un jeton déclaré une seule fois, et les jetons de lumière le sont par
+ * décision (§7.7 : une déclaration par thème, c'est le même travail cinq fois),
+ * c'est celle de `:root`. Pour un jeton que chaque thème redéclare, il faut
+ * viser son bloc : voir `creme` dans `contraste.ts`.
+ *
+ * Lève plutôt que de renvoyer du vide : un jeton renommé doit faire échouer le
+ * test qui le garde, pas le laisser passer sur une chaîne vide.
+ */
+export function jeton(nom: string): string {
+  const m = new RegExp(`--${nom}:\\s*([\\s\\S]*?);`).exec(CSS);
+  if (!m) throw new Error(`jeton --${nom} introuvable dans main.css`);
+  return m[1];
+}
+
+/** Le corps d'une règle, accolades exclues. */
+export function bloc(selecteur: string): string {
+  const echappe = selecteur.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = new RegExp(`${echappe}\\s*\\{([^}]*)\\}`).exec(CSS);
+  if (!m) throw new Error(`règle ${selecteur} introuvable dans main.css`);
+  return m[1];
+}
