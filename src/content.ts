@@ -47,6 +47,8 @@ export type Contact = {
 };
 
 export type Site = {
+  /** La devise du club, dans le titre de son site officiel. */
+  motto: string;
   /** Le test de niveau précède l'adhésion : c'est un passage, pas une offre. */
   levelTest: string;
   offers: Offer[];
@@ -61,10 +63,26 @@ export type Site = {
   tracks: string[];
   /** Ce qui se passe entre le message et la première séance. */
   joining: string[];
+  /** La phrase du club qui donne son sens à la liste des rôles. Sans elle,
+   *  neuf mots anglais ne sont qu'une liste. */
+  rolesLede: string;
+  /** Les neuf rôles d'une séance, en anglais : c'est la langue du club, et
+   *  c'est sous ces noms que les membres les reçoivent. */
+  roles: string[];
+  /** Ce qu'on fait pendant la séance. */
+  activities: string[];
+  /** Ce à quoi le club prépare, en termes de ce que tu sauras faire. */
+  promises: string[];
+  /** L'avertissement du club, mot pour mot. La vitrine ne promet pas plus que
+   *  le site officiel. */
+  disclaimer: string;
+  /** Les certifications que le club situe, et pourquoi l'EF SET parmi elles. */
+  certifications: { name: string; note: string }[];
   contact: Contact;
 };
 
 export const SITE: Site = {
+  motto: 'Learn Today, Lead Tomorrow',
   levelTest: '2 000 F CFA',
 
   steps: [
@@ -224,6 +242,48 @@ export const SITE: Site = {
     'Tu passes le test de niveau (2 000 F) et tu commences.',
   ],
 
+  // Ce que le club dit de lui-même sur son site officiel, et que la vitrine
+  // taisait. Les faits sont les siens ; seule la tournure est reprise pour
+  // tutoyer comme le reste de la page.
+  rolesLede: 'Chaque membre reçoit un rôle, chaque dimanche.',
+  roles: [
+    'Moderator',
+    'Warm-up',
+    'Discussion',
+    'Debate',
+    'Interpreting',
+    'Grammar',
+    'Speech',
+    'Game',
+    'Timer',
+  ],
+  activities: [
+    'Des débats sur des sujets qui te concernent',
+    'Des jeux de vocabulaire, en équipe',
+    'Des simulations d’entretien d’embauche',
+    'Des discours chronométrés, devant tout le monde',
+    'Des exercices de leadership et de prise de parole',
+    'Des défis entre membres, et des distinctions à la clé',
+  ],
+  promises: [
+    'Te présenter en 60 secondes, sans chercher tes mots',
+    'Répondre à un jury ou à un recruteur',
+    'Présenter ton parcours clairement, à l’oral',
+    'Gérer ton stress quand c’est à toi de parler',
+  ],
+  disclaimer:
+    'Les bourses, certificats et admissions dépendent des conditions des organismes concernés. ' +
+    'The Speaking Room vous informe, vous prépare et vous accompagne, mais ne peut garantir aucun résultat.',
+  certifications: [
+    {
+      name: 'EF SET',
+      note: 'Le test que le club fait passer : gratuit à l’international, reconnu, et il situe ton niveau sur l’échelle européenne en moins d’une heure.',
+    },
+    { name: 'IELTS', note: 'Demandé par les universités du Royaume-Uni, du Canada et de l’Australie.' },
+    { name: 'TOEFL', note: 'Demandé par la plupart des universités américaines.' },
+    { name: 'Cambridge English', note: 'Des certificats à vie, qui ne se repassent pas tous les deux ans.' },
+    { name: 'TOEIC', note: 'Celui que regardent les entreprises, pour l’anglais au travail.' },
+  ],
   contact: {
     whatsappE164: '+223 94 19 93 60',
     whatsappMessage: "Bonjour The Speaking Room ! Je voudrais m'inscrire au club.",

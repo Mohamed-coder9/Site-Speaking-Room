@@ -126,3 +126,67 @@ test("l'e-mail et le TikTok du club sont renseignés", () => {
   expect(SITE.contact.email).toContain('@');
   expect(SITE.contact.tiktok).toContain('tiktok.com/@');
 });
+
+/**
+ * Ce que le site officiel publie et que la vitrine taisait.
+ *
+ * Sept éléments d'identité : la devise, les neuf rôles du dimanche, les six
+ * activités, les quatre promesses de préparation, l'avertissement, les cinq
+ * certifications. Les titres bilingues vivent dans les sur-titres (tâche 7).
+ *
+ * Le relevé était incomplet jusqu'au 18 décembre : la vitrine promettait plus
+ * que le site officiel, qui dit en toutes lettres ne garantir aucun résultat.
+ */
+
+test('la devise du club est celle de son site', () => {
+  expect(SITE.motto).toBe('Learn Today, Lead Tomorrow');
+});
+
+test('les neuf rôles du dimanche, en anglais, dans l’ordre publié', () => {
+  expect(SITE.roles).toEqual([
+    'Moderator', 'Warm-up', 'Discussion', 'Debate', 'Interpreting',
+    'Grammar', 'Speech', 'Game', 'Timer',
+  ]);
+});
+
+test('la phrase qui donne son sens à la liste est celle du club', () => {
+  // Neuf mots anglais sans elle ne sont qu'une liste. « Chaque membre reçoit un
+  // rôle » est ce qui fait que c'est un club et non un cours.
+  expect(SITE.rolesLede).toContain('reçoit un rôle');
+});
+
+test('les six activités et les quatre promesses', () => {
+  expect(SITE.activities).toHaveLength(6);
+  expect(SITE.promises).toHaveLength(4);
+  expect(SITE.promises[0]).toMatch(/60 secondes/);
+});
+
+test("l'avertissement est celui du club, mot pour mot", () => {
+  expect(SITE.disclaimer).toContain('ne peut garantir aucun résultat');
+});
+
+test('les cinq certifications, EF SET en tête', () => {
+  expect(SITE.certifications.map((c) => c.name)).toEqual([
+    'EF SET', 'IELTS', 'TOEFL', 'Cambridge English', 'TOEIC',
+  ]);
+  for (const c of SITE.certifications) expect(c.note.length).toBeGreaterThan(20);
+});
+
+test('rien ne promet plus que le site officiel', () => {
+  // Les valeurs seulement, jamais les noms de champs : `promises` est un nom
+  // de champ, et aucun visiteur ne le lit. Et l'avertissement est retiré avant
+  // la recherche — il emploie « garantir », mais au négatif, c'est le contraire
+  // d'une promesse, et le chercher dedans ferait échouer le test sur le texte
+  // même qui protège le club.
+  const textes: string[] = [];
+  const parcourir = (v: unknown): void => {
+    if (typeof v === 'string') textes.push(v);
+    else if (Array.isArray(v)) v.forEach(parcourir);
+    else if (v && typeof v === 'object') Object.values(v).forEach(parcourir);
+  };
+  parcourir(SITE);
+  const tout = textes.join(' ').toLowerCase().replace(SITE.disclaimer.toLowerCase(), '');
+  for (const mot of ['garanti', 'garantie', 'assuré', 'promis']) {
+    expect(tout).not.toContain(mot);
+  }
+});
