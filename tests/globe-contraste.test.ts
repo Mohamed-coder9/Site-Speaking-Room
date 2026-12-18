@@ -86,3 +86,16 @@ test('un globe même pâle ferait tomber les thèmes clairs sous le plancher', (
   // Si cette liste se vidait un jour, la question mériterait d'être rouverte.
   expect(recales.length).toBeGreaterThan(0);
 });
+
+test("l'appel à l'action dégage la colonne du globe, texte compris", () => {
+  // Mesuré à 768 et 800 px : les boutons avaient la contrainte, les deux
+  // paragraphes au-dessus ne l'avaient pas, et leurs lignes franchissaient la
+  // sphère dans son pire cas d'échelle. Au-dessus de 960 px le texte est assez
+  // court pour que ça ne se voie pas — c'est précisément ce qui le rend
+  // fragile : il suffit d'une phrase plus longue.
+  const bloc = (CSS.match(/@media \(min-width: 768px\) \{[\s\S]*?\n\}/g) ?? []).find((b) =>
+    b.includes('.cta .doors'),
+  );
+  expect(bloc).toBeDefined();
+  for (const sel of ['.cta .lead', '.cta .free']) expect(bloc).toContain(sel);
+});

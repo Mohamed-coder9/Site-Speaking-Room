@@ -757,7 +757,13 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
    travers. Les quatre portes s'arrêtent donc avant lui, et passent à la
    ligne plutôt que de l'atteindre. */
 @media (min-width: 768px) {
-  .cta .doors { max-width: var(--globe-clear-mid); margin-inline: auto; }
+  /* Tout le bloc centré, pas seulement ses boutons. Mesuré à 768 et 800 px :
+     les deux paragraphes franchissaient la sphère dans son pire cas d'échelle.
+     Au-dessus de 960 px le texte est assez court pour que ça ne se voie pas —
+     c'est précisément ce qui le rendait fragile. */
+  .cta .doors, .cta .lead, .cta .free {
+    max-width: var(--globe-clear-mid); margin-inline: auto;
+  }
 }
 .cta-logo { width: clamp(180px, 32vw, 300px); margin: 0 auto 2rem;
   filter: drop-shadow(0 14px 36px rgba(227, 162, 8, .35)); }
