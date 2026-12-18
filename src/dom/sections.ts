@@ -156,16 +156,20 @@ const CITIES =
  * `aria-hidden` : la scène ne dit rien que le texte ne dise déjà. La faire
  * lire à voix haute n'ajouterait que six mots isolés hors contexte.
  */
-function globe(): string {
-  const words = WORDS.map(
-    ([w, x, y]) => `<span class="globe-word" style="--x:${x};--y:${y}">${esc(w)}</span>`,
-  ).join('');
-
-  return `
-  <div class="globe-stage" data-globe aria-hidden="true">
-    <div class="globe-place">
-      <div class="globe-holder" data-globe-zoom>
-        <svg class="globe" viewBox="0 0 400 400" focusable="false">
+/**
+ * Le SVG du globe.
+ *
+ * `suffixe` désassocie les identifiants. La page en porte quatre copies — la
+ * scène fixée et les trois bandes du téléphone — et sans suffixe chaque
+ * `url(#globe-face)` du document pointerait vers les défs de la première, en
+ * plus de rendre le document invalide. Les classes, elles, se répètent : ce
+ * sont des classes.
+ *
+ * `bulleT` fige le tracé de la bulle. Une page sans script doit montrer une
+ * bulle de dialogue dans la bande qui en porte l'acte, pas le cercle de départ.
+ */
+function globeSvg(suffixe: string, bulleT: number): string {
+  const brut = `<svg class="globe" viewBox="0 0 400 400" focusable="false">
           <defs>
             <clipPath id="globe-clip"><circle cx="200" cy="200" r="150"/></clipPath>
             <!-- L'océan. Ces deux bleus n'existent pas en jeton : ils ne servent
@@ -291,7 +295,7 @@ function globe(): string {
           </g>
 
           <g class="globe-bubble">
-            <path data-globe-bulle d="${bulleD(0)}"
+            <path data-globe-bulle d="${bulleD(bulleT)}"
                   fill="url(#globe-or)" stroke="var(--gold-deep)" stroke-width="3"/>
             <g class="globe-bubble-dots" fill="var(--ink)">
               <circle cx="160" cy="196" r="11"/>
@@ -299,11 +303,34 @@ function globe(): string {
               <circle cx="240" cy="196" r="11"/>
             </g>
           </g>
-        </svg>
+        </svg>`;
+
+  return suffixe ? brut.replace(/(\sid="|url\(#)(globe-[\w-]+)/g, `$1$2${suffixe}`) : brut;
+}
+
+function globe(): string {
+  const words = WORDS.map(
+    ([w, x, y]) => `<span class="globe-word" style="--x:${x};--y:${y}">${esc(w)}</span>`,
+  ).join('');
+
+  return `
+  <div class="globe-stage" data-globe aria-hidden="true">
+    <div class="globe-place">
+      <div class="globe-holder" data-globe-zoom>
+        ${globeSvg('', 0)}
         ${words}
       </div>
     </div>
   </div>`;
+}
+
+/**
+ * Une bande pleine largeur, sur téléphone seulement : le globe y joue un acte,
+ * seul. Rien d'autre dans la bande — c'est ce qui garantit qu'aucun mot ne
+ * passe jamais par-dessus, et donc qu'aucun contraste n'est en jeu.
+ */
+function globeBand(acte: 1 | 2 | 3): string {
+  return `<div class="globe-band" data-globe-act="${acte}" aria-hidden="true">${globeSvg(`-b${acte}`, acte === 3 ? 1 : 0)}</div>`;
 }
 
 /** Un bandeau qui ne s'arrête jamais : il donne le pouls de la page entre
@@ -533,14 +560,20 @@ function footer(): string {
 export function sectionsHtml(site: Site): string {
   const body = [
     hero(site),
+    // Sous 768 px le globe n'est plus fixé : il joue ses trois actes dans trois
+    // bandes à lui, posées entre les sections. Le fil de fer après l'accueil,
+    // les arcs au milieu de la page, la bulle avant l'appel à l'action.
+    globeBand(1),
     steps(site),
     // Ce qui se passe vraiment un dimanche, avant ce que ça coûte.
     session(site),
     offers(site),
+    globeBand(2),
     team(site),
     // Les bourses viennent après le club lui-même : c'est une porte qui
     // s'ouvre ensuite, pas ce qu'on vend en premier.
     destinations(site),
+    globeBand(3),
     cta(site),
     address(site),
   ].join('');

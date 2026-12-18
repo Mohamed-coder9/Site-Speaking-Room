@@ -69,10 +69,22 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
   const globeZoom = globe?.querySelector<HTMLElement>('[data-globe-zoom]') ?? null;
   const globeLand = globe?.querySelector<SVGGElement>('[data-globe-land]') ?? null;
   const globeBulle = globe?.querySelector<SVGPathElement>('[data-globe-bulle]') ?? null;
-  // Le globe est caché sous cette largeur (voir la feuille de style) : inutile
-  // de lui écrire huit propriétés par image pour un élément qui ne peint rien.
+
+  // Les trois bandes du téléphone. Chacune joue un acte à l'entrée dans
+  // l'écran : son avancement propre est replié sur la portion de la page que
+  // cet acte occupe quand le globe est fixé, pour que ce soit la même
+  // animation, et non une seconde à tenir à jour.
+  const bandes = [...root.querySelectorAll<HTMLElement>('[data-globe-act]')].map((el) => ({
+    el,
+    bulle: el.querySelector<SVGPathElement>('[data-globe-bulle]'),
+    terre: el.querySelector<SVGGElement>('[data-globe-land]'),
+  }));
+  const ACTES: readonly (readonly [number, number])[] = [[0, 0.42], [0.34, 0.68], [0.78, 0.98]];
+  // La scène fixée est masquée sous cette largeur et les bandes au-dessus (voir
+  // la feuille de style) : inutile d'écrire huit propriétés par image à un
+  // élément qui ne peint rien. Une seule borne pour les deux régimes.
   const racine = doc.documentElement.style;
-  const grandEcran = win.matchMedia('(min-width: 940px)');
+  const grandEcran = win.matchMedia('(min-width: 768px)');
 
   // Posé seulement maintenant : sans script, rien ne doit être caché.
   doc.documentElement.classList.add('motion-on');
@@ -86,6 +98,18 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
   let globeLisse = 0;
   let globePose = false;
   let bulleEcrite = '';
+
+  /** Les six propriétés par lesquelles tout l'état du globe arrive dans la
+   *  feuille de style. La scène fixée et les trois bandes les reçoivent de la
+   *  même main : un seul endroit à corriger le jour où un acte s'en ajoute. */
+  const peindre = (st: CSSStyleDeclaration, g: ReturnType<typeof globeState>): void => {
+    st.setProperty('--wire', g.wire.toFixed(3));
+    st.setProperty('--texture', g.texture.toFixed(3));
+    st.setProperty('--words', g.words.toFixed(3));
+    st.setProperty('--arcs', g.arcs.toFixed(3));
+    st.setProperty('--pulse', g.pulse.toFixed(3));
+    st.setProperty('--bubble', g.bubble.toFixed(3));
+  };
 
   const draw = (): void => {
     frame = 0;
@@ -107,6 +131,15 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
     const globeFin = globeVisible ? globeEnd!.getBoundingClientRect().bottom + scrollY : 0;
 
     const avance = pageProgress(scrollY, docHeight, vh);
+
+    // Les bandes ne vivent que sous la borne : au-dessus, elles ne peignent
+    // rien et on ne mesure même pas leur rectangle.
+    const bandesP = grandEcran.matches
+      ? []
+      : bandes.map(({ el }) => {
+          const rect = el.getBoundingClientRect();
+          return viewProgress(rect.top, rect.height, vh);
+        });
 
     // --- écritures ---
 
@@ -152,13 +185,7 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
       }
 
       const g = globeState(globeLisse);
-      const st = globe!.style;
-      st.setProperty('--wire', g.wire.toFixed(3));
-      st.setProperty('--texture', g.texture.toFixed(3));
-      st.setProperty('--words', g.words.toFixed(3));
-      st.setProperty('--arcs', g.arcs.toFixed(3));
-      st.setProperty('--pulse', g.pulse.toFixed(3));
-      st.setProperty('--bubble', g.bubble.toFixed(3));
+      peindre(globe!.style, g);
 
       if (globeZoom) globeZoom.style.transform = `scale(${g.scale.toFixed(3)})`;
 
@@ -181,6 +208,22 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
         }
       }
     }
+
+    // Les bandes du téléphone. Chacune replie son propre avancement sur la
+    // portion de page qu'occupe son acte quand le globe est fixé : c'est la
+    // même animation, jouée plus court, et non une seconde à tenir à jour.
+    bandesP.forEach((p, i) => {
+      const [de, a] = ACTES[Math.min(i, ACTES.length - 1)];
+      const g = globeState(de + (a - de) * p);
+      const { el, bulle, terre } = bandes[i];
+      peindre(el.style, g);
+
+      if (terre) {
+        const tour = ((g.spin / 360) % 1) * 300;
+        terre.setAttribute('transform', `translate(${(-tour).toFixed(1)} 0)`);
+      }
+      if (bulle && g.bubble > 0) bulle.setAttribute('d', bulleD(g.bubble));
+    });
 
     for (const layer of layers) {
       const depth = Number(layer.dataset.parallax) || 0;

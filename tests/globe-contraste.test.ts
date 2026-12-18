@@ -11,10 +11,16 @@ import { contraste, rvb } from './helpers/contraste';
  * nécessairement derrière des paragraphes, et son océan assombrirait leur
  * fond. Les chiffres ci-dessous disent que la marge n'existe pas — le thème le
  * plus serré n'offre que 5,19:1 au départ. D'où la règle, posée dans la feuille
- * de style : pas de globe sous 940 px.
+ * de style : sous 768 px, la scène FIXÉE ne s'affiche pas.
  *
- * Ces tests lisent les vraies valeurs du CSS. Ils échouent si quelqu'un
- * rallume le globe sur petit écran, et aussi — volontairement — si les thèmes
+ * Ce qui a changé le 18 décembre : le globe n'est plus absent du téléphone pour
+ * autant. Il y joue ses trois actes dans trois bandes à lui (voir
+ * globe-telephone.test.ts), où il est seul et où aucun mot ne le croise. La
+ * séparation se fait dans l'espace, pas en le cachant — ce que ces tests
+ * gardaient reste gardé : rien derrière un paragraphe.
+ *
+ * Ces tests lisent les vraies valeurs du CSS. Ils échouent si quelqu'un remet
+ * la sphère derrière le texte, et aussi — volontairement — si les thèmes
  * gagnent assez de contraste pour que la question mérite d'être rouverte.
  */
 
@@ -32,27 +38,27 @@ function themes(): { nom: string; ink: number[]; soft: number[]; bg: number[] }[
   return out;
 }
 
-test('le globe ne s’affiche pas sous 940 px : il passerait derrière le texte', () => {
-  // Caché par défaut, montré au-dessus de la borne. L'inverse — caché par une
-  // « max-width: 939px » face à une « min-width: 940px » — laisse un trou :
-  // sur un écran à mise à l'échelle fractionnaire la largeur CSS tombe entre
-  // les deux, aucune des deux ne s'applique, et le globe reparaît sans son
-  // décalage, c'est-à-dire en plein milieu du texte. Mesuré à 939 px :
-  // matchMedia donnait false des deux côtés.
+test('la sphère fixée ne passe pas derrière le texte du téléphone', () => {
+  // Masquée par défaut, montrée au-dessus de la borne. L'inverse — masquée par
+  // une « max-width » face à une « min-width » — laisse un trou : sur un écran à
+  // mise à l'échelle fractionnaire la largeur CSS tombe entre les deux, aucune
+  // des deux ne s'applique, et le globe reparaît sans son décalage, c'est-à-dire
+  // en plein milieu du texte. Mesuré à 939 px : matchMedia donnait false des
+  // deux côtés.
   expect(CSS).toMatch(/\.globe-stage \{ display: none; \}/);
-  expect(CSS).not.toMatch(/@media \(max-width: 9\d\dpx\)[\s\S]{0,400}?\.globe-stage/);
+  expect(CSS).not.toMatch(/@media \(max-width: \d+px\)[\s\S]{0,400}?\.globe-stage/);
 });
 
 test('l’affichage du globe et son décalage sont posés par la même règle', () => {
   // Séparés, une largeur fractionnaire pouvait montrer l'un sans l'autre.
-  const bloc = CSS.match(/@media \(min-width: 940px\) \{[\s\S]*?\n\}/g) ?? [];
+  const bloc = CSS.match(/@media \(min-width: 768px\) \{[\s\S]*?\n\}/g) ?? [];
   const ensemble = bloc.find((b) => b.includes('.globe-stage { display: grid; }'));
   expect(ensemble).toBeDefined();
   expect(ensemble).toMatch(/\.globe-place \{ translate: min\(/);
 });
 
 test('sur grand écran, c’est l’écart horizontal qui protège le texte, pas un voile', () => {
-  expect(CSS).toMatch(/@media \(min-width: 940px\) \{[\s\S]*?\.globe-place \{ translate: min\(/);
+  expect(CSS).toMatch(/@media \(min-width: 768px\) \{[\s\S]*?\.globe-place \{ translate: min\(/);
   // Aucune opacité réduite : le globe est pleinement visible là où il tient.
   expect(CSS).not.toMatch(/\.globe-stage \{ opacity:/);
 });

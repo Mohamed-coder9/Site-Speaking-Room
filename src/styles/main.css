@@ -393,7 +393,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 .hero .lead { font-size: clamp(1.05rem, 2vw, 1.25rem); }
 
 .hero-inner { display: grid; gap: clamp(2.2rem, 5vw, 4rem); align-items: center; width: 100%; }
-@media (min-width: 940px) { .hero-inner { grid-template-columns: 1.08fr .92fr; } }
+@media (min-width: 768px) { .hero-inner { grid-template-columns: 1.08fr .92fr; } }
 
 /* Les plans du fond : aucun ne bouge à la même vitesse. C'est de là que vient
    le relief, et non d'une scène en trois dimensions. */
@@ -602,7 +602,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 @media (min-width: 860px) { .beats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Les temps n'ont pas de fond opaque — c'est un déroulé, pas trois cartes —
    donc rien ne les protège du globe : ils s'arrêtent avant lui. */
-@media (min-width: 940px) { .beats { max-width: var(--globe-clear); } }
+@media (min-width: 768px) { .beats { max-width: var(--globe-clear); } }
 .beat {
   position: relative; padding-left: clamp(1rem, 2.2vw, 1.5rem);
   border-left: 3px solid var(--gold);
@@ -684,7 +684,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 /* Les boutons fantômes sont presque transparents : le globe se lirait au
    travers. Les quatre portes s'arrêtent donc avant lui, et passent à la
    ligne plutôt que de l'atteindre. */
-@media (min-width: 940px) {
+@media (min-width: 768px) {
   .cta .doors { max-width: var(--globe-clear-mid); margin-inline: auto; }
 }
 .cta-logo { width: clamp(180px, 32vw, 300px); margin: 0 auto 2rem;
@@ -777,34 +777,49 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 }
 .wrap, footer { position: relative; z-index: 2; }
 
-/* Le globe est caché par défaut et ne reparaît qu'au-dessus de 940 px.
-   Il l'était par une requête « max-width: 939px » face à une « min-width:
-   940px » : sur un écran à mise à l'échelle fractionnaire, la largeur CSS
-   tombe entre les deux (939,5 px) et aucune des deux ne s'applique — le
-   globe reparaissait sans être poussé à droite, c'est-à-dire en plein
-   milieu du texte. Une seule borne, dans un seul sens, ne laisse pas de
-   trou. */
+/* La scène fixée est masquée par défaut et ne reparaît qu'au-dessus de 768 px ;
+   les bandes font l'inverse. Une seule borne, dans un seul sens, pour les deux :
+   avec « max-width: 767px » face à « min-width: 768px », un écran à mise à
+   l'échelle fractionnaire tombe entre les deux (767,5 px), aucune des deux ne
+   s'applique, et le globe reparaît sans être poussé à droite — c'est-à-dire en
+   plein milieu du texte. C'est arrivé, à 939 px. */
 .globe-stage { display: none; }
 .globe-place { display: grid; place-items: center; }
 /* Le texte courant du site est à 5,2:1 sur le crème : il ne reste presque rien
    au-dessus du plancher de 4,5:1. Autrement dit, aucun globe digne d'être
    regardé ne peut passer DERRIÈRE un paragraphe sans le rendre illisible. D'où
    les deux régimes ci-dessous : sur grand écran on le sort de la colonne de
-   texte, sur petit écran — où le texte prend toute la largeur et où l'éviter
-   est impossible — on le réduit à une texture. */
-@media (min-width: 940px) {
-  /* Sous 940 px la colonne de texte occupe tout l'écran : le globe passerait
-     forcément derrière des paragraphes. Or le thème le plus serré (ivoire)
-     n'offre que 5,19:1 au texte courant — une sphère visible le fait tomber à
-     3,60:1, et il faudrait descendre à 0,08 d'opacité, c'est-à-dire à rien,
-     pour tenir le plancher. Mieux vaut pas de globe qu'un texte illisible.
-     Au-dessus, l'écart suffit : poussé à droite jusqu'à dégager la colonne.
-     Il peut mordre le bord — une planète qui entre par la droite se lit très
-     bien. L'affichage et le décalage sont posés ensemble : séparés, une
-     largeur fractionnaire pouvait montrer l'un sans l'autre. */
+   texte, sur petit écran — où le texte prend toute la largeur — on lui donne
+   ses propres bandes. Dans les deux cas la séparation est dans l'espace. */
+@media (min-width: 768px) {
+  /* Au-dessus de 768 px l'écart suffit : le globe est poussé à droite jusqu'à
+     dégager la colonne de texte. Il peut mordre le bord — une planète qui
+     entre par la droite se lit très bien. L'affichage et le décalage sont
+     posés ensemble : séparés, une largeur fractionnaire pouvait montrer l'un
+     sans l'autre.
+
+     En dessous, la colonne prend tout l'écran et l'éviter est impossible : le
+     globe cesse d'être fixé et passe dans ses trois bandes, où aucun mot ne le
+     croise jamais. La séparation se fait dans l'espace, pas en le cachant. */
   .globe-stage { display: grid; }
   .globe-place { translate: min(42vw, 420px) 0; }
+  .globe-band { display: none; }
 }
+
+/* ---------- les trois bandes du téléphone ----------
+   Chacune porte son acte en dur : sans cela, une page prérendue montrerait
+   trois fois le fil de fer, les valeurs par défaut de la feuille étant le
+   premier acte. `motion.ts` ne fait ensuite qu'animer à l'intérieur. */
+.globe-band {
+  display: grid; place-items: center;
+  height: min(64vw, 300px);
+  margin-block: clamp(1.25rem, 6vw, 2.5rem);
+}
+.globe-band .globe { width: min(64vw, 300px); height: min(64vw, 300px); }
+
+[data-globe-act='1'] { --wire: 1; --texture: 0; --words: 1; --arcs: 0; --pulse: 0; --bubble: 0; }
+[data-globe-act='2'] { --wire: .22; --texture: 1; --words: 0; --arcs: 1; --pulse: .4; --bubble: 0; }
+[data-globe-act='3'] { --wire: 0; --texture: .34; --words: 0; --arcs: .3; --pulse: 0; --bubble: 1; }
 
 .globe-holder {
   position: relative; width: min(72vmin, 340px); aspect-ratio: 1;
@@ -815,8 +830,8 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 /* Tout l'état du globe arrive par ces propriétés, écrites une fois par image
    par `motion.ts`. Leurs valeurs par défaut sont le premier acte : sans script,
    la page montre un globe en fil de fer, entier et immobile. */
-/* Le texte ne passe plus derrière la sphère : au-dessus de 940 px elle est
-   poussée hors de la colonne, en dessous elle n'est pas rendue. Elle peut donc
+/* Le texte ne passe plus derrière la sphère : au-dessus de 768 px elle est
+   poussée hors de la colonne, en dessous elle a ses propres bandes. Elle peut donc
    être pleinement opaque, et c'est ce qui lui donne sa matière. */
 /* La sphère s'efface plus vite que la bulle n'arrive : il y a un instant où
    il ne reste qu'un disque d'or, et c'est lui qui fait lire la transformation
