@@ -834,7 +834,14 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
    filtre dont l'opacité varie se recalculerait à chaque image. */
 .globe-terre { opacity: var(--texture, 0); }
 .globe-grain { opacity: .3; mix-blend-mode: overlay; }
-.globe-spec { mix-blend-mode: screen; }
+/* L'éclat spéculaire, posé là où la source frappe la sphère. Une seule règle
+   par sélecteur : deux `.globe-spec` et c'est la première qui gagne, en CSS
+   comme pour qui relit la feuille. */
+.globe-spec {
+  mix-blend-mode: screen;
+  cx: calc(var(--sun-x) * 180px + 104px);
+  cy: calc(var(--sun-y) * 190px + 117px);
+}
 
 /* Des terres dorées sur un océan bleu nuit : c'est le contraste qui fait lire
    une Terre. La copie sombre, décalée de trois unités, leur donne l'épaisseur
@@ -847,8 +854,28 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 
 .globe-wire { opacity: var(--wire, 1); stroke-width: 1.2; }
 /* La grille claire prend le relais de la sombre à mesure que l'océan se remplit :
-   la sphère garde ses méridiens du premier au dernier écran. */
-.globe-grid { opacity: calc(var(--texture, 0) * .26); stroke-width: 1.1; }
+   la sphère garde ses méridiens du premier au dernier écran. Masquée du côté
+   sombre, elle lui donne en plus une surface qui tourne. */
+.globe-grid { opacity: calc(var(--texture, 0) * .4); stroke-width: 1.1; }
+
+/* ---------- ce que le globe emprunte à la source ----------
+   Trois géométries suivent --sun-x / --sun-y / --sun-len. Les attributs posés
+   dans le SVG sont le repli : un navigateur sans géométrie en CSS garde un
+   globe éclairé en haut à droite, simplement immobile. */
+
+/* Le disque de lumière qui découpe les méridiens. */
+.globe-lit-disc {
+  cx: calc(var(--sun-x) * 300px + 20px);
+  cy: calc(var(--sun-y) * 150px + 138px);
+}
+
+/* L'ombre de contact : du côté opposé à la source, et elle s'allonge et pâlit
+   à mesure que la source descend — comme une ombre de fin d'après-midi. */
+.globe-contact {
+  cx: calc(200px - (var(--sun-x) - .5) * 120px);
+  rx: calc(96px * var(--sun-len));
+  opacity: calc(var(--texture, 0) / var(--sun-len));
+}
 
 .globe-pulse circle {
   stroke-width: 2; opacity: calc(var(--pulse, 0) * .45);

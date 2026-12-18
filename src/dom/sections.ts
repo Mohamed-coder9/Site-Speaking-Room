@@ -169,14 +169,41 @@ function globe(): string {
           <defs>
             <clipPath id="globe-clip"><circle cx="200" cy="200" r="150"/></clipPath>
             <!-- L'océan. Ces deux bleus n'existent pas en jeton : ils ne servent
-                 qu'ici, à creuser la sphère entre sa face éclairée et son bord. -->
-            <radialGradient id="globe-face" cx="36%" cy="30%" r="78%">
+                 qu'ici, à creuser la sphère entre sa face éclairée et son bord.
+                 Le centre est à droite : la source est en haut à droite, et une
+                 face éclairée du mauvais côté suffit à faire retomber la sphère
+                 au rang de dessin collé sur la page. -->
+            <radialGradient id="globe-face" cx="64%" cy="30%" r="78%">
               <stop offset="0%" stop-color="#36488A"/>
               <stop offset="100%" stop-color="var(--ink)"/>
             </radialGradient>
-            <radialGradient id="globe-shade" cx="38%" cy="32%" r="72%">
-              <stop offset="52%" stop-color="rgba(18,26,54,0)"/>
-              <stop offset="100%" stop-color="rgba(18,26,54,.52)"/>
+            <!-- Le terminateur, et devant lui la pénombre chaude : le crème de
+                 la page qui rebondit sur la face sombre. Sans elle, le bord du
+                 globe se referme en noir et la sphère redevient une pastille. -->
+            <radialGradient id="globe-shade" cx="64%" cy="30%" r="74%">
+              <stop offset="46%" stop-color="rgba(18,26,54,0)"/>
+              <stop offset="78%" stop-color="rgba(74,48,8,.30)"/>
+              <stop offset="100%" stop-color="rgba(18,26,54,.58)"/>
+            </radialGradient>
+
+            <!-- Les méridiens ne se voient que du côté éclairé. C'est ce détail
+                 qui fait lire un globe plutôt qu'une boule : une surface qui
+                 tourne, dont le quadrillage s'efface en passant à l'ombre. -->
+            <radialGradient id="globe-lit-g">
+              <stop offset="0%" stop-color="#fff"/>
+              <stop offset="52%" stop-color="#fff" stop-opacity=".82"/>
+              <stop offset="86%" stop-color="#fff" stop-opacity=".18"/>
+              <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+            <mask id="globe-lit">
+              <circle class="globe-lit-disc" cx="266" cy="150" r="236" fill="url(#globe-lit-g)"/>
+            </mask>
+
+            <!-- L'ombre de contact : ce qui pose le globe sur quelque chose. -->
+            <radialGradient id="globe-contact-g">
+              <stop offset="0%" stop-color="rgba(120,78,0,.34)"/>
+              <stop offset="58%" stop-color="rgba(120,78,0,.18)"/>
+              <stop offset="100%" stop-color="rgba(120,78,0,0)"/>
             </radialGradient>
 
             <!-- Ce qui fait qu'une sphere est une sphere et non une pastille :
@@ -216,7 +243,8 @@ function globe(): string {
           </defs>
 
           <g class="globe-sphere">
-            <circle class="globe-ombre" cx="208" cy="216" r="164" fill="url(#globe-ombre)"/>
+            <ellipse class="globe-contact" cx="162" cy="366" rx="104" ry="15" fill="url(#globe-contact-g)"/>
+            <circle class="globe-ombre" cx="188" cy="222" r="164" fill="url(#globe-ombre)"/>
             <circle class="globe-halo" cx="200" cy="200" r="196" fill="url(#globe-halo)"/>
 
             <!-- Tout ce qui a de la matiere vit dans un seul groupe, dont
@@ -242,14 +270,14 @@ function globe(): string {
               <circle class="globe-shade" cx="200" cy="200" r="150" fill="url(#globe-shade)"/>
               <rect class="globe-grain" x="50" y="50" width="300" height="300"
                     clip-path="url(#globe-clip)" filter="url(#globe-grain-f)"/>
-              <ellipse class="globe-spec" cx="152" cy="136" rx="64" ry="47"
-                       transform="rotate(-26 152 136)" clip-path="url(#globe-clip)"
+              <ellipse class="globe-spec" cx="252" cy="132" rx="64" ry="47"
+                       transform="rotate(26 252 132)" clip-path="url(#globe-clip)"
                        fill="url(#globe-spec)"/>
               <circle class="globe-rim" cx="200" cy="200" r="150" fill="url(#globe-rim)"/>
             </g>
 
             <g class="globe-wire" fill="none" stroke="var(--ink-soft)" stroke-opacity=".34">${GRID}</g>
-            <g class="globe-grid" fill="none" stroke="var(--band)">${GRID}</g>
+            <g class="globe-grid" fill="none" stroke="var(--band)" mask="url(#globe-lit)">${GRID}</g>
 
             <g class="globe-pulse" fill="none" stroke="var(--gold)">
               <circle cx="200" cy="200" r="150"/>
