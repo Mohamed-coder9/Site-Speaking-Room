@@ -1,7 +1,7 @@
 # La lumière rasante — document de conception
 
-> Statut : **en attente d'approbation**. Rien n'est construit tant que ce document
-> n'est pas approuvé.
+> Statut : **approuvé par le propriétaire le 18 décembre 2026.**
+>
 >
 > Date : 18 décembre 2026 · Branche : `feat/vitrine` · Base : `2ef7f52`
 
