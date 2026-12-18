@@ -585,6 +585,7 @@ function footer(): string {
       <img src="/logos/speaking-room.webp" alt="" width="818" height="341"
            style="width:132px" loading="lazy" />
       <small>&copy; Speaking Room</small>
+      <a class="to-top" href="#contenu">Revenir en haut</a>
       <div class="partner">
         <span>Partenaire</span>
         <img src="/logos/balys-group.webp" alt="Baly's Group" width="874" height="552" loading="lazy" />

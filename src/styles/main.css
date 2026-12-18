@@ -787,9 +787,84 @@ footer { background: var(--footer-bg); border-top: 1px solid var(--line); paddin
   border-top: 1px solid var(--line);
   box-shadow: var(--shadow-halo);
 }
-.sticky-bar .btn, .sticky-bar .btn-ghost { flex: 1; padding: .95rem .6rem; font-size: .9rem; }
+/* 44 px : la cible tactile minimale. En dessous, on vise à côté. */
+.sticky-bar .btn, .sticky-bar .btn-ghost {
+  flex: 1; min-height: 44px; padding: .95rem .6rem; font-size: .9rem;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.sticky-bar .bar-toggle { flex: 0 0 auto; padding-inline: .9rem; }
 body:has(.sticky-bar) footer { padding-bottom: 6rem; }
-@media (min-width: 768px) { .sticky-bar { display: none; } body:has(.sticky-bar) footer { padding-bottom: 2.5rem; } }
+
+/* La liste des sections, dépliée depuis la barre basse. Opaque, posée juste
+   au-dessus d'elle, et refermée par Échap ou par le clic sur une ancre. */
+.bar-sections {
+  position: fixed; inset-inline: 0; bottom: calc(4.4rem + env(safe-area-inset-bottom));
+  z-index: 50; display: grid;
+  padding: .5rem .9rem;
+  background: var(--bg); border-top: 1px solid var(--line);
+  box-shadow: var(--shadow-halo);
+}
+.bar-sections a {
+  min-height: 44px; display: flex; align-items: center;
+  padding-inline: .3rem; border-bottom: 1px solid var(--line);
+  color: var(--ink); font-size: .95rem;
+}
+.bar-sections a:last-child { border-bottom: 0; }
+
+/* ---------- le bandeau de repérage ---------- */
+/* Un seul élément collant par régime : sur un écran de 812 px, un bandeau en
+   haut ET une barre en bas mangent un quart de la hauteur utile. Le bandeau
+   est donc masqué par défaut et ne paraît qu'au-dessus de la borne — où la
+   barre basse, elle, s'efface. */
+.topbar {
+  display: none;
+  position: fixed; inset-inline: 0; top: 0; z-index: 55;
+  align-items: center; gap: var(--space-sm);
+  padding: .5rem var(--pad);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-halo);
+  /* Escamoté tant que l'accueil est à l'écran : au premier écran, le visiteur
+     n'a encore rien à parcourir. `motion-on` n'entre pas ici — sans script le
+     bandeau reste simplement en place. */
+  translate: 0 -100%;
+  transition: translate .3s cubic-bezier(.2,.8,.3,1);
+}
+.topbar.is-on { translate: 0 0; }
+.topbar-logo { flex: 0 0 auto; display: flex; min-height: 44px; align-items: center; }
+.topbar-logo img { width: 104px; height: auto; }
+.topbar ul { list-style: none; display: flex; gap: var(--space-sm); margin-inline-start: auto; }
+.topbar a {
+  min-height: 44px; display: inline-flex; align-items: center;
+  color: var(--ink-soft); font-size: .9rem;
+  border-bottom: 2px solid transparent;
+}
+.topbar a:hover { color: var(--ink); }
+/* La section en cours. Un seul trait doré sur toute la page : c'est le repère,
+   et c'est tout ce que l'or fait ici. */
+.topbar a[aria-current] { color: var(--ink); border-bottom-color: var(--gold); }
+.topbar .btn { flex: 0 0 auto; min-height: 44px; padding: .6rem 1.1rem; font-size: .88rem; }
+
+/* ---------- revenir en haut ---------- */
+/* Au pied de la page, là où le lecteur arrive à bout de défilement. Pas un rond
+   flottant de plus par-dessus le texte. */
+.to-top {
+  min-height: 44px; display: inline-flex; align-items: center; gap: .45rem;
+  color: var(--ink-soft); font-size: .86rem;
+}
+.to-top::before {
+  content: ''; width: .5rem; height: .5rem;
+  border: solid currentColor; border-width: 2px 0 0 2px;
+  rotate: 45deg; translate: 0 2px;
+}
+.to-top:hover { color: var(--ink); }
+
+@media (min-width: 768px) {
+  .sticky-bar { display: none; }
+  .bar-sections { display: none; }
+  .topbar { display: flex; }
+  body:has(.sticky-bar) footer { padding-bottom: 2.5rem; }
+}
 
 /* ---------- profondeur ---------- */
 /* La perspective vit sur le conteneur : ce sont les enfants qui s'enfoncent. */

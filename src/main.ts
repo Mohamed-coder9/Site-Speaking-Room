@@ -2,6 +2,7 @@ import './styles/main.css';
 import { SITE } from './content';
 import { renderSections } from './dom/sections';
 import { mountStickyBar } from './dom/stickyBar';
+import { mountNav } from './dom/nav';
 import { mountMotion } from './dom/motion';
 import { mountCursor } from './dom/cursor';
 import { mountTilt } from './dom/tilt';
@@ -26,6 +27,9 @@ async function start(): Promise<void> {
   // (scripts/prerender.ts) : on ne la reconstruit que si elle manque.
   if (!app.firstElementChild) renderSections(app, SITE);
   mountStickyBar(document.body, SITE.contact);
+  // Le bandeau se pose sur `body` : il doit suivre le lien d'évitement, qui
+  // vit dans `index.html` et non dans `#app`.
+  mountNav(document.body, SITE, window);
   // Le relief est branché tout de suite : il ne dépend d'aucun chargement.
   mountMotion(app, window);
   // Curseur et inclinaison ne se posent que là où il y a une vraie souris :
