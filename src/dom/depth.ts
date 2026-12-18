@@ -35,6 +35,15 @@ export function recedeAt(p: number): { z: number; opacity: number; blur: number 
   };
 }
 
+/** De combien une carte descend avant de se poser.
+ *
+ *  Partage avec la feuille de style : un groupe qui s'anime doit garder au
+ *  moins cette réserve sous lui, sinon il écrit par-dessus le bloc suivant.
+ *  L'arrivée est liée au défilement et non au temps — elle ne se termine donc
+ *  jamais tant que le lecteur ne bouge plus, et le chevauchement dure aussi
+ *  longtemps qu'il s'arrête pour lire. */
+export const ARRIVE_LIFT = 60;
+
 const STAGGER = 0.07;
 const SPAN = 0.38;
 
@@ -50,7 +59,7 @@ export function arriveAt(
   const away = 1 - local;
   return {
     z: nz(-300 * away),
-    y: nz(60 * away),
+    y: nz(ARRIVE_LIFT * away),
     rotX: nz(9 * away),
     opacity: local,
   };

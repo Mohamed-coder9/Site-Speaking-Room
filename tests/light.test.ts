@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 
 import { sunAt } from '../src/dom/light';
-import { CSS, jeton } from './helpers/css';
+import { ARRIVE_LIFT } from '../src/dom/depth';
+import { CSS, bloc, jeton } from './helpers/css';
 
 /**
  * Une seule source de lumière gouverne la page.
@@ -99,4 +100,18 @@ test('les jetons de lumière ne sont déclarés qu’une fois', () => {
   for (const nom of ['sun-x', 'sun-y', 'sun-len', 'shadow-contact', 'shadow-halo', 'edge-light', 'space']) {
     expect([...CSS.matchAll(new RegExp(`--${nom}:`, 'g'))]).toHaveLength(1);
   }
+});
+
+test("un groupe qui s'anime garde sa course libre sous lui", () => {
+  // `arriveAt` descend chaque élément de ARRIVE_LIFT px et le remonte. Un
+  // groupe qui finit à moins que ça du bloc suivant écrit donc par-dessus lui
+  // — et comme l'arrivée est liée au défilement et non au temps, elle ne se
+  // termine jamais tant que le lecteur ne bouge plus : le chevauchement dure
+  // aussi longtemps qu'il s'arrête pour lire. Mesuré à 1280 px : 11 px entre
+  // les promesses et la note, 20 entre les destinations et l'avertissement,
+  // 27 entre les rôles et les activités, 50 entre les offres et le tableau.
+  const regle = bloc('[data-arrive-group]:not(:last-child)');
+  const px = /margin-bottom:\s*([\d.]+)px/.exec(regle);
+  expect(px, 'la réserve doit être en px, comparable à la course').not.toBeNull();
+  expect(Number(px![1])).toBeGreaterThanOrEqual(ARRIVE_LIFT);
 });

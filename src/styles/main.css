@@ -883,6 +883,19 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
 /* Posé par le script seulement : sans lui, rien n'est caché. */
 html.motion-on [data-arrive] { opacity: 0; }
 
+/* La réserve sous un groupe qui s'anime.
+   `arriveAt` descend chaque élément de 60 px (ARRIVE_LIFT) avant de le poser.
+   Un groupe qui finit à moins que ça du bloc suivant écrit donc par-dessus
+   lui — et l'arrivée est liée au défilement, pas au temps : elle ne se termine
+   jamais tant que le lecteur ne bouge plus, et le chevauchement dure aussi
+   longtemps qu'il s'arrête pour lire. Mesuré à 1280 px : 11 px entre les
+   promesses et la note, 20 entre les destinations et l'avertissement, 27 entre
+   les rôles et les activités, 50 entre les offres et le tableau.
+   `:not(:last-child)` : un groupe qui ferme sa section n'a rien à écraser, et
+   n'a donc pas à porter cette réserve. Les marges voisines fusionnent, donc
+   l'écart vaut le plus grand des deux et jamais leur somme. */
+[data-arrive-group]:not(:last-child) { margin-bottom: 64px; }
+
 /* ---------- verre ---------- */
 .glass {
   position: relative;

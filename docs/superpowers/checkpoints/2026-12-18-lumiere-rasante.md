@@ -111,6 +111,35 @@ paragraphes au-dessus ne l'avaient pas. Au-dessus de 960 px le texte est assez
 court pour que ça ne se voie pas : c'est précisément ce qui le rendait fragile,
 une phrase plus longue aurait suffi. Corrigé, et un test le tient.
 
+### Un second défaut, trouvé après coup
+
+Les arrivées (`data-arrive`) descendent chaque élément de 60 px avant de le
+poser. Elles sont liées au **défilement**, pas au temps : à l'arrêt, elles ne se
+terminent jamais. Un groupe qui finit à moins de 60 px du bloc suivant écrit
+donc par-dessus lui aussi longtemps que le lecteur s'arrête pour lire.
+
+Quatre paires étaient dans ce cas, toutes créées par ce travail — les quatre
+blocs ajoutés suivent un groupe qui s'anime :
+
+| Groupe | Bloc suivant | Réserve avant | Après |
+|---|---|---:|---:|
+| `.promises` | la note du test de niveau | 11 px | **64 px** |
+| `.grid-6` (destinations) | l'avertissement | 20 px | **64 px** |
+| `.roles` | les activités | 27 px | **64 px** |
+| `.grid-4` (offres) | le tableau des certifications | 50 px | **64 px** |
+
+Vu à l'écran : « Gérer ton stress quand c'est à toi de parler » écrivait
+par-dessus « On commence par un test de niveau à 2 000 F CFA ». Corrigé par une
+règle unique, `[data-arrive-group]:not(:last-child) { margin-bottom: 64px }`,
+et la course est désormais une constante partagée entre `depth.ts` et la
+feuille de style, qu'un test confronte.
+
+**Méthode.** La première mesure donnait un cinquième cas (`.grid-6` à 49 px)
+qui n'existait pas : les cartes portent `data-tilt`, dont la transformation
+résiste au gel appliqué à `[data-arrive]`. La mesure part maintenant du
+**conteneur** du groupe, qui ne porte aucune transformation et dont le bord bas
+est exactement où les éléments se posent.
+
 ---
 
 ## 4. Le téléphone (375 × 812)
