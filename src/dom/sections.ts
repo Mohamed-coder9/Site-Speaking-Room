@@ -72,7 +72,8 @@ function hero(site: Site): string {
         <div class="hero-copy">
           <img class="hero-logo" src="/logos/speaking-room.webp"
                alt="Speaking Room" width="818" height="341" fetchpriority="high" />
-          <p class="kicker">Club d'anglais · Tous niveaux · Tout le monde est invité</p>
+          <p class="motto">${esc(site.motto)}</p>
+          <p class="kicker">Club d&rsquo;anglais à Bamako — English club in Bamako</p>
           <h1 data-reveal>Ici, on parle anglais<br /><span class="shine">pour de vrai.</span></h1>
           <p class="lead">Débutant ou pas, on te laisse parler dès le premier jour.
             Et ça ne s'arrête pas à la salle : certification, bourse, départ.</p>
@@ -350,7 +351,7 @@ function steps(site: Site): string {
   return `
   <section id="parcours" data-section="steps">
     <div class="wrap">
-      <p class="kicker">Comment ça marche</p>
+      <p class="kicker">Comment ça marche — How it works</p>
       <h2 data-reveal>Trois étapes,<br /><span class="shine">un seul chemin.</span></h2>
       <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
     </div>
@@ -358,34 +359,68 @@ function steps(site: Site): string {
 }
 
 function session(site: Site): string {
-  if (site.session.length === 0) return '';
+  if (site.roles.length === 0) return '';
   // La question de quelqu'un qui n'est jamais venu n'est pas « que propose le
-  // club », c'est « il se passe quoi, un dimanche à 14 h ». Les trois temps y
-  // répondent, et ce sont ceux que le club nomme lui-même.
-  const temps = site.session
+  // club », c'est « il se passe quoi, un dimanche à 14 h ». Neuf rôles nommés y
+  // répondent mieux que trois temps : ils disent que chacun passe.
+  //
+  // Numérotés, parce qu'ils se suivent vraiment — du Warm-up au Timer. Les
+  // activités, en dessous, ne se suivent pas : elles ne sont pas numérotées.
+  const roles = site.roles
     .map(
-      (t, i) => `
-      <li class="beat" data-beat data-arrive>
-        <span class="beat-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-        <h3>${esc(t.title)}</h3>
-        <p>${esc(t.body)}</p>
-      </li>`,
+      (r, i) => `
+        <li data-role data-arrive>
+          <span aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(r)}
+        </li>`,
     )
     .join('');
+  const faire = site.activities
+    .map((a) => `<li data-activity data-arrive>${esc(a)}</li>`)
+    .join('');
   return `
-  <section data-section="session">
+  <section id="dimanche" data-section="session">
     <div class="wrap">
-      <p class="kicker">Un dimanche au club</p>
-      <h2 data-reveal>Trois heures,<br /><span class="shine">trois temps.</span></h2>
-      <p class="lead">Le format ne change pas d&rsquo;une semaine à l&rsquo;autre. Tu sais, en arrivant,
-        ce qui t&rsquo;attend — et à quel moment ce sera ton tour.</p>
-      <ol class="beats" data-arrive-group>${temps}</ol>
+      <p class="kicker">Un dimanche au club — A Sunday at the club</p>
+      <h2 data-reveal>Chacun a son rôle,<br /><span class="shine">chacun passe.</span></h2>
+      <p class="lead">${esc(site.rolesLede)} Le format ne change pas d&rsquo;une semaine à
+        l&rsquo;autre : un thème, trois heures, et à la fin des retours précis et les
+        distinctions « Best of the Week ». Tu sais, en arrivant, à quel moment ce
+        sera ton tour.</p>
+      <ol class="roles" data-arrive-group>${roles}</ol>
+      ${
+        faire
+          ? `<ul class="activities" data-arrive-group>${faire}</ul>`
+          : ''
+      }
     </div>
   </section>`;
 }
 
 function offers(site: Site): string {
   const label = { formation: 'Formation', certification: 'Certification' } as const;
+
+  // Ce que tu sauras faire vient avant ce que ça coûte : ce sont les phrases
+  // les plus vendeuses du site officiel, et elles parlent au lecteur de lui.
+  const promesses = site.promises.length
+    ? `<ul class="promises" data-arrive-group>${site.promises
+        .map((p) => `<li data-promise data-arrive>${esc(p)}</li>`)
+        .join('')}</ul>`
+    : '';
+
+  // Le tableau situe les cinq certifications et dit pourquoi c'est l'EF SET que
+  // le club fait passer. Sans lui, « EFSET » n'est qu'un sigle de plus.
+  const certifs = site.certifications.length
+    ? `<table class="certifs">
+        <caption>Les certifications, et à quoi chacune sert</caption>
+        <thead><tr><th scope="col">Certification</th><th scope="col">À quoi elle sert</th></tr></thead>
+        <tbody>${site.certifications
+          .map(
+            (c) =>
+              `<tr><th scope="row">${esc(c.name)}</th><td>${esc(c.note)}</td></tr>`,
+          )
+          .join('')}</tbody>
+      </table>`
+    : '';
   const cards = site.offers
     .map(
       (o) => `
@@ -398,15 +433,17 @@ function offers(site: Site): string {
     )
     .join('');
   return `
-  <section data-section="offers">
+  <section id="offres" data-section="offers">
     <div class="wrap">
-      <p class="kicker">Ce que le club t'apporte</p>
+      <p class="kicker">Ce que le club t'apporte — What you get</p>
       <h2 data-reveal>On te prépare,<br /><span class="shine">et on t'y emmène.</span></h2>
       <p class="lead">Le TOEFL et l'EFSET ne sont pas des murs. Le club t'entraîne,
         t'explique l'inscription et reste avec toi jusqu'au jour de l'examen.</p>
+      ${promesses}
       <p class="note">On commence par un test de niveau à ${esc(site.levelTest)} :
         il situe où tu en es, rien de plus.</p>
       <div class="grid grid-4 deep" data-arrive-group>${cards}</div>
+      ${certifs}
       ${
         site.benefits.length
           ? `<div class="gives">
@@ -441,12 +478,13 @@ function destinations(site: Site): string {
   return `
   <section class="destinations" data-section="destinations">
     <div class="wrap">
-      <p class="kicker">Et après</p>
+      <p class="kicker">Et après — What comes next</p>
       <h2 data-reveal>Des bourses, <span class="shine">quand c'est le moment.</span></h2>
       <p class="lead">Partir étudier à l'étranger est une possibilité ouverte par nos
         partenaires — pas une promesse du club. Quand ton niveau suit, on t'aide à y
         voir clair sur le dossier et sur l'anglais qu'il demande.</p>
       <div class="grid grid-6 deep" data-arrive-group>${cards}</div>
+      <p class="disclaimer">${esc(site.disclaimer)}</p>
     </div>
   </section>`;
 }
@@ -477,7 +515,7 @@ function team(site: Site): string {
   return `
   <section data-section="team">
     <div class="wrap">
-      <p class="kicker">L&rsquo;équipe</p>
+      <p class="kicker">L&rsquo;équipe — The team</p>
       <h2 data-reveal>Tu ne seras<br /><span class="shine">jamais seul.</span></h2>
       <p class="lead">Le dimanche, tu n&rsquo;arrives pas dans une salle vide. On t&rsquo;accueille,
         on te donne la parole, et on te dit ensuite ce qui a marché et ce qui reste à travailler.</p>
@@ -494,6 +532,7 @@ function cta(site: Site): string {
   return `
   <section class="cta" data-section="cta">
     <div class="wrap">
+      <p class="kicker">Viens voir — Come and see</p>
       <img class="cta-logo" src="/logos/speaking-room.webp" alt="" width="818" height="341" loading="lazy" />
       <h2 data-reveal>Viens parler.<br /><span class="shine">On t'attend.</span></h2>
       <p class="lead">Pas de test d'entrée. Pas de niveau minimum.
@@ -530,7 +569,7 @@ function address(site: Site): string {
   return `
   <section id="adresse" data-section="address">
     <div class="wrap">
-      <p class="kicker">Nous trouver</p>
+      <p class="kicker">Nous trouver — Find us</p>
       <h2 data-reveal>Le local.</h2>
       <p class="lead">${esc(addr)}${hours ? `<br />${esc(hours)}` : ''}</p>
       ${joindre ? `<p class="reach">${joindre}</p>` : ''}

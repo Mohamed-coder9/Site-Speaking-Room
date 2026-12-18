@@ -91,8 +91,12 @@ test('une seule citation, celle du président : le club ne publie que la sienne'
 });
 
 test('le déroulé d’une séance est celui que le club publie', () => {
-  expect(SITE.session.map((s) => s.title)).toEqual(['Warm-up', 'Speak', 'Grow']);
-  expect(SITE.session.every((s) => s.body.length > 0)).toBe(true);
+  // Les neuf rôles ont remplacé les trois temps : le corps de « Speak » était
+  // déjà leur liste en prose. Aucune donnée ne doit rester sans lecteur — un
+  // jeu de données que rien n'affiche et qu'un test garde vert est un piège
+  // pour qui reprendra le code.
+  expect(SITE.roles.every((r) => r.length > 0)).toBe(true);
+  expect(SITE).not.toHaveProperty('session');
 });
 
 test("ce que l'adhésion donne est repris du club, point par point", () => {

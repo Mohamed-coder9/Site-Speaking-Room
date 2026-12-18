@@ -48,9 +48,13 @@ test("la section de l’équipe ne montre que l’équipe", () => {
   expect(root.querySelectorAll('[data-member]')).toHaveLength(SITE.team.length);
 });
 
-test('le déroulé d’une séance est rendu en trois temps', () => {
+test('le déroulé d’une séance est rendu par ses neuf rôles', () => {
+  // Les trois temps (Warm-up, Speak, Grow) sont partis : le corps de « Speak »
+  // était déjà la liste des neuf rôles en prose. Ce que seuls les deux autres
+  // portaient — le thème du jour, les retours et « Best of the Week » — est
+  // passé dans le chapô de la section, donc rien n'est perdu.
   renderSections(root, SITE);
-  expect(root.querySelectorAll('[data-section="session"] [data-beat]')).toHaveLength(3);
+  expect(root.querySelectorAll('[data-section="session"] [data-role]')).toHaveLength(9);
 });
 
 test("le héros ne porte que deux portes : s'inscrire, ou venir voir", () => {
@@ -227,4 +231,69 @@ test("aucun élément à révéler n'est laissé hors de son groupe", () => {
     .filter((e) => !e.closest('[data-arrive-group]'))
     .map((e) => e.className || e.tagName);
   expect(orphelins).toEqual([]);
+});
+
+
+/**
+ * Les sept éléments d'identité du site officiel entrent dans la page.
+ *
+ * Sans une section de plus : huit sections avant, huit après. Une page qui
+ * double de longueur ne se lit pas, et le propriétaire a demandé « les
+ * essentiels », pas tout.
+ */
+
+const html = sectionsHtml(SITE);
+
+test('aucune section nouvelle : les sept entrent dans les huit existantes', () => {
+  expect([...html.matchAll(/data-section="/g)]).toHaveLength(8);
+});
+
+test('la devise est à l’accueil, sous le logo', () => {
+  expect(html).toMatch(/hero-logo[\s\S]{0,400}?Learn Today, Lead Tomorrow/);
+});
+
+test('les neuf rôles sont numérotés : c’est une séquence', () => {
+  // Une liste numérotée dit « ceci se suit » ; les rôles d'une séance se
+  // suivent vraiment, du Warm-up au Timer. Les activités, non.
+  // `[^>]*` : la liste porte aussi `data-arrive-group`, et ce que ce test garde
+  // est `<ol>` contre `<ul>`, pas l'ordre des attributs.
+  const bloc = /<ol class="roles"[^>]*>[\s\S]*?<\/ol>/.exec(html)![0];
+  expect([...bloc.matchAll(/<li/g)]).toHaveLength(9);
+  expect(bloc).toContain('Moderator');
+});
+
+test('les six activités ne sont pas numérotées : ce n’en est pas une', () => {
+  const bloc = /<ul class="activities"[^>]*>[\s\S]*?<\/ul>/.exec(html)![0];
+  expect([...bloc.matchAll(/<li/g)]).toHaveLength(6);
+  expect(html).not.toMatch(/<ol class="activities"/);
+});
+
+test('les quatre promesses ouvrent la section des formations', () => {
+  // Ce que tu sauras faire vient avant ce que ça coûte.
+  const s = /<section[^>]*data-section="offers"[\s\S]*?<\/section>/.exec(html)![0];
+  expect(s.indexOf('class="promises"')).toBeLessThan(s.indexOf('class="card'));
+});
+
+test('le tableau des certifications dit pourquoi l’EF SET', () => {
+  const bloc = /<table class="certifs"[^>]*>[\s\S]*?<\/table>/.exec(html)![0];
+  expect([...bloc.matchAll(/<tr/g)]).toHaveLength(6);
+  expect(bloc).toContain('EF SET');
+});
+
+test("l'avertissement ferme la section des bourses", () => {
+  const s = /<section[^>]*data-section="destinations"[\s\S]*?<\/section>/.exec(html)![0];
+  expect(s).toContain('ne peut garantir aucun résultat');
+});
+
+test('chaque sur-titre porte sa mention anglaise', () => {
+  // Pas dans les titres : chaque `<h2>` tient sur deux lignes, la seconde en or
+  // et découpée mot à mot, avec un interligne calé exactement sur la taille.
+  // Une troisième ligne casserait ce calage sur les huit.
+  const kickers = [...html.matchAll(/class="kicker">([^<]*)</g)].map((m) => m[1]);
+  expect(kickers).toHaveLength(8);
+  for (const k of kickers) expect(k).toMatch(/ — /);
+});
+
+test('les deux sections que vise le bandeau ont leur id', () => {
+  for (const id of ['dimanche', 'offres']) expect(html).toContain(`id="${id}"`);
 });

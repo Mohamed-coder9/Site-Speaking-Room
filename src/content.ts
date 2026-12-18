@@ -55,8 +55,6 @@ export type Site = {
   destinations: Destination[];
   steps: Step[];
   team: Member[];
-  /** Les trois temps d'une séance, tels que le club les nomme. */
-  session: Step[];
   /** Ce que l'adhésion donne, point par point. */
   benefits: string[];
   /** Les formules que le club propose. */
@@ -197,23 +195,6 @@ export const SITE: Site = {
   // Les trois temps d'une séance, repris du site du club. C'est la réponse
   // à la question que se pose quelqu'un qui n'est jamais venu : il se passe
   // quoi, exactement, un dimanche à 14 h ?
-  session: [
-    {
-      slug: 'warm-up',
-      title: 'Warm-up',
-      body: "On se présente et on se met en confiance autour du thème du jour — Communication, Technologie, et ce qui vient.",
-    },
-    {
-      slug: 'speak',
-      title: 'Speak',
-      body: 'Discussion, débat, discours, interprétation, grammaire et jeux : chacun a un rôle, et chacun passe.',
-    },
-    {
-      slug: 'grow',
-      title: 'Grow',
-      body: "Retours bienveillants, temps chronométré, et les distinctions « Best of the Week ». On repart en sachant quoi travailler.",
-    },
-  ],
 
   // Repris de la page Adhésion du club, dans son ordre.
   benefits: [

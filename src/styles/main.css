@@ -595,30 +595,102 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 }
 
 /* ---------- un dimanche au club ---------- */
-/* Trois temps, lus dans l'ordre : une liste numérotée, pas trois cartes. Le
-   filet doré à gauche porte la suite ; une carte par temps en aurait fait
-   trois choix, alors que c'est un déroulé. */
-.beats { list-style: none; margin-top: 2.4rem; display: grid; gap: clamp(1.2rem, 2.6vw, 1.8rem); }
-@media (min-width: 860px) { .beats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* Les temps n'ont pas de fond opaque — c'est un déroulé, pas trois cartes —
-   donc rien ne les protège du globe : ils s'arrêtent avant lui. */
-@media (min-width: 768px) { .beats { max-width: var(--globe-clear); } }
-.beat {
-  position: relative; padding-left: clamp(1rem, 2.2vw, 1.5rem);
-  border-left: 3px solid var(--gold);
+/* ---------- la devise ---------- */
+/* Sous le logo, en petites capitales du corps de texte : c'est la signature du
+   club, pas un titre. Elle ne dispute rien au `<h1>`. */
+.motto {
+  margin-top: .9rem; color: var(--gold-text);
+  font: 600 .8rem/1 var(--body); letter-spacing: .14em; text-transform: uppercase;
 }
-.beat-num {
-  display: block; color: var(--gold-text);
-  font: 600 .78rem/1 var(--body); letter-spacing: .08em;
+
+/* ---------- les neuf rôles, et ce qu'on y fait ---------- */
+/* Numérotés parce qu'ils se suivent : du Warm-up au Timer, c'est l'ordre d'une
+   séance. Le numéro est en or, le rôle en anglais — c'est sous ce nom que le
+   membre le reçoit. Pas une carte par rôle : neuf cartes feraient neuf choix,
+   alors que c'est un déroulé. */
+.roles {
+  list-style: none; margin-top: clamp(1.6rem, 3.4vw, 2.4rem);
+  display: grid; gap: var(--space-3xs) var(--space-sm);
 }
-.beat h3 {
-  margin-top: .45rem; color: var(--ink);
-  font: 500 clamp(1.1rem, 2vw, 1.4rem)/1.2 var(--display);
+@media (min-width: 560px) { .roles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Sans fond opaque, rien ne les protège du globe : ils s'arrêtent avant lui. */
+@media (min-width: 768px) { .roles, .activities { max-width: var(--globe-clear); } }
+.roles li {
+  display: flex; align-items: baseline; gap: .6rem;
+  padding: .5rem 0; border-top: 1px solid var(--line);
+  color: var(--ink); font-size: 1rem;
 }
-.beat p {
-  margin-top: .5rem; color: var(--ink-soft);
-  font-size: .9rem; line-height: 1.6; text-wrap: pretty;
+.roles li span {
+  color: var(--gold-text); font-variant-numeric: tabular-nums;
+  font-size: .78rem; letter-spacing: .08em;
 }
+
+/* Les activités ne se suivent pas : pas de numéros, pas de filets. Des jetons,
+   posés comme des étiquettes. */
+.activities {
+  list-style: none; margin-top: var(--space-copy);
+  display: flex; flex-wrap: wrap; gap: .5rem;
+}
+.activities li {
+  padding: .45rem .8rem; border-radius: 999px;
+  background: var(--band); border: 1px solid var(--line);
+  box-shadow: var(--edge-light);
+  color: var(--ink-soft); font-size: .86rem;
+}
+
+/* ---------- les quatre promesses ---------- */
+/* Ce que tu sauras faire, avant ce que ça coûte. Chaque ligne commence par un
+   verbe, donc rien n'a besoin de puce : la coche dorée dit « acquis ». */
+.promises {
+  list-style: none; margin-top: var(--space-copy);
+  display: grid; gap: .55rem; max-width: 52ch;
+}
+.promises li {
+  position: relative; padding-left: 1.6rem;
+  color: var(--ink); font-size: 1rem; line-height: 1.5;
+}
+.promises li::before {
+  content: ''; position: absolute; left: 0; top: .42em;
+  width: .5rem; height: .85rem;
+  border: solid var(--gold-deep); border-width: 0 2px 2px 0;
+  rotate: 42deg;
+}
+
+/* ---------- le tableau des certifications ---------- */
+/* Sans remplissage : des filets fins et de l'air. Un tableau rempli d'aplats
+   aurait ramené treize surfaces là où on vient de les enlever. */
+.certifs {
+  width: 100%; margin-top: clamp(1.8rem, 3.6vw, 2.6rem);
+  border-collapse: collapse; text-align: left;
+}
+@media (min-width: 768px) { .certifs { max-width: var(--globe-clear); } }
+.certifs caption {
+  caption-side: top; text-align: left; padding-bottom: .8rem;
+  color: var(--gold-text);
+  font: 600 .78rem/1 var(--body); letter-spacing: .1em; text-transform: uppercase;
+}
+.certifs th, .certifs td {
+  padding: .7rem .9rem .7rem 0; border-bottom: 1px solid var(--line);
+  vertical-align: baseline;
+}
+.certifs thead th {
+  color: var(--ink-soft); font-size: .82rem; font-weight: 600;
+  border-bottom-color: var(--gold-deep);
+}
+.certifs tbody th { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.certifs td { color: var(--ink-soft); font-size: .92rem; line-height: 1.6; text-wrap: pretty; }
+/* L'EF SET est celle que le club fait passer : une seule ligne porte l'accent. */
+.certifs tbody tr:first-child th { color: var(--gold-text); }
+
+/* ---------- l'avertissement ---------- */
+/* Les mots du club, pas les nôtres. Petit et doux, mais présent : la vitrine ne
+   promet pas plus que le site officiel. */
+.disclaimer {
+  margin-top: clamp(1.6rem, 3.2vw, 2.2rem);
+  color: var(--ink-soft); font-size: .84rem; line-height: 1.65;
+  max-width: 62ch; text-wrap: pretty;
+}
+@media (min-width: 768px) { .disclaimer { max-width: var(--globe-clear); } }
 
 /* ---------- ce que l'adhésion donne ---------- */
 .gives { margin-top: clamp(2rem, 4vw, 2.8rem); max-width: 56ch; }
