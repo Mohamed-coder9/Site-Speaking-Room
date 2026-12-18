@@ -290,6 +290,9 @@ body {
   font-family: var(--body);
   background: var(--bg);
   color: var(--ink);
+  /* 17 px, pas 14–16 : c'est la taille à laquelle on lit sans y penser. */
+  font-size: 1.06rem;
+  letter-spacing: -.02em;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -314,7 +317,7 @@ img { max-width: 100%; height: auto; display: block; }
   transform: translateY(-200%);
   padding: .7rem 1.1rem; border-radius: 999px;
   background: var(--ink); color: var(--bg);
-  font: 700 .9rem/1 var(--body); text-decoration: none;
+  font: 600 .9rem/1 var(--body); text-decoration: none;
   transition: transform .18s ease;
 }
 .skip:focus-visible { transform: none; }
@@ -323,16 +326,20 @@ img { max-width: 100%; height: auto; display: block; }
 section { padding-block: clamp(3.5rem, 9vw, 7rem); position: relative; }
 
 .kicker {
-  font: 700 clamp(.66rem, 1.4vw, .78rem)/1.5 var(--body);
+  font: 600 clamp(.66rem, 1.4vw, .78rem)/1.5 var(--body);
   letter-spacing: .2em; text-transform: uppercase;
   color: var(--gold-text); margin-bottom: 1.1rem;
 }
 @media (max-width: 480px) { .kicker { letter-spacing: .11em; } }
 
-h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.025em; line-height: 1.02; }
+/* Une seule graisse sur tout le site. La hiérarchie vient de la taille et de
+   l'interlettrage — jamais de la graisse, qui était la première cause de l'air
+   de prototype de cette page. L'interligne des titres vaut exactement leur
+   taille, comme chez la référence. */
+h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -.05em; line-height: 1; }
 h1 { font-size: clamp(2.6rem, 8.5vw, 5.6rem); }
-h2 { font-size: clamp(1.9rem, 5vw, 3.2rem); line-height: 1.05; margin-bottom: 1rem; }
-h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
+h2 { font-size: clamp(1.9rem, 5vw, 3.2rem); margin-bottom: 1rem; }
+h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 
 .lead { font-size: clamp(1rem, 1.8vw, 1.18rem); color: var(--ink-soft); max-width: 46ch; }
 
@@ -346,7 +353,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 /* ---------- boutons ---------- */
 .btn, .btn-ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  font: 700 clamp(.9rem, 1.6vw, 1rem)/1 var(--body);
+  font: 600 clamp(.9rem, 1.6vw, 1rem)/1 var(--body);
   padding: 1rem 1.6rem; border-radius: 999px; text-decoration: none;
   transition: transform .18s cubic-bezier(.2,.8,.3,1), box-shadow .18s, background .18s;
   will-change: transform;
@@ -402,7 +409,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 .scroll-hint {
   position: absolute; left: var(--pad); bottom: 1.4rem; z-index: 3;
   display: flex; align-items: center; gap: .65rem; color: var(--ink-soft);
-  font: 700 .62rem/1 var(--body); letter-spacing: .22em; text-transform: uppercase;
+  font: 600 .62rem/1 var(--body); letter-spacing: .22em; text-transform: uppercase;
 }
 .scroll-hint i { display: block; width: 1px; height: 34px;
   background: linear-gradient(var(--gold), transparent);
@@ -441,13 +448,13 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 @supports (-webkit-text-stroke: 1px red) {
   .card .num { color: transparent; -webkit-text-stroke: 1.5px var(--num-stroke); }
 }
-.tag { font: 700 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase;
+.tag { font: 600 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase;
   color: var(--gold-text); display: inline-block; margin-bottom: .7rem; }
 
 /* Un tarif coupé en deux lignes au milieu des chiffres se lit mal :
    `nowrap` évite ça sans recourir à une espace insécable invisible. */
 .card .price {
-  font-family: var(--display); font-weight: 700; font-size: 1.12rem;
+  font-family: var(--display); font-weight: 500; font-size: 1.12rem;
   color: var(--ink); margin-top: .9rem; white-space: nowrap;
 }
 .note { color: var(--ink-soft); font-size: .92rem; margin-top: .7rem; max-width: 46ch; }
@@ -507,7 +514,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
   box-shadow: inset 0 0 0 1px rgba(18, 26, 54, .14);
 }
 .dest .name { padding: .75rem .9rem .9rem; }
-.dest .name strong { font: 700 .95rem/1.2 var(--body); display: block; }
+.dest .name strong { font: 600 .95rem/1.2 var(--body); display: block; }
 .dest .name span { font-size: .72rem; color: var(--gold-text); }
 
 .flag-chine {
@@ -592,11 +599,11 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 }
 .beat-num {
   display: block; color: var(--gold-text);
-  font: 800 .78rem/1 var(--body); letter-spacing: .08em;
+  font: 600 .78rem/1 var(--body); letter-spacing: .08em;
 }
 .beat h3 {
   margin-top: .45rem; color: var(--ink);
-  font: 700 clamp(1.1rem, 2vw, 1.4rem)/1.2 var(--display);
+  font: 500 clamp(1.1rem, 2vw, 1.4rem)/1.2 var(--display);
 }
 .beat p {
   margin-top: .5rem; color: var(--ink-soft);
@@ -606,7 +613,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
 /* ---------- ce que l'adhésion donne ---------- */
 .gives { margin-top: clamp(2rem, 4vw, 2.8rem); max-width: 56ch; }
 .gives h3 {
-  color: var(--ink); font: 700 clamp(1rem, 1.8vw, 1.2rem)/1.3 var(--display);
+  color: var(--ink); font: 500 clamp(1rem, 1.8vw, 1.2rem)/1.3 var(--display);
 }
 .gives ul { list-style: none; margin-top: .9rem; display: grid; gap: .5rem; }
 @media (min-width: 720px) { .gives ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -650,7 +657,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.15; }
   /* --gold-text sur l'or ne donne que 3,73:1, sous le plancher de 4,5. Le
      bouton principal emploie --btn-ink sur le même or : 7,7:1. */
   background: var(--gold); color: var(--btn-ink);
-  font: 700 .74rem/1 var(--body);
+  font: 600 .74rem/1 var(--body);
 }
 
 /* Joindre le club autrement que par WhatsApp. */
@@ -684,7 +691,7 @@ footer { background: var(--footer-bg); border-top: 1px solid var(--line); paddin
 .foot-row { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: space-between; }
 .foot-row small { color: var(--ink-soft); font-size: .8rem; }
 .partner { display: flex; align-items: center; gap: .75rem; }
-.partner span { font: 700 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
+.partner span { font: 600 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
 .partner img { width: 104px; background: #fff; border-radius: 6px; padding: 5px 7px; }
 
 /* ---------- barre d'action mobile ---------- */
@@ -880,7 +887,7 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 
 .globe-word {
   position: absolute; left: 50%; top: 50%;
-  font: 800 clamp(.95rem, 2.1vmin, 1.35rem)/1 var(--display);
+  font: 500 clamp(.95rem, 2.1vmin, 1.35rem)/1 var(--display);
   letter-spacing: -.02em; color: var(--gold-text); white-space: nowrap;
   opacity: calc(var(--words, 1) * .5); filter: blur(1px);
   transform:

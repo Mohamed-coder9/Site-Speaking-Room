@@ -20,10 +20,17 @@ export function jeton(nom: string): string {
   return m[1];
 }
 
-/** Le corps d'une règle, accolades exclues. */
+/**
+ * Le corps d'une règle, accolades exclues.
+ *
+ * Le sélecteur est ancré en début de ligne, sans quoi `bloc('h3')` attrape la
+ * fin de `h1, h2, h3 {` et renvoie le bloc partagé : un test qui lit la
+ * mauvaise règle passe pour de mauvaises raisons, ce qui est pire qu'un test
+ * qui échoue.
+ */
 export function bloc(selecteur: string): string {
   const echappe = selecteur.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const m = new RegExp(`${echappe}\\s*\\{([^}]*)\\}`).exec(CSS);
+  const m = new RegExp(`^${echappe}\\s*\\{([^}]*)\\}`, 'm').exec(CSS);
   if (!m) throw new Error(`règle ${selecteur} introuvable dans main.css`);
   return m[1];
 }
