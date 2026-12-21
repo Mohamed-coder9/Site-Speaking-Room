@@ -56,6 +56,11 @@ export function mountNav(root: HTMLElement, site: Site, win: Fenetre): () => voi
     '<img src="/logos/speaking-room.webp" alt="Speaking Room" width="818" height="341" />';
   bar.appendChild(logo);
 
+  // Les actions forment un bloc à elles, posé à droite : le bandeau n'est pas
+  // une bande qui traverse l'écran, mais deux îlots flottants.
+  const groupe = doc.createElement('div');
+  groupe.className = 'topbar-group';
+
   const liste = doc.createElement('ul');
   const liens = NAV_ANCHORS.map(({ id, label }) => {
     const li = doc.createElement('li');
@@ -67,7 +72,7 @@ export function mountNav(root: HTMLElement, site: Site, win: Fenetre): () => voi
     liste.appendChild(li);
     return a;
   });
-  bar.appendChild(liste);
+  groupe.appendChild(liste);
 
   const wa = whatsappUrl(site.contact);
   if (wa) {
@@ -78,8 +83,9 @@ export function mountNav(root: HTMLElement, site: Site, win: Fenetre): () => voi
     cta.target = '_blank';
     cta.rel = 'noopener';
     cta.textContent = "Je m'inscris";
-    bar.appendChild(cta);
+    groupe.appendChild(cta);
   }
+  bar.appendChild(groupe);
 
   // Après le lien d'évitement, jamais avant : celui-ci existe pour être le tout
   // premier arrêt de la tabulation, et le bandeau le lui prendrait.

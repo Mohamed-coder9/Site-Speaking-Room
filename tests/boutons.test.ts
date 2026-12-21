@@ -77,7 +77,12 @@ test('rien dans la page ne redescend un bouton sous sa hauteur', () => {
   expect(fautifs).toEqual([]);
 });
 
-test('aucun conteneur ne repeint le bouton qu’il contient', () => {
+/** Les objets qui ont leur forme à eux : un conteneur ne la leur reprend pas.
+ *  Les deux îlots du bandeau y sont — le logo mesurait 45 px et le groupe 48,
+ *  pour la même raison exactement que le bouton : un `a` nu qui gagne. */
+const POSES = ['btn', 'btn-ghost', 'topbar-logo', 'topbar-group'];
+
+test('aucun conteneur ne repeint l’objet posé qu’il contient', () => {
   // Mesuré dans le navigateur : le bouton du bandeau était en `--ink-soft` sur
   // or, à 3,50:1 pour un plancher de 4,5 — et à 44 px au lieu de 48. La cause
   // n'est pas la couleur, c'est le sélecteur : `.topbar a` vaut (0,1,1) et bat
@@ -94,7 +99,8 @@ test('aucun conteneur ne repeint le bouton qu’il contient', () => {
   for (const { sel, corps } of regles()) {
     // `padding-inline` ne refait pas la hauteur : il n'est pas en cause.
     if (!/color:|min-height:|font-weight:|(^|;)\s*padding(-block)?:/.test(corps)) continue;
-    if (/\.btn/.test(sel)) continue;
+    // Une règle qui nomme l'objet lui-même le décrit : c'est sa définition.
+    if (POSES.some((c) => sel.includes(`.${c}`))) continue;
     if (sel.trim() === '*') continue; // la remise à zéro, qui touche tout par définition
     for (const brut of sel.split(',')) {
       const s = brut.trim();
@@ -105,7 +111,7 @@ test('aucun conteneur ne repeint le bouton qu’il contient', () => {
       } catch {
         continue; // un sélecteur que jsdom ne sait pas lire
       }
-      if (touches.some((e) => e.classList.contains('btn') || e.classList.contains('btn-ghost'))) {
+      if (touches.some((e) => POSES.some((c) => e.classList.contains(c)))) {
         fautifs.push(s);
       }
     }

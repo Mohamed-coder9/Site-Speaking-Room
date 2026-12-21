@@ -49,3 +49,22 @@ export function regles(): { sel: string; corps: string }[] {
     corps: m[2],
   }));
 }
+
+/** La valeur qu'un sélecteur reçoit, d'où qu'elle vienne.
+ *
+ *  `bloc()` lit UNE règle. Exiger une valeur dans une règle précise interdit
+ *  de grouper deux sélecteurs qui partagent la même déclaration — et grouper
+ *  est exactement ce qu'il faut faire quand deux objets sont les mêmes. On
+ *  parcourt donc toutes les règles dont la liste de sélecteurs contient
+ *  celui-ci, et on garde la dernière valeur : c'est la cascade.
+ */
+export function propriete(selecteur: string, nom: string): string | null {
+  let valeur: string | null = null;
+  for (const { sel, corps } of regles()) {
+    const liste = sel.split(',').map((s) => s.trim());
+    if (!liste.includes(selecteur)) continue;
+    const m = new RegExp(`(?:^|;)\\s*${nom}:\\s*([^;]+)`).exec(corps);
+    if (m) valeur = m[1].trim();
+  }
+  return valeur;
+}

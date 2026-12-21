@@ -4,7 +4,7 @@ import { SITE } from '../src/content';
 import { sectionsHtml } from '../src/dom/sections';
 import { mountStickyBar } from '../src/dom/stickyBar';
 import { NAV_ANCHORS, currentAnchor, mountNav } from '../src/dom/nav';
-import { CSS, bloc as bloc2 } from './helpers/css';
+import { CSS, bloc as bloc2, propriete } from './helpers/css';
 
 /**
  * Se repérer dans la page.
@@ -76,4 +76,41 @@ test('la barre basse ouvre la liste des sections', () => {
 
 test('le retour en haut ferme la page', () => {
   expect(sectionsHtml(SITE)).toMatch(/class="to-top" href="#contenu"/);
+});
+
+test('le bandeau n’est pas une barre, mais deux îlots', () => {
+  // Relevé sur le site de référence à 1280 px : pas de bande. Deux blocs
+  // flottants de 48 px, posés à 40 px de chaque bord, le logo à gauche et les
+  // actions à droite, avec rien entre les deux.
+  mountNav(document.body, SITE, window);
+  const bar = document.body.querySelector('.topbar')!;
+  expect(bar.querySelector('.topbar-logo')).not.toBeNull();
+  const groupe = bar.querySelector('.topbar-group')!;
+  expect(groupe, 'les actions doivent former un îlot, pas flotter dans la barre').not.toBeNull();
+  expect(groupe.querySelector('ul')).not.toBeNull();
+  expect(groupe.querySelector('.btn')).not.toBeNull();
+  // Rien d'autre que les deux îlots : un troisième enfant est un reste.
+  expect(bar.children).toHaveLength(2);
+});
+
+test('la barre pleine largeur a disparu', () => {
+  // Une bande, c'est un fond qui traverse l'écran et un trait sous lui. Les
+  // deux s'en vont : ce qui reste n'est qu'un cadre de positionnement.
+  const b = bloc2('.topbar');
+  expect(b).not.toMatch(/border-bottom:\s*\d/);
+  expect(b).toMatch(/background:\s*(none|transparent)/);
+  // Le cadre laisse passer le clic : sinon il barrerait toute la largeur de
+  // l'écran au-dessus du contenu, sur 48 px, sans qu'on voie pourquoi.
+  expect(b).toMatch(/pointer-events:\s*none/);
+});
+
+test('chaque îlot est une pastille de la même hauteur que les boutons', () => {
+  // La valeur est lue dans la cascade et non dans une règle choisie : les deux
+  // îlots sont les mêmes objets, donc ils partagent une déclaration, et un
+  // test qui l'exigerait dans un bloc à part interdirait de les grouper.
+  for (const sel of ['.topbar-logo', '.topbar-group']) {
+    expect(propriete(sel, 'min-height'), sel).toBe('48px');
+    expect(propriete(sel, 'border-radius'), sel).toBe('999px');
+    expect(propriete(sel, 'pointer-events'), sel).toBe('auto');
+  }
 });
