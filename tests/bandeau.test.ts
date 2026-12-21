@@ -1,5 +1,8 @@
 import { SITE } from '../src/content';
 import { NAV_ONGLETS, mountNav } from '../src/dom/nav';
+import { PAGES } from '../src/dom/sections';
+import { mountStickyBar } from '../src/dom/stickyBar';
+import { rendrePage } from './helpers/site';
 import { CSS, bloc, propriete, regles } from './helpers/css';
 
 beforeEach(() => {
@@ -96,4 +99,22 @@ test('le bandeau ne se cache plus', () => {
   // n'y reparaîtrait jamais.
   expect(CSS).not.toMatch(/\.topbar\.is-on/);
   expect(bloc('.topbar')).not.toMatch(/translate:/);
+});
+
+test('la barre du téléphone ne vise pas une ancre absente', () => {
+  // Elle pointait vers #adresse, qui ne vit que sur la page Contact : sur les
+  // six autres, le bouton ne menait nulle part. Et sur téléphone c'est la
+  // seule barre d'action qu'il y ait.
+  for (const p of PAGES) {
+    document.body.innerHTML = '';
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    rendrePage(root, p.slug);
+    const nav = mountNav(document.body, SITE, p.slug === '' ? '/' : `/${p.fichier}`);
+    mountStickyBar(document.body, SITE.contact, nav.menu);
+    for (const a of document.querySelectorAll('.sticky-bar a[href^="#"]')) {
+      const id = a.getAttribute('href')!.slice(1);
+      expect(document.getElementById(id), `${p.fichier} : #${id} n'existe pas`).not.toBeNull();
+    }
+  }
 });

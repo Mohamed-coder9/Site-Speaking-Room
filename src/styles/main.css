@@ -433,6 +433,11 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 .grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
 .grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); }
 
+/* Le trace des terres, defini une fois pour tout le document. Pas
+   `display: none` : un SVG ainsi cache ne sert plus ses `use` dans tous les
+   navigateurs. Il est sorti du flux et reduit a rien. */
+.globe-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
 /* ---------- la colonne du globe ---------- */
 
 /* La sphere occupe la droite de l'ecran a partir de 768px. Rien de ce qui se
@@ -451,10 +456,12 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
    porte que sur les enfants directs, donc une fiche de membre ou une ligne
    de pied de page, plus profonde, y echappe. La reserve tient les deux.
    Le pied de page n'est pas une section, mais le globe passe devant lui a
-   la fin de la page : il prend la meme reserve. */
+   la fin de la page : il prend la meme reserve.
+   Et la reserve se lie a la presence du globe, qui ne vit que sur l'accueil :
+   sans lui elle n'est plus une protection, c'est un tiers d'ecran perdu. */
 @media (min-width: 768px) {
-  section[data-section]:not([data-section='hero']) > .wrap,
-  footer > .wrap {
+  .globe-stage ~ main section[data-section]:not([data-section='hero']) > .wrap,
+  .globe-stage ~ footer > .wrap {
     padding-inline-end: max(
       var(--pad),
       calc(min(100vw, var(--maxw)) - var(--pad) - var(--globe-clear))

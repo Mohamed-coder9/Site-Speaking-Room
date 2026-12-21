@@ -1,5 +1,5 @@
 import { SITE } from '../src/content';
-import { pageHtml } from '../src/dom/sections';
+import { PAGES, pageHtml } from '../src/dom/sections';
 import { CSS, regles } from './helpers/css';
 import { siteEntier } from './helpers/site';
 
@@ -76,4 +76,48 @@ test('aucune grille ne réclame plus de place que le téléphone n’en a', () =
     .filter((r) => /grid-template-columns/.test(r.corps))
     .flatMap((r) => [...r.corps.matchAll(/minmax\(\s*(\d+)px/g)].map((m) => `${r.sel} : ${m[1]}px`));
   expect(fautes, 'une largeur minimale fixe ne sait pas se replier').toEqual([]);
+});
+
+test('le globe ne vit que sur l’accueil', () => {
+  // Il raconte les trois actes d'un parcours : fil de fer, continents, bulle.
+  // Sur une page de service, ce récit n'a pas lieu — et il coûte à chaque
+  // bloc de texte la moitié droite de l'écran.
+  expect(pageHtml(SITE, ''), 'l’accueil le garde').toContain('globe-stage');
+  for (const p of PAGES.filter((p) => p.slug !== '')) {
+    expect(pageHtml(SITE, p.slug), `${p.fichier} ne doit pas le porter`).not.toContain(
+      'globe-stage',
+    );
+    expect(pageHtml(SITE, p.slug), `${p.fichier} : pas de bande non plus`).not.toContain(
+      'globe-band',
+    );
+  }
+});
+
+test('la colonne réservée disparaît avec le globe', () => {
+  // Sans lui, la réserve n'est plus une protection : c'est un tiers d'écran
+  // perdu. La règle se lie donc à sa présence, au lieu d'un drapeau par page.
+  const r = regles().find((x) => /globe-clear/.test(x.corps) && /padding-inline-end/.test(x.corps));
+  expect(r, 'la règle de réserve doit exister').toBeTruthy();
+  expect(r!.sel, 'elle ne s’applique que là où le globe est monté').toMatch(
+    /\.globe-stage\s*~/,
+  );
+});
+
+test('le globe porte la vraie géographie de la Terre', () => {
+  // Les continents étaient inventés : « un grand continent à l'ouest », « une
+  // île-continent trapue ». Ils viennent maintenant des contours Natural Earth
+  // à 1:110 000 000, projetés une fois et figés dans le code.
+  const html = pageHtml(SITE, '');
+  // La plus grande masse de terre du monde est d'un seul tenant de l'Atlantique
+  // au Pacifique : si elle manque, c'est que la couture du planisphère l'a
+  // coupée en deux et qu'un morceau a été perdu.
+  const terres = html.match(/id="terre-d"[\s\S]*?<\/g>/);
+  expect(terres, 'le tracé des terres doit être défini une fois').toBeTruthy();
+  const chemins = terres![0].match(/<path /g) ?? [];
+  expect(chemins.length, 'une Terre reconnaissable a des dizaines de côtes').toBeGreaterThan(25);
+  // Posé une fois, réutilisé : quatre copies du tracé pèseraient quatre fois.
+  expect((html.match(/<use href="#terre-d"/g) ?? []).length).toBeGreaterThanOrEqual(4);
+  expect(html, 'aucun continent inventé ne doit subsister').not.toMatch(
+    /M56 116C74 101/,
+  );
 });

@@ -138,29 +138,25 @@ const WORDS: ReadonlyArray<readonly [string, string, string]> = [
   ['Lead', '20vmin', '27vmin'],
 ];
 
-/** Les continents, dessinés une fois sur une bande de 300 unités. La bande est
- *  posée deux fois bout à bout et glissée sous un masque circulaire : c'est ce
- *  glissement qui fait tourner le globe, sans la moindre géométrie 3D. */
+/**
+ * Les terres émergées, en projection équirectangulaire sur une bande de 300
+ * unités de large pour 360° de longitude, et 300 de haut pour 180° de
+ * latitude, posée à y = 50.
+ *
+ * Ce ne sont pas des formes inventées : les contours viennent de Natural
+ * Earth à 1:110 000 000, projetés une fois et figés ici. Rien n'est téléchargé
+ * ni calculé à l'exécution.
+ *
+ * La bande est posée deux fois bout à bout et glissée sous un masque
+ * circulaire : c'est ce glissement qui fait tourner le globe, sans la moindre
+ * géométrie 3D. L'Eurasie franchit la couture du planisphère ; elle a donc été
+ * découpée à l'antiméridien et refermée contre le bord, si bien que les deux
+ * copies se rejoignent exactement et que la jointure ne se voit pas.
+ *
+ * Au-delà de 84° la projection étire sans fin : les latitudes y sont bornées.
+ */
 const LAND =
-  // Un grand continent à l'ouest, découpé, avec un golfe et une pointe sud.
-  '<path d="M56 116C74 101 106 105 118 124C130 143 125 163 133 181C141 199 139 227 124 246' +
-  'C112 262 93 257 86 237C79 217 71 197 62 180C52 162 42 131 56 116Z"/>' +
-  // Une masse septentrionale large, qui s'étire et pousse une presqu'île.
-  '<path d="M126 70C158 57 207 62 238 77C256 86 261 101 247 111C232 122 207 116 187 125' +
-  'C170 133 151 130 139 117C132 110 128 98 125 88C123 81 121 73 126 70Z"/>' +
-  // Une langue de terre qui s'effile vers le sud.
-  '<path d="M250 147C268 139 284 152 281 171C278 190 268 203 265 221C262 240 254 264 243 259' +
-  'C233 254 236 230 233 211C231 193 232 159 250 147Z"/>' +
-  // Une île-continent trapue, posée bas.
-  '<path d="M90 281C111 270 141 274 152 289C163 305 153 321 134 323C115 325 95 316 87 303' +
-  'C81 293 83 285 90 281Z"/>' +
-  // Un archipel : c'est lui qui empêche la sphère de ressembler à un pois.
-  '<path d="M197 166C208 160 219 169 214 180C209 191 195 188 193 177Z"/>' +
-  '<path d="M174 210C183 204 193 211 190 220C187 230 175 229 171 221Z"/>' +
-  '<path d="M36 194C45 188 54 196 50 205C46 214 35 211 33 203Z"/>' +
-  '<path d="M269 94C278 88 288 95 284 104C280 114 269 111 267 103Z"/>' +
-  '<path d="M212 299C222 293 232 301 228 310C224 320 212 317 210 308Z"/>' +
-  '<path d="M152 246C160 242 168 248 165 255C162 262 153 260 151 253Z"/>';
+  'path d="M300 85.1L300 91.7L297.8 92.3L299.4 96.2L291.9 100.2L286.3 100.2L285.1 108.6L280.7 115L279.9 105.4L287.1 95.7L283.4 99.1L282.8 97L280.6 97.6L279.2 101.4L268.5 101.6L262.6 108.8L267.8 111.5L266.7 119.3L262.4 127.7L256.3 133.7L257.6 141.5L255.4 142.7L254.4 134.1L250.9 135.2L251.4 131.8L247.9 135.4L249.8 138.1L252 137.6L249.3 141.8L251.4 153L246.6 162L242 166.1L240.4 163.8L238.2 167.1L241.1 177.6L237.6 185.7L233.4 177.7L232.7 184.6L236.9 197.8L232 187L231 171.8L228.5 173.3L226.2 162.1L222.5 164.2L216.9 173.5L214.6 186.7L210.5 164.4L208.7 165.2L205.3 157.6L197.8 157.1L197.1 154.8L195.6 155.9L192.9 153.6L191.8 149.8L190 150L193.2 160L197 156L199.8 162.8L196.1 171.3L186.2 178.9L179.1 150.8L178.3 153.9L177 150.2L185.6 180.4L187.2 182.6L192.6 180L192.5 182.3L182.7 207.8L184 224.5L179 233L179.5 240.2L173.5 254.6L166.3 258L159.8 230.1L161.4 217.9L157.3 201.9L157.8 193.8L157.1 192L154.9 192.9L153.6 189.5L148.4 192.1L142.5 191.9L136.2 179.7L135.9 163.5L145.1 140.4L148.2 141.4L157.9 137.7L158.6 143.7L165.9 149.6L168 145.3L178.1 148.4L180.1 138.9L173 138.9L171.8 134.2L177.9 130L182 131.8L184.8 130.1L180.6 124.6L182.6 121.2L179.1 122.9L180.3 124.8L178.2 126.1L175.6 122.4L174 131.6L168.9 132.9L168.7 139.3L166.3 130.5L161 123.8L160.5 126.5L165.4 133.1L163.4 136.7L157.4 126.1L152.6 128.2L148.2 138.9L142.6 138.6L142.2 128.3L148.8 126.6L146.2 118.9L148.7 118.9L148.4 117L156.8 110.8L157.1 104.8L158.8 103.8L159.1 110L166.4 109.3L168 104.3L170.1 105L169.5 101.4L174.3 100L167.8 98.8L167.9 94.7L171.2 91.5L168.5 90.5L164.9 95.4L165.7 99.9L163.2 106.5L160.8 107.7L158.6 100.9L154.7 102.4L154.9 95.6L166 83.6L170.5 81.6L183.6 86.8L183.3 89.6L177.7 88.9L180.8 93.6L181 91.4L183 92.5L185.1 89.2L186.6 89.9L186.2 85.7L188.5 86.3L188.6 88.9L194.8 85.2L200 86.2L200.5 83.6L207.1 86.5L205.6 81.6L207.7 78.6L210.5 78.7L210.4 89.7L212.5 87.1L212.2 78.6L213.6 81.4L214.6 79.6L217.9 80.4L217.1 77.3L237 70.5L245.1 73.6L241.2 76.4L255.8 77.4L259.4 82L260.2 80.3L266.6 80.9L267.1 78.6L282.5 81.9L284.1 84.3L291.3 85.5L292 83.2L300 85.1Z"/><path d="M74.5 84.2L77.2 88L78.7 83.5L81.1 83.9L82.3 87.3L72.4 96.6L71.1 101.8L73.1 104.9L81.4 108.1L83.4 114.7L83.5 108.9L86.2 105.8L84.9 96.1L88.5 95.9L92 98.2L93.6 103L96.2 99.4L103.6 113.1L100 116.3L94.7 116.3L90.7 122L95.8 117.9L96.3 122.9L98.7 123.5L99.6 121.7L100.2 123.5L95.5 127.4L96.3 124.5L91.6 127.2L91.7 130.6L88.6 131.8L90 131.8L87.1 134.2L86.7 138L86.4 134.8L86.9 140.7L82.2 147.6L83 158L79.9 149.8L71.8 150.5L69.5 152.8L69.8 167.8L71.3 169.8L73.3 168.8L74.8 165L77.5 164.1L75.9 173.5L80.5 174.5L82.1 185.4L83.7 184L86 185.6L90.2 179.3L90.3 184.9L91.7 179.7L93.2 182.4L98.4 182.1L102.4 190L107.2 193L108 200.1L112.8 204.5L116.7 204.8L121.1 212.2L115.9 236.6L110.3 241.5L105.2 257.3L101.3 256.5L102.7 261.5L95.7 268.4L97.1 270.9L93.9 275.9L95 280.2L90.5 289.8L87.5 287.1L87 277.7L89.4 270.6L88.1 272L91.5 232.9L82.3 210.2L82.6 201.8L85.7 193.6L84.8 186.1L83.7 185.1L82.6 188L77.1 177.8L63.8 169.5L54.4 147L58.5 162L56.5 158.8L46.3 132.8L46.1 119.7L47.8 121.5L47.6 118.3L43.8 115.3L38.3 103.1L27.4 98.5L23.6 101.4L24.5 97.9L18 106.7L12.7 109.3L19.1 101.8L15 102.2L11.6 97.5L16 92L9.9 90.5L15.3 89.8L11 86.1L19.5 81.1L36.2 85.2L43.2 82.5L59.3 87.7L61.5 85.3L65.5 87.3L68.6 85.7L69.9 87.8L70.7 80.1L74.5 84.2Z"/><path d="M0 340L30.9 340L22 339.5L22.6 336.7L19.3 335.2L28 333.9L20.6 331.8L18 328.1L23.9 329L29.2 325.3L55 322.9L66.1 325.5L63.6 321L86.5 323.3L92.6 321.7L94 311.5L101.8 305.5L95.3 313.3L99.3 322.8L91.2 327.7L85.6 327.9L88.6 329.8L85 332L101.5 338.7L126.2 333.9L125.3 332.1L120.3 332.4L120.2 330.6L135.4 325.2L137.1 321.9L144.3 318.2L172.6 317.4L178.2 314.2L182.2 316.3L195.4 309.7L201.2 313.3L207.4 313.2L206.6 319.8L208.2 320.4L211.6 316.5L223.3 310.4L229.8 312.3L235.7 309.3L238.5 311.6L244.7 309.8L249.9 312.1L262.6 308.8L264.6 311.6L271.2 311.5L292.1 319L286.3 327.1L289.2 331.3L284.8 331.9L283.2 334.9L291.2 339.7L300 340Z"/><path d="M269.6 222.9L278 246.8L275 262.4L271.9 265.1L270.9 263.2L269.7 264.7L267.2 263.4L265.2 257.3L264 258.8L264.8 254.8L263.3 258.1L259.4 252.5L247.2 258.4L244.4 243.5L245.1 236.3L250.7 232.8L254.7 223.7L258 225L259.9 218.8L263.7 219.8L262.9 225L266.8 229.5L268.8 217.8L269.6 222.9Z"/><path d="M127.4 60.8L132.6 62.1L123.4 63L139.8 64.5L133.3 66.4L135.2 66.5L134.6 71.7L131.9 72.3L133.9 76.2L130.4 77.8L131.4 79.7L129.3 79.4L131.9 82.2L128.7 80.9L128 83L131.4 83.1L116.8 90.9L112.7 99.9L107 94L105 88L107.6 83.5L104.4 84L104.7 82L107.2 82.4L103.5 80.6L102.2 75.5L98.9 73.2L92.9 73.2L90.5 71.7L94.4 71L89 69.3L95.2 67.7L93.3 66.5L99.8 63.3L112.9 63.9L111 62.3L127.4 60.8Z"/><path d="M77.9 78.1L81.4 77.1L82.7 79.9L85.1 78.7L89.8 80.7L93.4 83.1L92.7 85.5L98.5 88.6L96.7 91.7L93.3 89.6L96.1 94.3L92.7 93.8L94.9 96.8L84.5 92.4L88.4 90.9L89.2 87.1L84.2 83.1L76.1 82.6L74.8 79.6L77.9 78.1Z"/><path d="M92.9 61.5L98.4 62.7L85.9 67.8L87.2 69.1L82.9 73L75.4 72.5L76.4 70.2L79.2 70.8L76.7 69.4L79.1 67.8L77.6 66.2L81.8 65.9L73.7 63.5L92.9 61.5Z"/><path d="M261.8 201.9L262.9 205.6L265.3 202.8L270.5 206.4L275.6 217.6L270.6 212.7L268.9 215.5L264.7 214L264.9 209L260.8 206.9L261.4 203.7L258.8 201.6L261.8 201.9Z"/><path d="M248.2 197L245.7 206.8L241.9 204.9L240.9 197.8L247.3 188.5L249.3 191L248.2 197Z"/><path d="M54.9 78.1L59.8 80.6L61.2 78.2L65.8 84L53.2 84.7L52.2 83.4L56.3 82.7L50.5 80.7L54.9 78.1Z"/><path d="M191.7 222.6L187.8 242.7L186.6 229L191 220.1L191.7 222.6Z"/><path d="M147.5 102.3L151.2 114.5L145.6 116.7L147.5 110L144.9 105.4L147.5 102.3Z"/><path d="M267.5 138.1L266.9 141.4L263.2 144.2L262.6 142.3L259.2 143.5L258.9 148.3L257.8 144.5L263.1 140.8L267.8 131L267.5 138.1Z"/><path d="M0 85.1L8.4 90L5.9 92.9L1.1 89.8L0 91.7L0 85.1Z"/><path d="M197.9 82.1L193 80.9L196.4 74.9L206.8 71.8L198.7 76.2L196.2 79.4L197.9 82.1Z"/><path d="M238.2 209.8L229.4 190.9L236.5 199.8L238.2 209.8Z"/><path d="M49.6 81L45.1 80.2L45.9 76.2L53.7 77.5L49.6 81Z"/><path d="M137.9 89.2L138.7 91.5L134.5 94.2L131 93.4L131.5 91L129.7 90.6L137.9 89.2Z"/><path d="M71.1 71.5L83.5 75.1L73 75.3L69.1 72.1L71.1 71.5Z"/><path d="M165.2 67.2L168 68.4L163.3 72.1L158.7 67.2L165.2 67.2Z"/><path d="M112.4 330.1L113.9 333.4L104.9 334.4L109.5 330.1L112.4 330.1Z"/><path d="M295.5 260.3L298.8 262.8L296 269.5L293.9 257.5L295.5 260.3Z"/><path d="M77.5 67.2L74.3 69.6L69.4 66.4L73 64.6L77.5 67.2Z"/><path d="M294.2 268.2L294.2 273.1L291.1 277.7L288.9 277L294.2 268.2Z"/><path d="M93 318.3L92.7 320.3L87.5 320.1L90.7 315.1L93 318.3Z"/><path d="M59.8 73L61.4 75L51.9 74.6L53.8 72.5L59.8 73Z"/><path d="M93.5 289.7L95.8 291.2L92.3 292.5L87.8 288.1L90.7 290.1L92.2 287.5L93.5 289.7Z"/><path d="M269.9 126.4L271.3 127.9L266.6 130.7L268.3 124.1L269.9 126.4Z"/><path d="M251.1 169.2L253.4 179.1L250.1 175L251.1 169.2Z"/><path d="M103.2 115.5L105.8 122.2L104.8 120.4L100.6 120.7L103.8 114L103.2 115.5Z"/><path d="M66.4 76.9L68.9 77.1L69.4 80.6L64.6 79.2L66.4 76.9Z"/><path d="M83.6 162.1L88.1 166.6L85.2 166.9L81.8 162.3L79.2 163.5L83.6 162.1Z"/><path d="M233.3 68.5L226 66.1L229.9 64.6L233.3 68.5Z"/><path d="M254.4 197.6L250.2 199.6L250.8 202.3L252.8 201L251.3 203.2L252.6 208.9L250.8 204.4L249.8 209.5L250 199.1L254.4 197.6Z"/><path d="M79 90.6L83.2 93.8L77.3 94.1L79 90.6Z"/><path d="M255.3 186L254.5 190.7L253 186.9L251.6 188L254.5 183.7L255.3 186Z"/>';
 
 /** Quatre liaisons entre capitales anglophones. `pathLength="1"` normalise la
  *  longueur : le tracé s'anime alors par simple `stroke-dashoffset` en CSS,
@@ -298,15 +294,18 @@ function globeSvg(suffixe: string, bulleT: number): string {
             <g class="globe-terre">
               <circle class="globe-ball" cx="200" cy="200" r="150" fill="url(#globe-face)"/>
 
+              <!-- Quatre copies du meme trace : il est defini une fois, hors
+                   des SVG, et seulement reference ici. Ecrit quatre fois, il
+                   pesait quatre fois. -->
               <g class="globe-land" clip-path="url(#globe-clip)">
                 <g data-globe-land>
                   <g class="globe-land-bas">
-                    <g>${LAND}</g>
-                    <g transform="translate(300 0)">${LAND}</g>
+                    <use href="#terre-d"/>
+                    <use href="#terre-d" transform="translate(300 0)"/>
                   </g>
                   <g class="globe-land-haut">
-                    <g>${LAND}</g>
-                    <g transform="translate(300 0)">${LAND}</g>
+                    <use href="#terre-d"/>
+                    <use href="#terre-d" transform="translate(300 0)"/>
                   </g>
                 </g>
               </g>
@@ -348,12 +347,24 @@ function globeSvg(suffixe: string, bulleT: number): string {
   return suffixe ? brut.replace(/(\sid="|url\(#)(globe-[\w-]+)/g, `$1$2${suffixe}`) : brut;
 }
 
+/**
+ * Le tracé des terres, défini une seule fois pour tout le document.
+ *
+ * Les autres identifiants des SVG sont suffixés par copie, parce que chaque
+ * SVG a ses propres dégradés et son propre masque. Celui-ci ne l'est pas : la
+ * géométrie est la même partout, et c'est tout l'intérêt.
+ */
+function terreDefs(): string {
+  return `<svg class="globe-defs" aria-hidden="true" focusable="false" width="0" height="0"><defs><g id="terre-d">${LAND}</g></defs></svg>`;
+}
+
 function globe(): string {
   const words = WORDS.map(
     ([w, x, y]) => `<span class="globe-word" style="--x:${x};--y:${y}">${esc(w)}</span>`,
   ).join('');
 
   return `
+  ${terreDefs()}
   <div class="globe-stage" data-globe aria-hidden="true">
     <div class="globe-place">
       <div class="globe-holder" data-globe-zoom>
@@ -948,7 +959,12 @@ export function pageHtml(site: Site, slug = ''): string {
     // Hors du `<main>` : fixé à l'écran, il ne doit hériter d'aucune
     // perspective ni d'aucune transformation de section, sans quoi
     // `position: fixed` se recalerait sur elles.
-    globe() +
+    //
+    // Et seulement sur l'accueil. Le globe raconte les trois actes d'un
+    // parcours — fil de fer, continents, bulle de dialogue. Une page de
+    // service n'a pas ce récit à faire, et la sphère lui prendrait la moitié
+    // droite de l'écran pour rien.
+    (slug === '' ? globe() : '') +
     `<main id="contenu" tabindex="-1">${corps(site, slug)}</main>` +
     footer()
   );

@@ -24,8 +24,11 @@ export function mountStickyBar(root: HTMLElement, contact: Contact, menu?: Menu)
     const secondary = document.createElement('a');
     secondary.className = 'btn-ghost';
     secondary.dataset.door = 'local';
-    secondary.href = '#adresse';
-    secondary.textContent = 'Le local';
+    // Vers la page, pas vers l'ancre : #adresse ne vit que sur Contact, donc
+    // le bouton ne menait nulle part sur les six autres pages — et sur
+    // téléphone c'est la seule barre d'action qu'il y ait.
+    secondary.href = '/contact.html';
+    secondary.textContent = 'Nous joindre';
     bar.appendChild(secondary);
   }
 
