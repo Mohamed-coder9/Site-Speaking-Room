@@ -1,4 +1,7 @@
+import { SITE } from '../src/content';
 import { MENU_ENTREES, mountMenu } from '../src/dom/menu';
+import { mountNav } from '../src/dom/nav';
+import { mountStickyBar } from '../src/dom/stickyBar';
 import { bloc, propriete } from './helpers/css';
 
 beforeEach(() => {
@@ -69,4 +72,29 @@ test('le bouton du menu est un rond, de la hauteur des autres', () => {
 test('le panneau se pose sous le bandeau, pas dans le flux', () => {
   const b = bloc('.menu-panel');
   expect(b).toMatch(/position:\s*fixed/);
+});
+
+test('sur téléphone, le menu s’ouvre depuis la barre du bas', () => {
+  // Pas de bandeau sous 768 px : sans ce bouton, les quatre autres pages ne
+  // sont joignables nulle part.
+  const nav = mountNav(document.body, SITE, '/');
+  mountStickyBar(document.body, SITE.contact, nav.menu);
+  const bouton = document.querySelector<HTMLButtonElement>('.sticky-bar .menu-bouton');
+  expect(bouton).not.toBeNull();
+
+  bouton!.click();
+  expect(document.querySelector<HTMLDivElement>('.menu-panel')!.hidden).toBe(false);
+});
+
+test('un seul panneau dans la page, quel que soit le nombre de boutons', () => {
+  const nav = mountNav(document.body, SITE, '/');
+  mountStickyBar(document.body, SITE.contact, nav.menu);
+  expect(document.querySelectorAll('.menu-panel')).toHaveLength(1);
+});
+
+test('la liste d’ancres de la barre du bas a disparu', () => {
+  // Elle doublait le menu avec quatre ancres de sections qui n'existent plus
+  // toutes sur la même page.
+  mountStickyBar(document.body, SITE.contact);
+  expect(document.querySelector('.bar-sections')).toBeNull();
 });

@@ -18,6 +18,34 @@ export function viewProgress(rectTop: number, rectHeight: number, viewportHeight
   return clamp01((viewportHeight - rectTop) / span);
 }
 
+/**
+ * La progression, ramenée à ce que la page peut encore donner.
+ *
+ * Les arrivées sont liées au défilement et non au temps : un bloc que la page
+ * ne peut plus faire monter n'arrive jamais. Mesuré sur une page courte : au
+ * bout du défilement, trois lignes restaient à 0,97, 0,78 et 0,60 d'opacité —
+ * définitivement, puisqu'il ne restait plus un pixel à défiler.
+ *
+ * On calcule donc ce que le bloc atteindra au mieux — sa progression si l'on
+ * défilait tout ce qui reste — et on remet la progression courante à cette
+ * échelle. Quand le bloc peut atteindre le haut de l'écran, le maximum vaut 1
+ * et rien ne change. Quand il ne le peut pas, il arrive pile au bout de la
+ * page, sans saut : la correction est continue et ne recule jamais.
+ *
+ * `reste` est la course de défilement restante, en pixels.
+ */
+export function progressionAtteignable(
+  rectTop: number,
+  rectHeight: number,
+  viewportHeight: number,
+  reste: number,
+): number {
+  const p = viewProgress(rectTop, rectHeight, viewportHeight);
+  const max = viewProgress(rectTop - Math.max(0, reste), rectHeight, viewportHeight);
+  if (max <= 0) return p;
+  return clamp01(p / max);
+}
+
 /** Sortie de l'en-tête, comptée en hauteurs d'écran. */
 export function scrollOut(scrollY: number, viewportHeight: number): number {
   if (viewportHeight <= 0) return 0;

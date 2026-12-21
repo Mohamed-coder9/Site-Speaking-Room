@@ -848,24 +848,8 @@ footer { background: var(--footer-bg); border-top: 1px solid var(--line); paddin
   flex: 1; padding-inline: .6rem; font-size: .9rem;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.sticky-bar .bar-toggle { flex: 0 0 auto; padding-inline: .9rem; }
 body:has(.sticky-bar) footer { padding-bottom: 6rem; }
 
-/* La liste des sections, dépliée depuis la barre basse. Opaque, posée juste
-   au-dessus d'elle, et refermée par Échap ou par le clic sur une ancre. */
-.bar-sections {
-  position: fixed; inset-inline: 0; bottom: calc(4.4rem + env(safe-area-inset-bottom));
-  z-index: 50; display: grid;
-  padding: .5rem .9rem;
-  background: var(--bg); border-top: 1px solid var(--line);
-  box-shadow: var(--shadow-halo);
-}
-.bar-sections a {
-  min-height: 44px; display: flex; align-items: center;
-  padding-inline: .3rem; border-bottom: 1px solid var(--line);
-  color: var(--ink); font-size: .95rem;
-}
-.bar-sections a:last-child { border-bottom: 0; }
 
 /* ---------- le bandeau de repérage ---------- */
 /* Un seul élément collant par régime : sur un écran de 812 px, un bandeau en
@@ -993,6 +977,16 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
   width: 7px; height: 7px; border-radius: 999px; background: var(--gold-deep);
 }
 
+/* Sur téléphone la navigation est en bas : le panneau s'ouvre donc vers le
+   haut depuis elle, et non dans un coin où le pouce n'arrive pas. */
+@media (max-width: 767px) {
+  .menu-panel {
+    top: auto; bottom: 5.4rem;
+    left: .75rem; right: .75rem; width: auto;
+  }
+  .sticky-bar .menu-bouton { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+}
+
 /* ---------- revenir en haut ---------- */
 /* Au pied de la page, là où le lecteur arrive à bout de défilement. Pas un rond
    flottant de plus par-dessus le texte. */
@@ -1009,7 +1003,6 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
 
 @media (min-width: 768px) {
   .sticky-bar { display: none; }
-  .bar-sections { display: none; }
   .topbar { display: flex; }
   body:has(.sticky-bar) footer { padding-bottom: 2.5rem; }
 }

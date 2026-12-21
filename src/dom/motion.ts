@@ -1,4 +1,11 @@
-import { arriveAt, pageProgress, parallax, recedeAt, scrollOut, viewProgress } from './depth';
+import {
+  arriveAt,
+  pageProgress,
+  parallax,
+  progressionAtteignable,
+  recedeAt,
+  scrollOut,
+} from './depth';
 import { approche, bulleD, globeState } from './globe';
 import { sunAt } from './light';
 import { splitWords } from './text';
@@ -120,9 +127,12 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
     const scrollY = win.scrollY;
     const out = scrollOut(scrollY, vh);
     const docHeight = doc.documentElement.scrollHeight;
+    // Ce qu'il reste à défiler : au-delà, aucun bloc ne montera plus, et une
+    // arrivée inachevée le resterait pour toujours.
+    const reste = Math.max(0, doc.documentElement.scrollHeight - vh - scrollY);
     const progressions = groups.map(({ el }) => {
       const rect = el.getBoundingClientRect();
-      return viewProgress(rect.top, rect.height, vh);
+      return progressionAtteignable(rect.top, rect.height, vh, reste);
     });
 
     // Fin de course du globe en coordonnées du document. `pageProgress` traite
@@ -138,7 +148,7 @@ export function mountMotion(root: HTMLElement, win: Window): () => void {
       ? []
       : bandes.map(({ el }) => {
           const rect = el.getBoundingClientRect();
-          return viewProgress(rect.top, rect.height, vh);
+          return progressionAtteignable(rect.top, rect.height, vh, reste);
         });
 
     // --- écritures ---
