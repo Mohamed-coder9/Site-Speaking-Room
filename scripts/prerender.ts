@@ -12,7 +12,7 @@
  */
 
 import type { Site } from '../src/content';
-import { sectionsHtml } from '../src/dom/sections';
+import { PAGES, pageHtml } from '../src/dom/sections';
 
 const PLACEHOLDER = '<div id="app"></div>';
 
@@ -27,13 +27,27 @@ export function injectSections(html: string, inner: string): string {
   return html.replace(PLACEHOLDER, `<div id="app">${inner}</div>`);
 }
 
-/** Greffon Vite : même page en développement et en production. */
+/** De quel fichier vient cette page.
+ *
+ *  Vite donne le chemin demandé : `/club.html` en construction, `/club.html`
+ *  ou `/club` en développement. On ne garde que le nom, et on le confronte à
+ *  la liste des pages — un chemin inconnu rend l'accueil plutôt qu'une page
+ *  vide.
+ */
+export function slugDe(chemin: string): string {
+  const nom = chemin.split('?')[0].split('/').pop() ?? '';
+  const page = PAGES.find((p) => p.fichier === nom || (nom !== '' && p.slug === nom));
+  return page ? page.slug : '';
+}
+
+/** Greffon Vite : mêmes pages en développement et en production. */
 export function prerenderPlugin(site: Site): {
   name: string;
-  transformIndexHtml: (html: string) => string;
+  transformIndexHtml: (html: string, ctx: { path: string }) => string;
 } {
   return {
     name: 'speaking-room-prerender',
-    transformIndexHtml: (html: string): string => injectSections(html, sectionsHtml(site)),
+    transformIndexHtml: (html: string, ctx: { path: string }): string =>
+      injectSections(html, pageHtml(site, slugDe(ctx.path))),
   };
 }

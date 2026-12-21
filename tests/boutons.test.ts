@@ -93,7 +93,7 @@ test('aucun conteneur ne repeint l’objet posé qu’il contient', () => {
   // personne, et l'interdire pour la forme rendrait la feuille pire.
   document.body.innerHTML = sectionsHtml(SITE);
   mountStickyBar(document.body, SITE.contact);
-  mountNav(document.body, SITE, window);
+  mountNav(document.body, SITE, '/');
 
   const fautifs: string[] = [];
   for (const { sel, corps } of regles()) {

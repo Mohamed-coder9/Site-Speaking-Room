@@ -34,11 +34,37 @@ test('firstPaintBytes compte le HTML, ses feuilles et ses scripts', () => {
 });
 
 test('firstPaintBytes compte les images livrées hors du paquet', () => {
-  writeFileSync(join(dist, 'index.html'), '<script src="/assets/a.js"></script>'.padEnd(50, ' '));
+  writeFileSync(
+    join(dist, 'index.html'),
+    '<script src="/assets/a.js"></script><img src="/logos/speaking-room.webp">'.padEnd(74, ' '),
+  );
   put('assets/a.js', 50);
   put('logos/speaking-room.webp', 300);
 
-  expect(firstPaintBytes(dist)).toBe(400);
+  expect(firstPaintBytes(dist)).toBe(424);
+});
+
+test('firstPaintBytes ne compte pas les autres pages du site', () => {
+  // Le visiteur en ouvre une. Additionner les cinq, c'est mesurer le poids du
+  // dossier livré et non ce qu'un téléphone télécharge — et le plafond perd
+  // alors tout rapport avec l'attente devant l'écran.
+  writeFileSync(join(dist, 'index.html'), '<script src="/assets/a.js"></script>'.padEnd(50, ' '));
+  put('assets/a.js', 50);
+  put('club.html', 90_000);
+  put('bourses.html', 90_000);
+
+  expect(firstPaintBytes(dist)).toBe(100);
+});
+
+test('firstPaintBytes compte une image que seule la feuille appelle', () => {
+  // Le grain, un fond : cités en CSS et jamais dans le HTML. Ils arrivent
+  // quand même sur la ligne du visiteur.
+  writeFileSync(join(dist, 'index.html'), '<link href="/assets/a.css">');
+  put('assets/a.css', 0);
+  writeFileSync(join(dist, 'assets/a.css'), 'body{background:url(/fond.png)}');
+  put('fond.png', 500);
+
+  expect(firstPaintBytes(dist)).toBe(28 + 30 + 500);
 });
 
 test("firstPaintBytes ignore un morceau du paquet que la page d'entrée n'appelle pas", () => {

@@ -17,7 +17,6 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Dossier où l'empaqueteur range ses morceaux hachés. */
-const BUNDLE_DIR = 'assets';
 
 /** Chemins relatifs au dist, en séparateurs `/`, de tout le contenu. */
 function walk(dir: string, prefix = ''): string[] {
@@ -62,10 +61,13 @@ export function firstPaintBytes(distDir: string): number {
     }
   }
 
+  // On ne compte que ce qui est atteint depuis la page d'entrée. Additionner
+  // tout le dossier revenait au même tant qu'il n'y avait qu'une page ; avec
+  // cinq, cela comptait quatre pages que le visiteur n'ouvre pas, et le
+  // plafond ne mesurait plus l'attente devant l'écran.
   let total = 0;
-  for (const rel of all) {
-    const inBundle = rel.startsWith(`${BUNDLE_DIR}/`);
-    if (inBundle && !reached.has(rel)) continue;
+  for (const rel of reached) {
+    if (!all.has(rel)) continue;
     total += statSync(join(distDir, rel)).size;
   }
   return total;

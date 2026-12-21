@@ -1,0 +1,78 @@
+import { SITE } from '../src/content';
+import { NAV_ONGLETS, mountNav } from '../src/dom/nav';
+import { CSS, bloc, propriete, regles } from './helpers/css';
+
+beforeEach(() => {
+  document.body.innerHTML = '';
+});
+
+test('le bandeau porte quatre onglets, et ce sont les quatre pages', () => {
+  expect(NAV_ONGLETS.map((o) => o.label)).toEqual([
+    'Club',
+    'Formation',
+    'Activités',
+    'Bourses',
+  ]);
+});
+
+test('un onglet ouvre une page, il ne glisse pas vers le bas', () => {
+  mountNav(document.body, SITE, '/');
+  const liens = [...document.querySelectorAll<HTMLAnchorElement>('.topbar ul a')];
+  expect(liens).toHaveLength(4);
+  for (const a of liens) {
+    expect(a.getAttribute('href'), a.textContent ?? '').toMatch(/\.html$/);
+  }
+});
+
+test('le logo a quitté le bandeau', () => {
+  // Il est déjà dans la page, en grand. Deux fois à l'écran, c'est une fois de
+  // trop, et ça prend la place des onglets.
+  mountNav(document.body, SITE, '/');
+  expect(document.querySelector('.topbar-logo')).toBeNull();
+  expect(document.querySelector('.topbar img')).toBeNull();
+});
+
+test('les onglets ne sont pas soulignés', () => {
+  // Un trait sous chaque mot fait un bandeau de liens bruts. Le repère de la
+  // page ouverte est la seule marque qui reste.
+  expect(propriete('.topbar ul a', 'text-decoration')).toBe('none');
+  const souligne = regles().filter(
+    (r) => r.sel.includes('.topbar') && /border-bottom:\s*\d/.test(r.corps),
+  );
+  expect(souligne.map((r) => r.sel)).toEqual([]);
+});
+
+test('le bandeau tient le bouton du menu', () => {
+  mountNav(document.body, SITE, '/');
+  expect(document.querySelector('.topbar .menu-bouton')).not.toBeNull();
+});
+
+test('la page ouverte est marquée parmi les onglets', () => {
+  mountNav(document.body, SITE, '/activites.html');
+  const courant = document.querySelectorAll('.topbar ul a[aria-current]');
+  expect(courant).toHaveLength(1);
+  expect(courant[0].textContent).toBe('Activités');
+});
+
+test('le bandeau n’est pas une bande, mais un îlot posé', () => {
+  // Relevé sur le site de référence : aucun fond qui traverse l'écran, aucun
+  // trait sous lui. Un bloc de 48 px calé dans le coin, et rien d'autre.
+  const cadre = bloc('.topbar');
+  expect(cadre).toMatch(/background:\s*(none|transparent)/);
+  expect(cadre).not.toMatch(/border-bottom:\s*\d/);
+  // Il laisse passer le clic : sinon il barrerait toute la largeur de l'écran
+  // sur 48 px, invisible et infranchissable.
+  expect(cadre).toMatch(/pointer-events:\s*none/);
+
+  expect(propriete('.topbar-group', 'min-height')).toBe('48px');
+  expect(propriete('.topbar-group', 'border-radius')).toBe('999px');
+  expect(propriete('.topbar-group', 'pointer-events')).toBe('auto');
+});
+
+test('le bandeau ne se cache plus', () => {
+  // Il s'escamotait tant que l'accueil était à l'écran. Les onglets ouvrent
+  // maintenant d'autres pages, qui n'ont pas d'accueil : caché par défaut, il
+  // n'y reparaîtrait jamais.
+  expect(CSS).not.toMatch(/\.topbar\.is-on/);
+  expect(bloc('.topbar')).not.toMatch(/translate:/);
+});

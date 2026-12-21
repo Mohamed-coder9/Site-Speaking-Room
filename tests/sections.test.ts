@@ -1,6 +1,9 @@
 import { beforeEach } from 'vitest';
 import { SITE } from '../src/content';
-import { renderSections, sectionsHtml } from '../src/dom/sections';
+import { MENU_ENTREES } from '../src/dom/menu';
+import { PAGES, pageHtml } from '../src/dom/sections';
+import { rendrePage, siteEntier } from './helpers/site';
+import { renderSections } from '../src/dom/sections';
 
 let root: HTMLElement;
 
@@ -11,19 +14,19 @@ beforeEach(() => {
 });
 
 test('les six destinations sont rendues', () => {
-  renderSections(root, SITE);
+  rendrePage(root, 'bourses');
   expect(root.querySelectorAll('[data-destination]')).toHaveLength(6);
 });
 
 test('la section de l’équipe disparaît quand il n’y a personne à montrer', () => {
-  renderSections(root, SITE);
+  rendrePage(root, 'club');
   expect(root.querySelector('[data-section="team"]')).not.toBeNull();
-  renderSections(root, { ...SITE, team: [] });
+  rendrePage(root, 'club', { ...SITE, team: [] });
   expect(root.querySelector('[data-section="team"]')).toBeNull();
 });
 
 test('chaque fiche porte un portrait, un nom, un rôle et une phrase', () => {
-  renderSections(root, SITE);
+  rendrePage(root, 'club');
   const fiches = [...root.querySelectorAll('[data-member]')];
   expect(fiches).toHaveLength(SITE.team.length);
   expect(
@@ -43,7 +46,7 @@ test('le bandeau défilant a disparu de la page', () => {
 });
 
 test("la section de l’équipe ne montre que l’équipe", () => {
-  renderSections(root, SITE);
+  rendrePage(root, 'club');
   expect(root.querySelectorAll('[data-voice]')).toHaveLength(0);
   expect(root.querySelectorAll('[data-member]')).toHaveLength(SITE.team.length);
 });
@@ -53,7 +56,7 @@ test('le déroulé d’une séance est rendu par ses neuf rôles', () => {
   // était déjà la liste des neuf rôles en prose. Ce que seuls les deux autres
   // portaient — le thème du jour, les retours et « Best of the Week » — est
   // passé dans le chapô de la section, donc rien n'est perdu.
-  renderSections(root, SITE);
+  rendrePage(root, 'club');
   expect(root.querySelectorAll('[data-section="session"] [data-role]')).toHaveLength(9);
 });
 
@@ -77,7 +80,7 @@ test("venir en invité a sa propre porte et son propre message", () => {
 });
 
 test("ce que l’adhésion donne et les formules sont affichés", () => {
-  renderSections(root, SITE);
+  rendrePage(root, 'formation');
   expect(root.querySelectorAll('[data-benefit]')).toHaveLength(SITE.benefits.length);
   expect(root.querySelectorAll('[data-track]')).toHaveLength(SITE.tracks.length);
 });
@@ -119,7 +122,7 @@ test('la section adresse disparaît tant que l’adresse est vide', () => {
 });
 
 test('les tarifs du club sont affichés sur leur carte', () => {
-  renderSections(root, SITE);
+  rendrePage(root, 'formation');
   const prix = [...root.querySelectorAll('[data-section="offers"] .price')].map(
     (e) => e.textContent,
   );
@@ -129,13 +132,13 @@ test('les tarifs du club sont affichés sur leur carte', () => {
 });
 
 test('une offre sans tarif publié n’affiche pas de prix vide', () => {
-  renderSections(root, { ...SITE, offers: SITE.offers.map((o) => ({ ...o, price: null })) });
+  rendrePage(root, 'formation', { ...SITE, offers: SITE.offers.map((o) => ({ ...o, price: null })) });
 
   expect(root.querySelectorAll('[data-section="offers"] .price')).toHaveLength(0);
 });
 
 test('le tarif du test de niveau est annoncé avant les offres', () => {
-  renderSections(root, SITE);
+  rendrePage(root, 'formation');
   const section = root.querySelector('[data-section="offers"]') as HTMLElement;
 
   expect(section.textContent).toContain('2 000 F CFA');
@@ -152,7 +155,7 @@ test('les portes disponibles sont atteignables au clavier', () => {
 });
 
 test('la page offre un repère principal où le lien d’évitement peut atterrir', () => {
-  const html = sectionsHtml(SITE);
+  const html = siteEntier();
 
   expect(html).toContain('<main id="contenu" tabindex="-1">');
   expect(html).toContain('</main>');
@@ -193,7 +196,7 @@ test('le local et ses horaires sont affichés', () => {
 });
 
 test('le globe est rendu hors du héros, pour traverser toute la page', () => {
-  const html = sectionsHtml(SITE);
+  const html = siteEntier();
   const avantMain = html.slice(0, html.indexOf('<main'));
 
   expect(avantMain).toContain('data-globe');
@@ -242,10 +245,30 @@ test("aucun élément à révéler n'est laissé hors de son groupe", () => {
  * essentiels », pas tout.
  */
 
-const html = sectionsHtml(SITE);
+const html = siteEntier();
 
-test('aucune section nouvelle : les sept entrent dans les huit existantes', () => {
-  expect([...html.matchAll(/data-section="/g)]).toHaveLength(8);
+test('chaque page tient en peu de sections', () => {
+  // Une page qui enchaîne six sections redevient la vitrine d'un seul
+  // défilement qu'on vient de quitter. Chacune répond à UNE question.
+  for (const p of PAGES) {
+    const n = [...pageHtml(SITE, p.slug).matchAll(/data-section="/g)].length;
+    expect(n, p.fichier).toBeLessThanOrEqual(5);
+    expect(n, p.fichier).toBeGreaterThan(0);
+  }
+});
+
+test('aucun contenu ne se répète d’une page à l’autre', () => {
+  // Deux pages qui portent la même section, c'est un lecteur qui ne sait plus
+  // où il est. L'appel à l'action est la seule chose qu'on redit partout.
+  const vues = new Map<string, string>();
+  for (const p of PAGES) {
+    for (const [, nom] of pageHtml(SITE, p.slug).matchAll(/data-section="([a-z]+)"/g)) {
+      if (nom === 'cta') continue;
+      const ailleurs = vues.get(nom);
+      expect(ailleurs, `${nom} est sur ${p.fichier} et sur ${ailleurs}`).toBeUndefined();
+      vues.set(nom, p.fichier);
+    }
+  }
 });
 
 test('la devise est à l’accueil, sous le logo', () => {
@@ -285,15 +308,20 @@ test("l'avertissement ferme la section des bourses", () => {
   expect(s).toContain('ne peut garantir aucun résultat');
 });
 
-test('chaque sur-titre porte sa mention anglaise', () => {
-  // Pas dans les titres : chaque `<h2>` tient sur deux lignes, la seconde en or
-  // et découpée mot à mot, avec un interligne calé exactement sur la taille.
-  // Une troisième ligne casserait ce calage sur les huit.
+test('aucun sur-titre ne porte de tiret', () => {
+  // Les mentions anglaises sont parties avec leur tiret : « UN DIMANCHE AU
+  // CLUB — A SUNDAY AT THE CLUB » faisait de chaque sur-titre une ligne à deux
+  // temps, là où il n'a qu'un mot à dire.
   const kickers = [...html.matchAll(/class="kicker">([^<]*)</g)].map((m) => m[1]);
-  expect(kickers).toHaveLength(8);
-  for (const k of kickers) expect(k).toMatch(/ — /);
+  expect(kickers.length).toBeGreaterThan(4);
+  for (const k of kickers) expect(k, k).not.toMatch(/—/);
 });
 
-test('les deux sections que vise le bandeau ont leur id', () => {
-  for (const id of ['dimanche', 'offres']) expect(html).toContain(`id="${id}"`);
+test('les ancres du menu visent des sections qui existent', () => {
+  for (const e of MENU_ENTREES) {
+    const ancre = e.href.split('#')[1];
+    if (!ancre) continue;
+    const slug = e.href.startsWith('/#') ? '' : e.href.slice(1).split('.')[0];
+    expect(pageHtml(SITE, slug), e.label).toContain(`id="${ancre}"`);
+  }
 });

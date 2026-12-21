@@ -3,6 +3,11 @@
    jetons (--bg, --ink, --glass-bg…). Changer de fond, c'est changer un bloc
    [data-theme], jamais une règle de composant. */
 
+/* Dérivé, et non déclaré cinq fois : un voile d'or à poser sous un texte
+   encre, pour marquer la ligne ouverte sans la repeindre. Chaque thème le
+   reçoit de son propre --gold, donc il suit le thème sans qu'on y pense. */
+* { --gold-wash: color-mix(in srgb, var(--gold) 15%, transparent); }
+
 /* ---------- thème : ivoire (papier chaud) ---------- */
 :root,
 [data-theme='ivoire'] {
@@ -882,15 +887,10 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
   position: fixed; z-index: 55;
   inset: clamp(.75rem, 2.2vw, 2.5rem) clamp(.75rem, 2.2vw, 2.5rem) auto;
   align-items: center; justify-content: space-between; gap: var(--space-sm);
+  justify-content: flex-end;
   background: none;
   pointer-events: none;
-  /* Escamoté tant que l'accueil est à l'écran : au premier écran, le visiteur
-     n'a encore rien à parcourir. `motion-on` n'entre pas ici — sans script le
-     bandeau reste simplement en place. */
-  translate: 0 -160%;
-  transition: translate .3s cubic-bezier(.2,.8,.3,1);
 }
-.topbar.is-on { translate: 0 0; }
 
 /* Le fondu sous les îlots.
 
@@ -912,16 +912,17 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
    Leur fond est opaque, et c'est le seul écart avec la référence : chez eux
    l'en-tête flotte au-dessus d'un canevas, chez nous au-dessus du texte qui
    défile. Transparent, il le croiserait. */
-.topbar-logo, .topbar-group {
+/* L'îlot. Le logo n'en fait plus partie : il est déjà dans la page, en grand.
+   Fond opaque, seul écart avec la référence — chez eux l'en-tête flotte
+   au-dessus d'un canevas, chez nous au-dessus du texte qui défile. */
+.topbar-group {
   pointer-events: auto;
   min-height: 48px; border-radius: 999px;
   display: flex; align-items: center;
   background: var(--band);
   box-shadow: inset 0 0 0 1px var(--line), var(--shadow-halo);
+  gap: .35rem; padding-inline: .5rem;
 }
-.topbar-logo { flex: 0 0 auto; padding-inline: 1rem; }
-.topbar-logo img { width: 104px; height: auto; }
-.topbar-group { gap: var(--space-sm); padding-inline: 1.1rem .35rem; }
 .topbar ul { list-style: none; display: flex; gap: var(--space-sm); }
 /* `.topbar ul a` et non `.topbar a` : un `a` nu dans un conteneur qui porte
    aussi des objets posés les écrase, toujours — il vaut (0,1,1) et bat leur
@@ -931,14 +932,66 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
    règle vise donc la liste, qui est la seule chose qu'elle décrit. */
 .topbar ul a {
   min-height: 44px; display: inline-flex; align-items: center;
-  color: var(--ink-soft); font-size: .9rem;
-  border-bottom: 2px solid transparent;
+  padding-inline: .55rem; border-radius: 999px;
+  color: var(--ink-soft); font-size: .9rem; text-decoration: none;
+  transition: color .14s cubic-bezier(.22, 1, .36, 1);
 }
 .topbar ul a:hover { color: var(--ink); }
-/* La section en cours. Un seul trait doré sur toute la page : c'est le repère,
-   et c'est tout ce que l'or fait ici. */
-.topbar ul a[aria-current] { color: var(--ink); border-bottom-color: var(--gold); }
+/* La page ouverte. Pas un trait sous le mot, qui ferait un lien de plus : une
+   pastille, de la même famille que tout ce qui est posé dans ce bandeau. */
+.topbar ul a[aria-current] { color: var(--ink); background: var(--gold-wash); }
 .topbar .btn { flex: 0 0 auto; padding-inline: 1.1rem; font-size: .88rem; }
+
+/* ---------- le menu ---------- */
+/* Un bouton rond qui ouvre une carte : relevé sur le site de référence, où la
+   navigation entière vit derrière quatre points. Sur téléphone il n'y a pas
+   d'onglets, et c'est le seul chemin vers les autres pages. */
+.menu-bouton {
+  flex: 0 0 auto;
+  width: 48px; height: 48px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; padding: 0; cursor: pointer;
+  background: rgba(18, 26, 54, .07); color: var(--ink);
+  transition: scale .14s cubic-bezier(.22, 1, .36, 1);
+}
+.menu-bouton svg { width: 22px; height: 22px; display: block; }
+.menu-bouton:hover { scale: 1.04; }
+.menu-bouton[aria-expanded='true'] { background: var(--ink); color: var(--bg); }
+
+/* La carte. Posée sous le bandeau et calée à droite comme lui — pas au milieu
+   de l'écran, d'où elle n'aurait plus rien à voir avec le bouton qui l'ouvre. */
+.menu-panel {
+  position: fixed; z-index: 60;
+  top: calc(clamp(.75rem, 2.2vw, 2.5rem) + 56px);
+  right: clamp(.75rem, 2.2vw, 2.5rem);
+  width: min(23rem, calc(100vw - 1.5rem));
+  padding: .5rem;
+  background: var(--band); border-radius: 22px;
+  box-shadow: inset 0 0 0 1px var(--line), 0 18px 48px rgba(18, 26, 54, .14);
+}
+.menu-titre {
+  margin: 0; padding: .6rem .85rem .5rem;
+  font-size: .82rem; color: var(--ink-soft);
+}
+.menu-panel ol { list-style: none; margin: 0; padding: 0; }
+.menu-panel a {
+  display: flex; align-items: center; gap: .9rem;
+  min-height: 52px; padding-inline: .85rem; border-radius: 14px;
+  color: var(--ink); text-decoration: none;
+  transition: background .14s cubic-bezier(.22, 1, .36, 1);
+}
+.menu-panel a:hover { background: var(--gold-wash); }
+/* Le numéro situe la ligne dans la liste — c'est une suite de pages, dans
+   l'ordre où on les lirait. Il reste en retrait : c'est le nom qu'on lit. */
+.menu-panel [data-num] {
+  flex: 0 0 auto; width: 1.6rem;
+  color: var(--ink-soft); font-size: .82rem; font-variant-numeric: tabular-nums;
+}
+.menu-panel a[aria-current] { background: var(--gold-wash); }
+.menu-panel a[aria-current]::after {
+  content: ''; margin-inline-start: auto;
+  width: 7px; height: 7px; border-radius: 999px; background: var(--gold-deep);
+}
 
 /* ---------- revenir en haut ---------- */
 /* Au pied de la page, là où le lecteur arrive à bout de défilement. Pas un rond

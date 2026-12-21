@@ -111,7 +111,6 @@ function hero(site: Site): string {
           <img class="hero-logo" src="/logos/speaking-room.webp"
                alt="Speaking Room" width="818" height="341" fetchpriority="high" />
           <p class="motto">${esc(site.motto)}</p>
-          <p class="kicker">Club d&rsquo;anglais à Bamako — English club in Bamako</p>
           <h1 data-reveal>Ici, on parle anglais<br /><span class="shine">pour de vrai.</span></h1>
           <p class="lead">Débutant ou pas, on te laisse parler dès le premier jour.
             Et ça ne s'arrête pas à la salle : certification, bourse, départ.</p>
@@ -389,7 +388,7 @@ function steps(site: Site): string {
   return `
   <section id="parcours" data-section="steps">
     <div class="wrap">
-      <p class="kicker">Comment ça marche — How it works</p>
+      <p class="kicker">Comment ça marche</p>
       <h2 data-reveal>Trois étapes,<br /><span class="shine">un seul chemin.</span></h2>
       <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
     </div>
@@ -412,24 +411,36 @@ function session(site: Site): string {
         </li>`,
     )
     .join('');
-  const faire = site.activities
-    .map((a) => `<li data-activity data-arrive>${esc(a)}</li>`)
-    .join('');
   return `
   <section id="dimanche" data-section="session">
     <div class="wrap">
-      <p class="kicker">Un dimanche au club — A Sunday at the club</p>
+      <p class="kicker">Un dimanche au club</p>
       <h2 data-reveal>Chacun a son rôle,<br /><span class="shine">chacun passe.</span></h2>
       <p class="lead">${esc(site.rolesLede)} Le format ne change pas d&rsquo;une semaine à
         l&rsquo;autre : un thème, trois heures, et à la fin des retours précis et les
         distinctions « Best of the Week ». Tu sais, en arrivant, à quel moment ce
         sera ton tour.</p>
       <ol class="roles" data-arrive-group>${roles}</ol>
-      ${
-        faire
-          ? `<ul class="activities" data-arrive-group>${faire}</ul>`
-          : ''
-      }
+    </div>
+  </section>`;
+}
+
+/** Ce qu'on fait pendant la séance.
+ *
+ *  Séparé des rôles : un rôle est une place qu'on tient, une activité est ce
+ *  qu'on y fait. Les rôles se suivent et sont numérotés, les activités non.
+ */
+function activities(site: Site): string {
+  if (site.activities.length === 0) return '';
+  const faire = site.activities
+    .map((a) => `<li data-activity data-arrive>${esc(a)}</li>`)
+    .join('');
+  return `
+  <section id="activites" data-section="activities">
+    <div class="wrap">
+      <p class="kicker">Ce qu'on fait</p>
+      <h2 data-reveal>On ne révise pas,<br /><span class="shine">on pratique.</span></h2>
+      <ul class="activities" data-arrive-group>${faire}</ul>
     </div>
   </section>`;
 }
@@ -473,7 +484,7 @@ function offers(site: Site): string {
   return `
   <section id="offres" data-section="offers">
     <div class="wrap">
-      <p class="kicker">Ce que le club t'apporte — What you get</p>
+      <p class="kicker">Ce que le club t'apporte</p>
       <h2 data-reveal>On te prépare,<br /><span class="shine">et on t'y emmène.</span></h2>
       <p class="lead">Le TOEFL et l'EFSET ne sont pas des murs. Le club t'entraîne,
         t'explique l'inscription et reste avec toi jusqu'au jour de l'examen.</p>
@@ -514,9 +525,9 @@ function destinations(site: Site): string {
     )
     .join('');
   return `
-  <section class="destinations" data-section="destinations">
+  <section id="bourses" class="destinations" data-section="destinations">
     <div class="wrap">
-      <p class="kicker">Et après — What comes next</p>
+      <p class="kicker">Et après</p>
       <h2 data-reveal>Des bourses, <span class="shine">quand c'est le moment.</span></h2>
       <p class="lead">Partir étudier à l'étranger est une possibilité ouverte par nos
         partenaires — pas une promesse du club. Quand ton niveau suit, on t'aide à y
@@ -551,9 +562,9 @@ function team(site: Site): string {
     .join('');
   const grille = site.team.length ? `<ul class="members" data-arrive-group>${fiches}</ul>` : '';
   return `
-  <section data-section="team">
+  <section id="equipe" data-section="team">
     <div class="wrap">
-      <p class="kicker">L&rsquo;équipe — The team</p>
+      <p class="kicker">L&rsquo;équipe</p>
       <h2 data-reveal>Tu ne seras<br /><span class="shine">jamais seul.</span></h2>
       <p class="lead">Le dimanche, tu n&rsquo;arrives pas dans une salle vide. On t&rsquo;accueille,
         on te donne la parole, et on te dit ensuite ce qui a marché et ce qui reste à travailler.</p>
@@ -570,7 +581,7 @@ function cta(site: Site): string {
   return `
   <section class="cta" data-section="cta">
     <div class="wrap">
-      <p class="kicker">Viens voir — Come and see</p>
+      <p class="kicker">Viens voir</p>
       <img class="cta-logo" src="/logos/speaking-room.webp" alt="" width="818" height="341" loading="lazy" />
       <h2 data-reveal>Viens parler.<br /><span class="shine">On t'attend.</span></h2>
       <p class="lead">Pas de test d'entrée. Pas de niveau minimum.
@@ -607,7 +618,7 @@ function address(site: Site): string {
   return `
   <section id="adresse" data-section="address">
     <div class="wrap">
-      <p class="kicker">Nous trouver — Find us</p>
+      <p class="kicker">Nous trouver</p>
       <h2 data-reveal>Le local.</h2>
       <p class="lead">${esc(addr)}${hours ? `<br />${esc(hours)}` : ''}</p>
       ${joindre ? `<p class="reach">${joindre}</p>` : ''}
@@ -635,27 +646,58 @@ function footer(): string {
 /** La page entière, en une chaîne. Aucune dépendance au DOM : c'est ce qui
  *  permet de l'écrire dans index.html à la construction (scripts/prerender.ts)
  *  et donc d'avoir une page lisible avant le moindre script. */
-export function sectionsHtml(site: Site): string {
-  const body = [
-    hero(site),
-    // Sous 768 px le globe n'est plus fixé : il joue ses trois actes dans trois
-    // bandes à lui, posées entre les sections. Le fil de fer après l'accueil,
-    // les arcs au milieu de la page, la bulle avant l'appel à l'action.
-    globeBand(1),
-    steps(site),
-    // Ce qui se passe vraiment un dimanche, avant ce que ça coûte.
-    session(site),
-    offers(site),
-    globeBand(2),
-    team(site),
-    // Les bourses viennent après le club lui-même : c'est une porte qui
-    // s'ouvre ensuite, pas ce qu'on vend en premier.
-    destinations(site),
-    globeBand(3),
-    cta(site),
-    address(site),
-  ].join('');
+/** Les pages du site.
+ *
+ *  Ce n'est plus une vitrine qui se parcourt d'un seul défilement : le club a
+ *  des services, et chacun mérite sa page. L'accueil dit qui on est et où
+ *  aller ; les quatre autres répondent chacune à une question entière.
+ *
+ *  `nav` : les quatre onglets du bandeau. Le menu, lui, les liste toutes.
+ */
+export const PAGES = [
+  { slug: '', fichier: 'index.html', nav: null, label: 'Accueil', titre: "Speaking Room — le club où on parle anglais pour de vrai" },
+  { slug: 'club', fichier: 'club.html', nav: 'Club', label: 'Club', titre: 'Le club — Speaking Room' },
+  { slug: 'formation', fichier: 'formation.html', nav: 'Formation', label: 'Formation', titre: 'Les formations — Speaking Room' },
+  { slug: 'activites', fichier: 'activites.html', nav: 'Activités', label: 'Activités', titre: 'Les activités — Speaking Room' },
+  { slug: 'bourses', fichier: 'bourses.html', nav: 'Bourses', label: 'Bourses', titre: "Les bourses d'études — Speaking Room" },
+] as const;
 
+export type Slug = (typeof PAGES)[number]['slug'];
+
+/** Le corps d'une page, sans son enveloppe.
+ *
+ *  Les bandes du globe ne sont posées que sur l'accueil : ailleurs la page est
+ *  courte, et trois actes n'y auraient pas la place de se jouer.
+ */
+function corps(site: Site, slug: string): string {
+  switch (slug) {
+    case 'club':
+      return [session(site), team(site), cta(site)].join('');
+    case 'formation':
+      return [offers(site), cta(site)].join('');
+    case 'activites':
+      return [activities(site), cta(site)].join('');
+    case 'bourses':
+      return [destinations(site), cta(site)].join('');
+    default:
+      return [
+        hero(site),
+        // Sous 768 px le globe n'est plus fixé : il joue ses trois actes dans
+        // trois bandes à lui, posées entre les sections.
+        globeBand(1),
+        steps(site),
+        globeBand(2),
+        // Où c'est, avant d'inviter à venir : l'adresse répond à la question
+        // que pose l'invitation.
+        address(site),
+        globeBand(3),
+        cta(site),
+      ].join('');
+  }
+}
+
+/** La page entière, telle qu'elle est écrite dans le fichier à la construction. */
+export function pageHtml(site: Site, slug = ''): string {
   // Un repère principal, focalisable : sans lui, le lien d'évitement déplace
   // la lecture mais pas le focus clavier, et le Tab suivant repart du haut.
   return (
@@ -664,9 +706,14 @@ export function sectionsHtml(site: Site): string {
     // perspective ni d'aucune transformation de section, sans quoi
     // `position: fixed` se recalerait sur elles.
     globe() +
-    `<main id="contenu" tabindex="-1">${body}</main>` +
+    `<main id="contenu" tabindex="-1">${corps(site, slug)}</main>` +
     footer()
   );
+}
+
+/** L'accueil. Gardé pour tout ce qui ne parle que d'elle. */
+export function sectionsHtml(site: Site): string {
+  return pageHtml(site, '');
 }
 
 export function renderSections(root: HTMLElement, site: Site): void {

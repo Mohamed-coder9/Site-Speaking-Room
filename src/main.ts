@@ -26,10 +26,11 @@ async function start(): Promise<void> {
   // La page est déjà écrite dans index.html à la construction
   // (scripts/prerender.ts) : on ne la reconstruit que si elle manque.
   if (!app.firstElementChild) renderSections(app, SITE);
-  mountStickyBar(document.body, SITE.contact);
   // Le bandeau se pose sur `body` : il doit suivre le lien d'évitement, qui
-  // vit dans `index.html` et non dans `#app`.
-  mountNav(document.body, SITE, window);
+  // vit dans `index.html` et non dans `#app`. Il monte le menu, que la barre
+  // du téléphone rouvre ensuite — un seul panneau pour les deux.
+  const nav = mountNav(document.body, SITE, location.pathname);
+  mountStickyBar(document.body, SITE.contact, nav.menu);
   // Le relief est branché tout de suite : il ne dépend d'aucun chargement.
   mountMotion(app, window);
   // Curseur et inclinaison ne se posent que là où il y a une vraie souris :

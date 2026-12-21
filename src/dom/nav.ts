@@ -1,78 +1,64 @@
 import type { Site } from '../content';
 import { whatsappUrl } from '../content';
+import type { Menu } from './menu';
+import { mountMenu } from './menu';
+import { PAGES } from './sections';
 
 /**
- * Se repérer dans la page.
+ * Se repérer dans le site.
  *
- * La vitrine n'avait aucune navigation. Avec huit sections, on défilait à
- * l'aveugle. Deux régimes, jamais les deux à la fois : un bandeau fin en haut
- * sur grand écran, la barre d'action en bas sur téléphone — deux éléments
- * collants sur un écran de 812 px mangeraient un quart de la hauteur utile.
+ * Ce n'est plus une vitrine qui se parcourt d'un seul défilement : chaque
+ * service a sa page, et le bandeau les ouvre. Deux régimes, jamais les deux à
+ * la fois : un îlot flottant en haut sur grand écran, la barre d'action en bas
+ * sur téléphone — deux éléments collants sur un écran de 812 px mangeraient un
+ * quart de la hauteur utile.
+ *
+ * Sur téléphone il n'y a donc pas d'onglets : le même menu les porte toutes.
  */
 
-/** Les quatre étapes de lecture, dans l'ordre de la page. Chaque `id` est posé
- *  par `sections.ts` ; un test garde qu'aucune ancre ne vise le vide. */
-export const NAV_ANCHORS: { id: string; label: string }[] = [
-  { id: 'parcours', label: 'Le parcours' },
-  { id: 'dimanche', label: 'Le dimanche' },
-  { id: 'offres', label: 'Se préparer' },
-  { id: 'adresse', label: 'Nous trouver' },
-];
+export type Onglet = { href: string; label: string };
 
-/**
- * Laquelle des ancres est la section courante.
+/** Les quatre onglets. L'accueil n'en est pas un : on y revient par le menu. */
+export const NAV_ONGLETS: Onglet[] = PAGES.filter((p) => p.nav !== null).map((p) => ({
+  href: `/${p.fichier}`,
+  label: p.nav as string,
+}));
+
+/** Monte le bandeau. Renvoie de quoi le démonter.
  *
- * Plusieurs sections sont visibles à la fois au milieu d'un défilement : la
- * courante est la PREMIÈRE dans l'ordre de la page, c'est-à-dire celle qu'on
- * est en train de lire, et non la suivante qui pointe déjà son titre en bas de
- * l'écran. Sans cette règle, le repère saute en avant d'une section.
+ *  `chemin` est l'adresse de la page ouverte : le bandeau s'en sert pour
+ *  marquer son onglet. On l'injecte plutôt que de lire `location` : c'est la
+ *  seule chose que ce module demande au monde extérieur.
  */
-export function currentAnchor(visibles: string[]): string | null {
-  const vus = new Set(visibles);
-  return NAV_ANCHORS.find((a) => vus.has(a.id))?.id ?? null;
-}
-
-/**
- * Ce que ce module demande à la fenêtre.
- *
- * `IntersectionObserver` est un constructeur global et non une propriété de
- * `Window` : on le déclare ici pour pouvoir l'injecter comme le reste, et
- * surtout pour pouvoir s'en passer — jsdom ne le fournit pas, et un navigateur
- * exotique non plus.
- */
-type Fenetre = Window & { IntersectionObserver?: typeof IntersectionObserver };
-
-/** Monte le bandeau. Renvoie de quoi le démonter. */
-export function mountNav(root: HTMLElement, site: Site, win: Fenetre): () => void {
+export function mountNav(
+  root: HTMLElement,
+  site: Site,
+  chemin: string,
+): { menu: Menu; demonter: () => void } {
   const doc = root.ownerDocument;
   const bar = doc.createElement('nav');
   bar.className = 'topbar';
-  bar.setAttribute('aria-label', 'Sections de la page');
+  bar.setAttribute('aria-label', 'Pages du site');
 
-  const logo = doc.createElement('a');
-  logo.className = 'topbar-logo';
-  logo.href = '#contenu';
-  logo.innerHTML =
-    '<img src="/logos/speaking-room.webp" alt="Speaking Room" width="818" height="341" />';
-  bar.appendChild(logo);
-
-  // Les actions forment un bloc à elles, posé à droite : le bandeau n'est pas
-  // une bande qui traverse l'écran, mais deux îlots flottants.
+  // Un seul îlot, posé à droite. Le logo n'y est plus : il est déjà dans la
+  // page, en grand, et deux fois à l'écran c'est une fois de trop.
   const groupe = doc.createElement('div');
   groupe.className = 'topbar-group';
 
   const liste = doc.createElement('ul');
-  const liens = NAV_ANCHORS.map(({ id, label }) => {
+  for (const { href, label } of NAV_ONGLETS) {
     const li = doc.createElement('li');
     const a = doc.createElement('a');
-    a.href = `#${id}`;
+    a.href = href;
     a.textContent = label;
-    a.dataset.anchor = id;
+    if (href === chemin) a.setAttribute('aria-current', 'page');
     li.appendChild(a);
     liste.appendChild(li);
-    return a;
-  });
+  }
   groupe.appendChild(liste);
+
+  const menu = mountMenu(root, chemin);
+  groupe.appendChild(menu.bouton);
 
   const wa = whatsappUrl(site.contact);
   if (wa) {
@@ -93,60 +79,11 @@ export function mountNav(root: HTMLElement, site: Site, win: Fenetre): () => voi
   if (skip) skip.after(bar);
   else root.prepend(bar);
 
-  const observers: IntersectionObserver[] = [];
-  const Observer = win.IntersectionObserver;
-  const peutObserver = typeof Observer === 'function';
-
-  // Le bandeau n'apparaît qu'une fois l'accueil passé : au premier écran, le
-  // visiteur n'a encore rien à parcourir. Un observateur plutôt qu'un écouteur
-  // de défilement de plus — `motion.ts` en a déjà un, et le sien tourne à
-  // chaque image.
-  const hero = root.querySelector('[data-section="hero"]');
-  if (peutObserver && hero) {
-    const o = new Observer!(
-      ([e]) => bar.classList.toggle('is-on', !e.isIntersecting),
-      { threshold: 0 },
-    );
-    o.observe(hero);
-    observers.push(o);
-  } else {
-    // Sans observateur, mieux vaut un bandeau toujours là qu'un bandeau jamais
-    // là : il reste utile, il ne se cache simplement plus sur l'accueil.
-    bar.classList.add('is-on');
-  }
-
-  // Le repère de section. Les sections entrent et sortent du haut comme du bas,
-  // donc on tient la liste des visibles et on recalcule : lire `isIntersecting`
-  // seul ferait clignoter le repère à chaque bord franchi.
-  if (peutObserver) {
-    const visibles = new Set<string>();
-    const cibles = NAV_ANCHORS.map(({ id }) => root.querySelector(`#${id}`)).filter(
-      (el): el is Element => el !== null,
-    );
-    if (cibles.length) {
-      const o = new Observer!(
-        (entrees) => {
-          for (const e of entrees) {
-            if (e.isIntersecting) visibles.add(e.target.id);
-            else visibles.delete(e.target.id);
-          }
-          const courant = currentAnchor([...visibles]);
-          for (const a of liens) {
-            if (a.dataset.anchor === courant) a.setAttribute('aria-current', 'true');
-            else a.removeAttribute('aria-current');
-          }
-        },
-        // Une bande au tiers haut de l'écran : c'est là que se lit la section
-        // courante, pas à son tout premier pixel visible.
-        { rootMargin: '-20% 0px -60% 0px' },
-      );
-      for (const el of cibles) o.observe(el);
-      observers.push(o);
-    }
-  }
-
-  return () => {
-    for (const o of observers) o.disconnect();
-    bar.remove();
+  return {
+    menu,
+    demonter: () => {
+      menu.demonter();
+      bar.remove();
+    },
   };
 }
