@@ -188,8 +188,7 @@ export const SITE: Site = {
       objectifs: [
         'Acquérir le vocabulaire du quotidien',
         'Maîtriser les structures essentielles',
-        "Comprendre un échange à vitesse normale",
-        "S'exprimer à l'oral et à l'écrit",
+        'Comprendre un échange à vitesse normale',
       ],
     },
     {
@@ -201,7 +200,6 @@ export const SITE: Site = {
         'Gagner en fluidité',
         'Travailler la prononciation',
         'Tenir une conversation sans la préparer',
-        'Dire ce que vous pensez, clairement',
       ],
     },
     {
@@ -213,7 +211,6 @@ export const SITE: Site = {
         'Participer à une réunion',
         'Rédiger un courriel professionnel',
         'Présenter un projet',
-        'Réussir un entretien en anglais',
       ],
     },
     {
@@ -225,8 +222,6 @@ export const SITE: Site = {
         'Prendre la parole en public',
         'Diriger et prendre une initiative',
         'Gagner en confiance',
-        'Gérer son temps et ses priorités',
-        "Travailler en équipe",
       ],
     },
   ],
@@ -326,9 +321,9 @@ export const SITE: Site = {
   certificats: {
     titre: 'Chaque compétence acquise mérite une trace',
     corps:
-      "À l'issue des formations concernées, Speaking Room délivre sa propre attestation ou son certificat de formation, selon le programme et les conditions de validation. Il vous permet de justifier votre parcours auprès d'un employeur ou d'un établissement.",
+      "Selon le programme et ses conditions de validation, Speaking Room délivre sa propre attestation. Elle justifie votre parcours auprès d'un employeur ou d'un établissement.",
     distinction:
-      "Un certificat Speaking Room atteste d'une formation suivie chez nous. Il est distinct des certifications internationales — TOEFL, IELTS, EF SET — qui sont délivrées par leurs organismes, et par eux seuls.",
+      "Un certificat Speaking Room atteste d'une formation suivie chez nous. Le TOEFL, l'IELTS et l'EF SET sont délivrés par leurs organismes, et par eux seuls.",
   },
 
   mission:
@@ -345,7 +340,7 @@ export const SITE: Site = {
   ],
 
   engagement:
-    "Une formation n'est pas une transmission de connaissances. C'est un endroit où l'on apprend, où l'on pratique, où l'on progresse — et d'où l'on repart avec de quoi préparer la suite.",
+    "Une formation n'est pas une transmission de connaissances : c'est un endroit où l'on pratique, et d'où l'on repart avec de quoi préparer la suite.",
 
   faq: [
     {
@@ -460,7 +455,7 @@ export const SITE: Site = {
       slug: 'mr-kouyate',
       name: 'Mr Kouyaté',
       role: 'CEO & fondateur',
-      bio: "Il a ouvert la salle pour que plus personne n'ait peur de parler anglais à voix haute. Sa devise est devenue celle du club : Learn today, lead tomorrow.",
+      bio: "Il a ouvert la salle pour que plus personne n'ait peur de parler anglais. Sa devise est devenue celle du club.",
       words: '',
       photo: '/photos/mr-kouyate.webp',
       width: 420,

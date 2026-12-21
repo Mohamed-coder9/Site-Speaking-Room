@@ -91,10 +91,28 @@ test("aucune porte ne vise une ancre absente de sa page", () => {
   }
 });
 
-test("ce que l’offre donne et les formules sont affichés", () => {
+test('les formules et leurs tarifs sont sur la page des formations', () => {
   rendrePage(root, 'formations');
-  expect(root.querySelectorAll('[data-benefit]')).toHaveLength(SITE.benefits.length);
   expect(root.querySelectorAll('[data-track]')).toHaveLength(SITE.tracks.length);
+});
+
+test("ce que l’adhésion donne est sur la page du club", () => {
+  // On n'adhère pas à une formation : on adhère au club.
+  rendrePage(root, 'club');
+  expect(root.querySelectorAll('[data-benefit]')).toHaveLength(SITE.benefits.length);
+  rendrePage(root, 'formations');
+  expect(root.querySelectorAll('[data-benefit]')).toHaveLength(0);
+});
+
+test('le tableau des certifications est sur la page des certifications', () => {
+  // Il dit pourquoi c'est l'EF SET que le club fait passer : sa place est là
+  // où l'on choisit sa préparation, pas sur la page des tarifs.
+  rendrePage(root, 'certifications');
+  expect(root.querySelectorAll('.certifs tbody tr')).toHaveLength(
+    SITE.certifications.length,
+  );
+  rendrePage(root, 'formations');
+  expect(root.querySelector('.certifs')).toBeNull();
 });
 
 test("les trois temps de l’inscription sont affichés", () => {

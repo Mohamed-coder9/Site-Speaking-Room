@@ -488,6 +488,26 @@ function certificats(site: Site): string {
 
 /** Les préparations aux examens. Chaque carte nomme l'organisme qui délivre —
  *  jamais nous. */
+/**
+ * Le tableau des cinq certifications.
+ *
+ * Il vivait sur la page Formations, qui portait ainsi cinq blocs et 860 mots
+ * pour une question — combien ça coûte. Sa place est ici : c'est lui qui dit
+ * pourquoi c'est l'EF SET que le club fait passer, et sans lui « EFSET » n'est
+ * qu'un sigle de plus.
+ */
+function tableauCertifs(site: Site): string {
+  if (site.certifications.length === 0) return '';
+  const lignes = site.certifications
+    .map((c) => `<tr><th scope="row">${esc(c.name)}</th><td>${esc(c.note)}</td></tr>`)
+    .join('');
+  return `<table class="certifs">
+        <caption>Les cinq certifications, et à quoi chacune sert</caption>
+        <thead><tr><th scope="col">Certification</th><th scope="col">À quoi elle sert</th></tr></thead>
+        <tbody>${lignes}</tbody>
+      </table>`;
+}
+
 function preparations(site: Site): string {
   if (site.preparations.length === 0) return '';
   const cartes = site.preparations
@@ -514,6 +534,7 @@ function preparations(site: Site): string {
       <p class="lead">Une certification pèse sur une admission, une bourse, une
         embauche. Encore faut-il la préparer pour ce qu'elle demande vraiment.</p>
       <div class="grid grid-3 deep" data-arrive-group>${cartes}</div>
+      ${tableauCertifs(site)}
       <h3 class="sous-titre" data-arrive>Notre méthode</h3>
       <ol class="joining" data-arrive-group>${etapes}</ol>
     </div>
@@ -537,8 +558,7 @@ function prestations(site: Site): string {
     <div class="wrap">
       <p class="kicker">Accompagnement académique</p>
       <h2 data-reveal>Un projet d'études<br /><span class="shine">mérite un plan.</span></h2>
-      <p class="lead">Les opportunités existent. Les trouver, comprendre leurs
-        conditions et monter un dossier qui tienne, c'est un travail — et c'est
+      <p class="lead">Trouver l'opportunité et monter le dossier est un travail :
         une prestation payante, adaptée à chaque profil.</p>
       <div class="grid grid-3 deep" data-arrive-group>${cartes}</div>
       <p class="disclaimer" data-arrive>${esc(site.avertissementBourses)}</p>
@@ -562,10 +582,8 @@ function identite(site: Site): string {
     <div class="wrap">
       <p class="kicker">Qui nous sommes</p>
       <h2 data-reveal>Nous croyons au potentiel<br /><span class="shine">de ceux qui veulent aller plus loin.</span></h2>
-      <p class="lead">Speaking Room est une entreprise de formation et
-        d'accompagnement. Nous aidons les étudiants, les jeunes diplômés et les
-        professionnels à mieux se préparer à ce que le monde académique et
-        professionnel attend d'eux.</p>
+      <p class="lead">Une entreprise de formation et d'accompagnement, pour
+        les étudiants, les jeunes diplômés et les professionnels.</p>
       <h3 class="sous-titre" data-arrive>Notre mission</h3>
       <p class="lead" data-arrive>${esc(site.mission)}</p>
       <h3 class="sous-titre" data-arrive>Notre vision</h3>
@@ -644,10 +662,8 @@ function session(site: Site): string {
     <div class="wrap">
       <p class="kicker">Un dimanche au club</p>
       <h2 data-reveal>Chacun a son rôle,<br /><span class="shine">chacun passe.</span></h2>
-      <p class="lead">${esc(site.rolesLede)} Le format ne change pas d&rsquo;une semaine à
-        l&rsquo;autre : un thème, trois heures, et à la fin des retours précis et les
-        distinctions « Best of the Week ». Vous savez, en arrivant, à quel moment ce
-        sera votre tour.</p>
+      <p class="lead">${esc(site.rolesLede)}</p>
+      <p class="note">Un thème, trois heures, des retours précis à la fin.</p>
       <ol class="roles" data-arrive-group>${roles}</ol>
     </div>
   </section>`;
@@ -658,6 +674,23 @@ function session(site: Site): string {
  *  Séparé des rôles : un rôle est une place qu'on tient, une activité est ce
  *  qu'on y fait. Les rôles se suivent et sont numérotés, les activités non.
  */
+/**
+ * Ce que l'adhésion donne.
+ *
+ * C'était sur la page Formations, où ça n'avait rien à faire : on n'adhère pas
+ * à une formation, on adhère au club.
+ */
+function cequeDonne(site: Site): string {
+  if (site.benefits.length === 0) return '';
+  const lignes = site.benefits
+    .map((b) => `<li data-benefit data-arrive>${esc(b)}</li>`)
+    .join('');
+  return `<div class="gives">
+        <h3>Ce que l&rsquo;adhésion vous donne</h3>
+        <ul data-arrive-group>${lignes}</ul>
+      </div>`;
+}
+
 function activities(site: Site): string {
   if (site.activities.length === 0) return '';
   const faire = site.activities
@@ -669,6 +702,7 @@ function activities(site: Site): string {
       <p class="kicker">Ce qu'on fait</p>
       <h2 data-reveal>On ne révise pas,<br /><span class="shine">on pratique.</span></h2>
       <ul class="activities" data-arrive-group>${faire}</ul>
+      ${cequeDonne(site)}
     </div>
   </section>`;
 }
@@ -676,28 +710,6 @@ function activities(site: Site): string {
 function offers(site: Site): string {
   const label = { formation: 'Formation', certification: 'Certification' } as const;
 
-  // Ce que tu sauras faire vient avant ce que ça coûte : ce sont les phrases
-  // les plus vendeuses du site officiel, et elles parlent au lecteur de lui.
-  const promesses = site.promises.length
-    ? `<ul class="promises" data-arrive-group>${site.promises
-        .map((p) => `<li data-promise data-arrive>${esc(p)}</li>`)
-        .join('')}</ul>`
-    : '';
-
-  // Le tableau situe les cinq certifications et dit pourquoi c'est l'EF SET que
-  // le club fait passer. Sans lui, « EFSET » n'est qu'un sigle de plus.
-  const certifs = site.certifications.length
-    ? `<table class="certifs">
-        <caption>Les certifications, et à quoi chacune sert</caption>
-        <thead><tr><th scope="col">Certification</th><th scope="col">À quoi elle sert</th></tr></thead>
-        <tbody>${site.certifications
-          .map(
-            (c) =>
-              `<tr><th scope="row">${esc(c.name)}</th><td>${esc(c.note)}</td></tr>`,
-          )
-          .join('')}</tbody>
-      </table>`
-    : '';
   const cards = site.offers
     .map(
       (o) => `
@@ -716,21 +728,9 @@ function offers(site: Site): string {
       <h2 data-reveal>Ce que ça coûte,<br /><span class="shine">dit clairement.</span></h2>
       <p class="lead">Chaque formule a son tarif et ses modalités. Vous prenez
         celle qui répond à votre objectif — rien ne vous oblige à les cumuler.</p>
-      ${promesses}
       <p class="note">On commence par un test de niveau à ${esc(site.levelTest)} :
         il situe où vous en êtes, rien de plus.</p>
       <div class="grid grid-4 deep" data-arrive-group>${cards}</div>
-      ${certifs}
-      ${
-        site.benefits.length
-          ? `<div class="gives">
-        <h3>Ce que l&rsquo;adhésion vous donne</h3>
-        <ul data-arrive-group>${site.benefits
-          .map((b) => `<li data-benefit data-arrive>${esc(b)}</li>`)
-          .join('')}</ul>
-      </div>`
-          : ''
-      }
       ${
         site.tracks.length
           ? `<p class="tracks">${site.tracks
@@ -757,9 +757,8 @@ function destinations(site: Site): string {
     <div class="wrap">
       <p class="kicker">Et après</p>
       <h2 data-reveal>Des bourses, <span class="shine">quand c'est le moment.</span></h2>
-      <p class="lead">Partir étudier à l'étranger est une possibilité ouverte par nos
-        partenaires — pas une promesse du club. Quand votre niveau suit, on vous
-        aide à y voir clair sur le dossier et sur l'anglais qu'il demande.</p>
+      <p class="lead">Une possibilité ouverte par nos partenaires, pas une
+        promesse. On vous aide à y voir clair sur le dossier.</p>
       <div class="grid grid-6 deep" data-arrive-group>${cards}</div>
       <p class="disclaimer">${esc(site.disclaimer)}</p>
     </div>
@@ -794,8 +793,8 @@ function team(site: Site): string {
     <div class="wrap">
       <p class="kicker">L&rsquo;équipe</p>
       <h2 data-reveal>Vous ne serez<br /><span class="shine">jamais seul.</span></h2>
-      <p class="lead">Le dimanche, vous n&rsquo;arrivez pas dans une salle vide. On vous accueille,
-        on vous donne la parole, et on vous dit ensuite ce qui a marché et ce qui reste à travailler.</p>
+      <p class="lead">On vous accueille, on vous donne la parole, et on vous dit
+        ensuite ce qui a marché.</p>
       ${grille}
     </div>
   </section>`;

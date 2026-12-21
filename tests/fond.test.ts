@@ -121,3 +121,25 @@ test('le globe porte la vraie géographie de la Terre', () => {
     /M56 116C74 101/,
   );
 });
+
+test('une page de service ne fait pas de pavés', () => {
+  // Ce qui alourdit une page n'est pas le nombre de mots — cinq programmes et
+  // six tarifs en demandent — mais la prose posée autour. Mesuré avant coupe :
+  // un chapô de 50 mots sur la page du club, quatre paragraphes de plus de 30
+  // ailleurs. C'est cela qu'on ne lit pas.
+  //
+  // L'accueil n'est pas dans le compte : c'est elle qui présente tout.
+  const trop: string[] = [];
+  for (const p of PAGES.filter((p) => p.slug !== '')) {
+    for (const m of pageHtml(SITE, p.slug).matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) {
+      // Les avertissements ne se raccourcissent pas pour le confort de
+      // lecture : ils disent ce que le club ne garantit pas, et c'est leur
+      // longueur qui les rend exacts.
+      if (/class="disclaimer"/.test(m[0])) continue;
+      const t = m[1].replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ').trim();
+      const n = t.split(/\s+/).length;
+      if (n > 26) trop.push(`${p.fichier} : ${n} mots — ${t.slice(0, 40)}…`);
+    }
+  }
+  expect(trop).toEqual([]);
+});
