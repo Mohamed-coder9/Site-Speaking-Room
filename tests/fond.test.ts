@@ -191,12 +191,23 @@ test('les mots orbitent autour de la Terre, et se lisent', () => {
 test('un mot en orbite reste droit', () => {
   // Il tourne autour de la Terre, pas sur lui-même : sans contre-rotation il
   // passerait la moitié du tour à l'envers.
+  //
+  // La contre-rotation est sur un élément à part, à l'intérieur. Posée sur le
+  // mot lui-même, elle s'appliquait autour du centre du conteneur — donc du
+  // globe — et annulait l'orbite au lieu de la seule orientation : mesuré,
+  // 5° parcourus en six secondes au lieu de 40, et des rayons qui variaient
+  // de 176 à 201 là où ils devaient suivre --r.
   expect(bloc('.globe-orbit')).toMatch(/animation:[^;]*infinite/);
-  expect(bloc('.globe-word'), 'le mot annule la rotation de son cercle').toMatch(
+  expect(pageHtml(SITE, ''), 'le texte du mot a son propre élément').toMatch(
+    /class="globe-word"[^>]*><span class="globe-mot"/,
+  );
+  expect(bloc('.globe-word'), 'le mot est seulement placé').not.toMatch(/animation:/);
+  expect(bloc('.globe-mot'), 'c’est lui qui contre-tourne').toMatch(
     /animation:[^;]*infinite/,
   );
   const bloqueur = CSS.slice(CSS.indexOf('@media (prefers-reduced-motion: reduce)'));
   expect(bloqueur).toMatch(/\.globe-orbit[^}]*animation:\s*none/);
+  expect(bloqueur).toMatch(/\.globe-mot[^}]*animation:\s*none/);
 });
 
 test('l’orbite des mots ne sort pas de l’écran', () => {
@@ -216,4 +227,73 @@ test('l’orbite des mots ne sort pas de l’écran', () => {
     place.some((x) => /translate:\s*var\(--globe-x\)/.test(x.corps)),
     'et la scène le lit',
   ).toBe(true);
+});
+
+test('les liaisons partent de Bamako et tombent sur les vraies villes', () => {
+  // Les quatre arcs reliaient des points inventés — 150,168 à 222,150 — et ne
+  // bougeaient pas pendant que la Terre tournait : ils finissaient en plein
+  // océan. Ils relient maintenant Bamako aux six destinations du site, aux
+  // coordonnées réelles, dans le groupe qui tourne.
+  const html = pageHtml(SITE, '');
+  // La projection inverse de la bande : 300 unités pour 360° de longitude,
+  // 300 pour 180° de latitude, posée à y = 50. La même que les terres.
+  const lire = (x: number, y: number) => ({
+    lon: (x * 6) / 5 - 180,
+    lat: 90 - ((y - 50) * 3) / 5,
+  });
+  const attendu: Record<string, [number, number]> = {
+    Bamako: [12.64, -8.0],
+    Londres: [51.51, -0.13],
+    Paris: [48.86, 2.35],
+    Berlin: [52.52, 13.41],
+    Moscou: [55.76, 37.62],
+    Pékin: [39.9, 116.41],
+    Jakarta: [-6.21, 106.85],
+  };
+  const points = [...html.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="(\d+)"\/>/g)]
+    .map((m) => ({ ...lire(Number(m[1]), Number(m[2])), r: Number(m[3]) }))
+    .filter((p) => Object.values(attendu).some(([a, o]) =>
+      Math.abs(p.lat - a) < 0.6 && Math.abs(p.lon - o) < 0.6));
+  expect(points.length, 'les sept villes sont placées').toBe(7);
+  // Bamako est le départ : son point est le plus gros, et chaque arc en part.
+  const depart = points.find((p) => Math.abs(p.lat - 12.64) < 0.6)!;
+  expect(depart.r, 'Bamako porte le plus gros point').toBeGreaterThan(
+    Math.max(...points.filter((p) => p !== depart).map((p) => p.r)),
+  );
+  const arcs = [...html.matchAll(/<path pathLength="1" d="M([\d.]+) ([\d.]+)Q/g)];
+  expect(arcs.length, 'six liaisons').toBe(6);
+  for (const a of arcs) {
+    const d = lire(Number(a[1]), Number(a[2]));
+    expect(Math.abs(d.lat - 12.64), 'chaque arc part de Bamako').toBeLessThan(0.6);
+    expect(Math.abs(d.lon + 8.0)).toBeLessThan(0.6);
+  }
+});
+
+test('les liaisons tournent avec la Terre', () => {
+  // Fixes, elles restaient sur place pendant que les continents glissaient
+  // dessous. Elles vivent donc dans le groupe qui tourne, et comme les
+  // terres, en deux copies bout à bout : au bout d'une bande, la suivante a
+  // pris sa place.
+  const html = pageHtml(SITE, '');
+  const tourne = html.slice(html.indexOf('<g class="globe-tourne">'));
+  const fin = tourne.indexOf('</g>\n                </g>');
+  expect(tourne.slice(0, fin), 'les liaisons sont dans le groupe qui tourne').toContain(
+    'globe-arcs',
+  );
+  // Deux par scène : le globe fixé et les trois bandes du téléphone.
+  const parScene = [...html.matchAll(/<g class="globe-arcs"[^>]*>([\s\S]*?)<\/g>/g)];
+  expect(parScene.length, 'les quatre scènes portent les liaisons').toBe(4);
+  for (const g of parScene) {
+    expect(g[1].match(/href="#liens-d"/g)?.length, 'deux copies bout à bout').toBe(2);
+  }
+});
+
+test('les liaisons se voient à la taille où elles sont dessinées', () => {
+  // À l'échelle réelle, Bamako–Londres ne fait que 65 unités sur un disque de
+  // 300 : le trait de 3,2 et les points de 5 se lisaient comme une rayure.
+  const l = bloc('.globe-lines');
+  expect(Number(l.match(/stroke-width:\s*([\d.]+)/)![1])).toBeGreaterThanOrEqual(5);
+  const villes = [...pageHtml(SITE, '').matchAll(/<circle cx="14[39]\.[39]"[^>]*r="(\d+)"/g)];
+  expect(villes.length, 'Bamako est bien là').toBeGreaterThan(0);
+  expect(Number(villes[0][1]), 'et son point se voit').toBeGreaterThanOrEqual(8);
 });

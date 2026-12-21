@@ -1179,6 +1179,23 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
    les deux régimes ci-dessous : sur grand écran on le sort de la colonne de
    texte, sur petit écran — où le texte prend toute la largeur — on lui donne
    ses propres bandes. Dans les deux cas la séparation est dans l'espace. */
+/* ---------- les trois bandes du téléphone ----------
+   Chacune porte son acte en dur : sans cela, une page prérendue montrerait
+   trois fois le fil de fer, les valeurs par défaut de la feuille étant le
+   premier acte. `motion.ts` ne fait ensuite qu'animer à l'intérieur. */
+.globe-band {
+  display: grid; place-items: center;
+  height: min(64vw, 300px);
+  margin-block: clamp(1.25rem, 6vw, 2.5rem);
+}
+.globe-band .globe { width: min(64vw, 300px); height: min(64vw, 300px); }
+
+/* Le premier acte n'est plus un fil de fer : la sphere est pleine des
+   l'arrivee, et la bande du telephone dit la meme chose que l'ecran large. */
+[data-globe-act='1'] { --wire: 0; --texture: 1; --words: 1; --arcs: 0; --pulse: 0; --bubble: 0; }
+[data-globe-act='2'] { --wire: .22; --texture: 1; --words: 0; --arcs: 1; --pulse: .4; --bubble: 0; }
+[data-globe-act='3'] { --wire: 0; --texture: .34; --words: 0; --arcs: .3; --pulse: 0; --bubble: 1; }
+
 @media (min-width: 768px) {
   /* Au-dessus de 768 px l'écart suffit : le globe est poussé à droite jusqu'à
      dégager la colonne de texte. Il peut mordre le bord — une planète qui
@@ -1197,23 +1214,6 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
   .globe-place { translate: var(--globe-x) 0; }
   .globe-band { display: none; }
 }
-
-/* ---------- les trois bandes du téléphone ----------
-   Chacune porte son acte en dur : sans cela, une page prérendue montrerait
-   trois fois le fil de fer, les valeurs par défaut de la feuille étant le
-   premier acte. `motion.ts` ne fait ensuite qu'animer à l'intérieur. */
-.globe-band {
-  display: grid; place-items: center;
-  height: min(64vw, 300px);
-  margin-block: clamp(1.25rem, 6vw, 2.5rem);
-}
-.globe-band .globe { width: min(64vw, 300px); height: min(64vw, 300px); }
-
-/* Le premier acte n'est plus un fil de fer : la sphere est pleine des
-   l'arrivee, et la bande du telephone dit la meme chose que l'ecran large. */
-[data-globe-act='1'] { --wire: 0; --texture: 1; --words: 1; --arcs: 0; --pulse: 0; --bubble: 0; }
-[data-globe-act='2'] { --wire: .22; --texture: 1; --words: 0; --arcs: 1; --pulse: .4; --bubble: 0; }
-[data-globe-act='3'] { --wire: 0; --texture: .34; --words: 0; --arcs: .3; --pulse: 0; --bubble: 1; }
 
 .globe-holder {
   position: relative; width: var(--globe-d); aspect-ratio: 1;
@@ -1311,10 +1311,12 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
    dorée et large, qui lui donne sa lueur. Un trait doublé laissait, lui, un
    point gris à la pointe du tracé en cours. */
 .globe-lines {
-  stroke-width: 3.2; stroke-linecap: round;
+  /* A l'echelle reelle, Bamako-Londres ne fait que 65 unites sur un disque de
+     300 : a 3,2 le trait se lisait comme une rayure. */
+  stroke-width: 7; stroke-linecap: round;
   filter:
-    drop-shadow(0 0 2px rgba(10, 16, 38, .95))
-    drop-shadow(0 0 9px rgba(255, 201, 74, .85));
+    drop-shadow(0 0 3px rgba(10, 16, 38, .95))
+    drop-shadow(0 0 12px rgba(255, 201, 74, .9));
 }
 /* `pathLength="1"` posé dans le balisage : le trait se trace en une seule
    déclaration, sans que personne ait à mesurer le chemin dans le document. */
@@ -1322,7 +1324,7 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 /* Les villes n'apparaissent qu'une fois les traits bien engagés : au carré. */
 .globe-cities {
   opacity: calc(var(--arcs, 0) * var(--arcs, 0));
-  stroke: #0A1026; stroke-opacity: .8; stroke-width: 1.6;
+  stroke: #0A1026; stroke-opacity: .8; stroke-width: 2.2;
   filter: drop-shadow(0 0 6px var(--gold));
 }
 
@@ -1363,8 +1365,17 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
     rotate(var(--a))
     translateX(calc(var(--r) * var(--globe-d) * .5 * (.52 + var(--words, 1) * .48)))
     rotate(calc(-1 * var(--a)));
-  /* Et la contre-rotation du cercle : meme duree, sens inverse. Sans elle, le
-     mot passerait la moitie du tour la tete en bas. */
+}
+
+/* La contre-rotation, sur un element a part : meme duree, sens inverse. Posee
+   sur le mot lui-meme, elle s'appliquait autour du centre du conteneur -- donc
+   du globe -- et annulait l'orbite au lieu de la seule orientation : 5 degres
+   parcourus en six secondes au lieu de 40, et des rayons qui variaient de 176
+   a 201 la ou ils devaient suivre --r.
+   Ici l'element est en ligne, son centre est le sien, et la rotation ne touche
+   que son orientation. */
+.globe-mot {
+  display: inline-block;
   animation: orbite-contre 54s linear infinite;
 }
 @keyframes orbite { to { rotate: 360deg; } }
@@ -1374,7 +1385,7 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
      fer vide que rien ne viendrait jamais remplir. On montre la sphère
      aboutie — continents et liaisons — en une seule image fixe. */
   .globe-stage { --wire: 0; --texture: 1; --words: 1; --arcs: 1; --pulse: 0; --bubble: 0; }
-  .globe-tourne, .globe-orbit, .globe-word { animation: none; }
+  .globe-tourne, .globe-orbit, .globe-mot { animation: none; }
 }
 
 /* ---------- jauge de lecture ---------- */

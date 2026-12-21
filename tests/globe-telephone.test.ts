@@ -89,3 +89,15 @@ test('la première bande montre la Terre, pas un fil de fer vide', () => {
   // Et les mots sont là : c'est le seul endroit où le téléphone les voit.
   expect(acte1).toMatch(/--words:\s*1/);
 });
+
+test('les bandes sont bien cachées là où le globe est fixé', () => {
+  // `display: none` était posé dans la requête 768, et `display: grid` juste
+  // après, hors requête : à spécificité égale la dernière gagne, donc les
+  // bandes restaient affichées. Mesuré : à 1280 px, deux Terres à l'écran —
+  // la fixe à droite et une bande en plein milieu.
+  const iNone = CSS.indexOf('.globe-band { display: none; }');
+  const iGrid = CSS.search(/\.globe-band \{[^}]*display: grid/);
+  expect(iNone, 'la règle qui cache doit exister').toBeGreaterThan(-1);
+  expect(iGrid, 'celle qui affiche aussi').toBeGreaterThan(-1);
+  expect(iGrid, 'et elle doit venir en premier').toBeLessThan(iNone);
+});

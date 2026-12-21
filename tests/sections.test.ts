@@ -249,10 +249,19 @@ test('le globe est décoratif : il n’est pas lu à voix haute', () => {
 
 test('les arcs se tracent par longueur normalisée, sans mesurer le DOM', () => {
   renderSections(root, SITE);
-  const arcs = [...root.querySelectorAll('[data-globe-arcs] path')];
+  // Les liaisons sont définies une fois, dans les `defs`, et seulement
+  // référencées par les quatre scènes : le tracé n'est plus sous
+  // `[data-globe-arcs]`, qui ne porte plus que deux `<use>`.
+  const arcs = [...root.querySelectorAll('#liens-d path')];
 
   expect(arcs.length).toBeGreaterThan(0);
   expect(arcs.every((a) => a.getAttribute('pathLength') === '1')).toBe(true);
+  expect(
+    [...root.querySelectorAll('[data-globe-arcs]')].every(
+      (g) => g.querySelectorAll('use').length === 2,
+    ),
+    'chaque scène pose deux copies bout à bout',
+  ).toBe(true);
 });
 
 test("aucun élément à révéler n'est laissé hors de son groupe", () => {
