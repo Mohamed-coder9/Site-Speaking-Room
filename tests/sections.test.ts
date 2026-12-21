@@ -19,14 +19,14 @@ test('les six destinations sont rendues', () => {
 });
 
 test('la section de l’équipe disparaît quand il n’y a personne à montrer', () => {
-  rendrePage(root, 'club');
+  rendrePage(root, 'a-propos');
   expect(root.querySelector('[data-section="team"]')).not.toBeNull();
   rendrePage(root, 'club', { ...SITE, team: [] });
   expect(root.querySelector('[data-section="team"]')).toBeNull();
 });
 
 test('chaque fiche porte un portrait, un nom, un rôle et une phrase', () => {
-  rendrePage(root, 'club');
+  rendrePage(root, 'a-propos');
   const fiches = [...root.querySelectorAll('[data-member]')];
   expect(fiches).toHaveLength(SITE.team.length);
   expect(
@@ -46,7 +46,7 @@ test('le bandeau défilant a disparu de la page', () => {
 });
 
 test("la section de l’équipe ne montre que l’équipe", () => {
-  rendrePage(root, 'club');
+  rendrePage(root, 'a-propos');
   expect(root.querySelectorAll('[data-voice]')).toHaveLength(0);
   expect(root.querySelectorAll('[data-member]')).toHaveLength(SITE.team.length);
 });
@@ -60,27 +60,39 @@ test('le déroulé d’une séance est rendu par ses neuf rôles', () => {
   expect(root.querySelectorAll('[data-section="session"] [data-role]')).toHaveLength(9);
 });
 
-test("le héros ne porte que deux portes : s'inscrire, ou venir voir", () => {
+test("le héros ne porte que deux portes : parler du projet, ou voir l'offre", () => {
   renderSections(root, SITE);
   const hero = root.querySelector('[data-section="hero"]');
   expect([...hero!.querySelectorAll('[data-door]')].map((d) => d.getAttribute('data-door'))).toEqual([
     'inscription',
-    'invite',
+    'programmes',
   ]);
   // Les quatre restent en bas de page, où le lecteur a tout lu.
   const bas = root.querySelector('[data-section="cta"]');
   expect(bas!.querySelectorAll('[data-door]')).toHaveLength(4);
 });
 
-test("venir en invité a sa propre porte et son propre message", () => {
+test("venir à une séance a sa propre porte et son propre message", () => {
   renderSections(root, SITE);
   const porte = root.querySelector('[data-door="invite"]');
   expect(porte).not.toBeNull();
-  expect(decodeURIComponent(porte?.getAttribute('href') ?? '')).toMatch(/invité/i);
+  expect(decodeURIComponent(porte?.getAttribute('href') ?? '')).toMatch(/Speaking Club/i);
 });
 
-test("ce que l’adhésion donne et les formules sont affichés", () => {
-  rendrePage(root, 'formation');
+test("aucune porte ne vise une ancre absente de sa page", () => {
+  // « Passer au local » visait #adresse, qui ne vit plus que sur la page
+  // Contact : la porte était morte sur les six autres pages.
+  for (const p of ['', 'formations', 'certifications', 'bourses', 'a-propos', 'club', 'contact']) {
+    rendrePage(root, p);
+    for (const a of root.querySelectorAll('[data-door][href^="#"]')) {
+      const id = a.getAttribute('href')!.slice(1);
+      expect(root.querySelector(`#${id}`), `${p} : #${id} n'existe pas`).not.toBeNull();
+    }
+  }
+});
+
+test("ce que l’offre donne et les formules sont affichés", () => {
+  rendrePage(root, 'formations');
   expect(root.querySelectorAll('[data-benefit]')).toHaveLength(SITE.benefits.length);
   expect(root.querySelectorAll('[data-track]')).toHaveLength(SITE.tracks.length);
 });
@@ -105,24 +117,24 @@ test('« Nous écrire » et « Je m’inscris » ne portent pas le même message
 });
 
 test("l'e-mail et le TikTok du club sont atteignables depuis la page", () => {
-  renderSections(root, SITE);
+  rendrePage(root, 'contact');
   expect(root.querySelector('a[href^="mailto:"]')).not.toBeNull();
   expect(root.querySelector('a[href*="tiktok.com"]')).not.toBeNull();
 });
 
 test('aucun lien WhatsApp mort quand le numéro est vide', () => {
-  renderSections(root, { ...SITE, contact: { ...SITE.contact, whatsappE164: '' } });
+  rendrePage(root, 'contact', { ...SITE, contact: { ...SITE.contact, whatsappE164: '' } });
   expect(root.querySelector('a[href^="https://wa.me"]')).toBeNull();
   expect(root.querySelectorAll('a[href=""], a:not([href])')).toHaveLength(0);
 });
 
 test('la section adresse disparaît tant que l’adresse est vide', () => {
-  renderSections(root, { ...SITE, contact: { ...SITE.contact, address: '' } });
+  rendrePage(root, 'contact', { ...SITE, contact: { ...SITE.contact, address: '' } });
   expect(root.querySelector('[data-section="address"]')).toBeNull();
 });
 
 test('les tarifs du club sont affichés sur leur carte', () => {
-  rendrePage(root, 'formation');
+  rendrePage(root, 'formations');
   const prix = [...root.querySelectorAll('[data-section="offers"] .price')].map(
     (e) => e.textContent,
   );
@@ -132,13 +144,13 @@ test('les tarifs du club sont affichés sur leur carte', () => {
 });
 
 test('une offre sans tarif publié n’affiche pas de prix vide', () => {
-  rendrePage(root, 'formation', { ...SITE, offers: SITE.offers.map((o) => ({ ...o, price: null })) });
+  rendrePage(root, 'formations', { ...SITE, offers: SITE.offers.map((o) => ({ ...o, price: null })) });
 
   expect(root.querySelectorAll('[data-section="offers"] .price')).toHaveLength(0);
 });
 
 test('le tarif du test de niveau est annoncé avant les offres', () => {
-  rendrePage(root, 'formation');
+  rendrePage(root, 'formations');
   const section = root.querySelector('[data-section="offers"]') as HTMLElement;
 
   expect(section.textContent).toContain('2 000 F CFA');
@@ -187,7 +199,7 @@ test('le numéro du club ouvre bien les portes du site', () => {
 });
 
 test('le local et ses horaires sont affichés', () => {
-  renderSections(root, SITE);
+  rendrePage(root, 'contact');
   const section = root.querySelector('[data-section="address"]') as HTMLElement;
 
   expect(section).not.toBeNull();
@@ -271,8 +283,10 @@ test('aucun contenu ne se répète d’une page à l’autre', () => {
   }
 });
 
-test('la devise est à l’accueil, sous le logo', () => {
-  expect(html).toMatch(/hero-logo[\s\S]{0,400}?Learn Today, Lead Tomorrow/);
+test('la signature de la marque est à l’accueil, sous le logo', () => {
+  // « Learn. Qualify. Grow. Go Beyond. » couvre les quatre pôles ; l'ancienne
+  // devise ne parlait que d'apprendre.
+  expect(html).toMatch(/hero-logo[\s\S]{0,400}?Learn\. Qualify\. Grow\. Go Beyond\./);
 });
 
 test('les neuf rôles sont numérotés : c’est une séquence', () => {

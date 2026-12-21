@@ -25,7 +25,7 @@ test("le greffon Vite écrit le contenu dans la page livrée", () => {
     path: '/index.html',
   });
 
-  expect(out).toContain('Ici, on parle');
+  expect(out).toContain('de dépasser les frontières');
   expect(out).not.toContain('<div id="app"></div>');
 });
 
@@ -37,11 +37,11 @@ test('chaque page reçoit son propre contenu, pas celui de l’accueil', () => {
     greffon.transformIndexHtml('<body><div id="app"></div></body>', { path: chemin });
 
   expect(page('/club.html')).toContain('Chacun a son rôle');
-  expect(page('/formation.html')).toContain('Speaking Room Formation');
-  expect(page('/activites.html')).toContain('on pratique');
+  expect(page('/formations.html')).toContain('Anglais professionnel');
+  expect(page('/certifications.html')).toContain('Notre méthode');
   expect(page('/bourses.html')).toContain('bourse');
   // L'accueil est la seule à porter l'accroche.
-  expect(page('/club.html')).not.toContain('Ici, on parle');
+  expect(page('/club.html')).not.toContain('de dépasser les frontières');
 });
 
 test('un chemin inconnu rend l’accueil, jamais une page vide', () => {

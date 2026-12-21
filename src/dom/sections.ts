@@ -52,32 +52,39 @@ function icone(porte: string): string {
 }
 
 function doors(site: Site, combien: 'deux' | 'toutes' = 'toutes'): string {
-  // Deux portes, deux messages. Elles partageaient le premier, si bien que
-  // « Nous écrire » faisait dire au visiteur qu'il voulait s'inscrire alors
-  // qu'il n'avait qu'une question.
+  // Les portes disent ce qui se passe quand on clique, et non ce qu'elles
+  // sont. « Parlons de votre projet » ouvre une conversation ; « Je m'inscris »
+  // engageait quelqu'un qui ne sait pas encore à quoi.
+  //
+  // Chaque porte a son propre message pré-rempli : elles le partageaient, si
+  // bien qu'une question devenait une demande d'inscription.
   const wa = whatsappUrl(site.contact);
   const waQuestion = whatsappUrl(site.contact, site.contact.whatsappAsk);
   const waInvite = whatsappUrl(site.contact, site.contact.whatsappGuest);
   const out: string[] = [];
   if (wa) {
     out.push(
-      `<a class="btn" data-magnet data-door="inscription" href="${esc(wa)}" target="_blank" rel="noopener">${icone('inscription')}<span>Je m'inscris</span></a>`,
+      `<a class="btn" data-magnet data-door="inscription" href="${esc(wa)}" target="_blank" rel="noopener">${icone('inscription')}<span>Parlons de votre projet</span></a>`,
     );
   }
-  if (waInvite) {
-    out.push(
-      `<a class="btn-ghost" data-magnet data-door="invite" href="${esc(waInvite)}" target="_blank" rel="noopener">${icone('invite')}<span>Venir en invité</span></a>`,
-    );
-  }
+  // Celle-ci ne part pas sur WhatsApp : quelqu'un qui veut voir ce qu'on
+  // propose n'a aucune raison d'ouvrir une conversation pour cela.
+  out.push(
+    `<a class="btn-ghost" data-magnet data-door="programmes" href="/formations.html">${icone('invite')}<span>Découvrir nos programmes</span></a>`,
+  );
   if (combien === 'toutes') {
     if (waQuestion) {
       out.push(
-        `<a class="btn-ghost" data-magnet data-door="contact" href="${esc(waQuestion)}" target="_blank" rel="noopener">${icone('contact')}<span>Nous écrire</span></a>`,
+        `<a class="btn-ghost" data-magnet data-door="contact" href="${esc(waQuestion)}" target="_blank" rel="noopener">${icone('contact')}<span>Poser une question</span></a>`,
       );
     }
-    if (site.contact.address) {
+    // La porte du club garde son propre message : elle annonce une venue, et
+    // le club demande d'être prévenu. L'ancienne porte « Passer au local »
+    // visait #adresse — une ancre qui ne vit plus que sur la page Contact,
+    // donc un lien mort sur les six autres.
+    if (waInvite) {
       out.push(
-        `<a class="btn-ghost" data-magnet data-door="local" href="#adresse">${icone('local')}<span>Passer au local</span></a>`,
+        `<a class="btn-ghost" data-magnet data-door="invite" href="${esc(waInvite)}" target="_blank" rel="noopener">${icone('local')}<span>Venir à une séance</span></a>`,
       );
     }
   }
@@ -92,28 +99,23 @@ function discover(): string {
 
 /**
  * L'en-tête. La profondeur vient de quatre plans qui ne bougent pas à la
- * même vitesse : le ciel, le sol en fuite, l'arc du logo, et la pile de
- * verre. C'est le décalage entre eux qui fait le relief, pas une vraie 3D.
+ * Le fond ne porte plus de décor : ni halos flous en parallaxe, ni sol en
+ * fuite, ni fluide calculé. Ce qui bouge dans la page est ce que le lecteur
+ * regarde — le globe, les blocs qui arrivent — et rien derrière.
  */
 function hero(site: Site): string {
   return `
   <section class="hero" data-section="hero">
-    <div class="sky" aria-hidden="true">
-      <span class="orb orb-a"></span>
-      <span class="orb orb-b" data-parallax="0.3"></span>
-      <span class="orb orb-c" data-parallax="0.18"></span>
-      <div class="floor-box" data-parallax="0.55"><div class="floor"></div></div>
-    </div>
-
     <div class="stage">
       <div class="wrap hero-inner" data-recede>
         <div class="hero-copy">
           <img class="hero-logo" src="/logos/speaking-room.webp"
                alt="Speaking Room" width="818" height="341" fetchpriority="high" />
-          <p class="motto">${esc(site.motto)}</p>
-          <h1 data-reveal>Ici, on parle anglais<br /><span class="shine">pour de vrai.</span></h1>
-          <p class="lead">Débutant ou pas, on te laisse parler dès le premier jour.
-            Et ça ne s'arrête pas à la salle : certification, bourse, départ.</p>
+          <p class="motto">${esc(site.signature)}</p>
+          <h1 data-reveal>Votre potentiel mérite<br /><span class="shine">de dépasser les frontières.</span></h1>
+          <p class="lead">Formation, certification, accompagnement académique.
+            Speaking Room vous donne de quoi transformer une ambition en projet
+            qui tient debout.</p>
           ${doors(site, 'deux') || discover()}
         </div>
       </div>
@@ -374,6 +376,218 @@ function globeBand(acte: 1 | 2 | 3): string {
 /** Un bandeau qui ne s'arrête jamais : il donne le pouls de la page entre
  *  deux blocs, et il porte les touches d'anglais du club. */
 
+/** Les quatre pôles, nommés par ce que la personne veut accomplir.
+ *
+ *  Un visiteur ne cherche pas « nos services » : il cherche s'il est au bon
+ *  endroit. L'objectif passe donc avant le nom du pôle, et chaque carte a son
+ *  propre bouton — quatre portes, pas un parcours imposé.
+ */
+function poles(site: Site): string {
+  if (site.poles.length === 0) return '';
+  const cartes = site.poles
+    .map(
+      (p) => `
+      <article class="card glass pole" data-arrive data-tilt>
+        <h3>${esc(p.objectif)}</h3>
+        <p class="pole-nom">${esc(p.name)}</p>
+        <p>${esc(p.blurb)}</p>
+        <a class="btn-ghost btn-sm" href="${p.href}">${esc(p.cta)}</a>
+      </article>`,
+    )
+    .join('');
+  return `
+  <section id="poles" data-section="poles">
+    <div class="wrap">
+      <p class="kicker">Nos services</p>
+      <h2 data-reveal>Que souhaitez-vous<br /><span class="shine">accomplir ?</span></h2>
+      <p class="lead">Chaque service existe pour lui-même. Vous prenez celui qui
+        répond à votre objectif, et rien d'autre.</p>
+      <div class="grid grid-2 deep" data-arrive-group>${cartes}</div>
+    </div>
+  </section>`;
+}
+
+/** Les programmes de formation. Les objectifs sont ce qui vend : on y lit ce
+ *  qu'on saura faire, pas ce que le cours contient. */
+function programmes(site: Site): string {
+  if (site.programmes.length === 0) return '';
+  const cartes = site.programmes
+    .map(
+      (p) => `
+      <article class="card glass" id="${p.slug}" data-arrive data-tilt>
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.blurb)}</p>
+        <ul class="objectifs">${p.objectifs.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
+      </article>`,
+    )
+    .join('');
+  return `
+  <section id="programmes" data-section="programmes">
+    <div class="wrap">
+      <p class="kicker">Nos programmes</p>
+      <h2 data-reveal>Développez aujourd'hui<br /><span class="shine">ce qui comptera demain.</span></h2>
+      <p class="lead">Quatre programmes, quatre points de départ. Le vôtre dépend
+        de ce que vous savez déjà faire et de ce que vous visez.</p>
+      <div class="grid grid-2 deep" data-arrive-group>${cartes}</div>
+    </div>
+  </section>`;
+}
+
+/** Comment la formation se déroule. C'est un argument commercial : on peut
+ *  suivre sans habiter Bamako et sans y passer ses journées. */
+function modalites(site: Site): string {
+  if (site.modalites.length === 0) return '';
+  const cartes = site.modalites
+    .map(
+      (m) => `
+      <article class="card glass" data-arrive data-tilt>
+        <h3>${esc(m.title)}</h3>
+        <p>${esc(m.body)}</p>
+      </article>`,
+    )
+    .join('');
+  return `
+  <section id="modalites" data-section="modalites">
+    <div class="wrap">
+      <p class="kicker">Comment ça se passe</p>
+      <h2 data-reveal>Apprenez ensemble,<br /><span class="shine">à votre rythme.</span></h2>
+      <div class="grid grid-2 deep" data-arrive-group>${cartes}</div>
+    </div>
+  </section>`;
+}
+
+/** Les certificats maison, et ce qu'ils ne sont pas.
+ *
+ *  La distinction n'est pas une précaution d'avocat : laisser croire que nous
+ *  délivrons le TOEFL serait faux, et le jour où un dossier est refusé pour
+ *  cela, c'est l'apprenant qui paie.
+ */
+function certificats(site: Site): string {
+  const c = site.certificats;
+  return `
+  <section id="certificats" class="band" data-section="certificats">
+    <div class="wrap">
+      <p class="kicker">Ce que vous repartez avec</p>
+      <h2 data-reveal>${esc(c.titre)}</h2>
+      <p class="lead" data-arrive>${esc(c.corps)}</p>
+      <p class="disclaimer" data-arrive>${esc(c.distinction)}</p>
+    </div>
+  </section>`;
+}
+
+/** Les préparations aux examens. Chaque carte nomme l'organisme qui délivre —
+ *  jamais nous. */
+function preparations(site: Site): string {
+  if (site.preparations.length === 0) return '';
+  const cartes = site.preparations
+    .map(
+      (p) => `
+      <article class="card glass" id="${p.slug}" data-arrive data-tilt>
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.blurb)}</p>
+        <p class="delivre">Certification délivrée par ${esc(p.delivre)}.</p>
+      </article>`,
+    )
+    .join('');
+  const etapes = site.methode
+    .map(
+      (m, i) => `
+        <li data-joining data-arrive><span aria-hidden="true">${i + 1}</span>${esc(m)}</li>`,
+    )
+    .join('');
+  return `
+  <section id="preparations" data-section="preparations">
+    <div class="wrap">
+      <p class="kicker">Nos préparations</p>
+      <h2 data-reveal>Vos compétences méritent<br /><span class="shine">d'être reconnues.</span></h2>
+      <p class="lead">Une certification pèse sur une admission, une bourse, une
+        embauche. Encore faut-il la préparer pour ce qu'elle demande vraiment.</p>
+      <div class="grid grid-3 deep" data-arrive-group>${cartes}</div>
+      <h3 class="sous-titre" data-arrive>Notre méthode</h3>
+      <ol class="joining" data-arrive-group>${etapes}</ol>
+    </div>
+  </section>`;
+}
+
+/** Les prestations d'accompagnement, vendues à l'unité, et l'avertissement. */
+function prestations(site: Site): string {
+  if (site.prestations.length === 0) return '';
+  const cartes = site.prestations
+    .map(
+      (p) => `
+      <article class="card glass" id="${p.slug}" data-arrive data-tilt>
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.blurb)}</p>
+      </article>`,
+    )
+    .join('');
+  return `
+  <section id="prestations" data-section="prestations">
+    <div class="wrap">
+      <p class="kicker">Accompagnement académique</p>
+      <h2 data-reveal>Un projet d'études<br /><span class="shine">mérite un plan.</span></h2>
+      <p class="lead">Les opportunités existent. Les trouver, comprendre leurs
+        conditions et monter un dossier qui tienne, c'est un travail — et c'est
+        une prestation payante, adaptée à chaque profil.</p>
+      <div class="grid grid-3 deep" data-arrive-group>${cartes}</div>
+      <p class="disclaimer" data-arrive>${esc(site.avertissementBourses)}</p>
+    </div>
+  </section>`;
+}
+
+/** Mission, vision, valeurs, engagement. */
+function identite(site: Site): string {
+  const valeurs = site.valeurs
+    .map(
+      (v) => `
+      <article class="card glass" data-arrive data-tilt>
+        <h3>${esc(v.nom)}</h3>
+        <p>${esc(v.corps)}</p>
+      </article>`,
+    )
+    .join('');
+  return `
+  <section id="identite" data-section="identite">
+    <div class="wrap">
+      <p class="kicker">Qui nous sommes</p>
+      <h2 data-reveal>Nous croyons au potentiel<br /><span class="shine">de ceux qui veulent aller plus loin.</span></h2>
+      <p class="lead">Speaking Room est une entreprise de formation et
+        d'accompagnement. Nous aidons les étudiants, les jeunes diplômés et les
+        professionnels à mieux se préparer à ce que le monde académique et
+        professionnel attend d'eux.</p>
+      <h3 class="sous-titre" data-arrive>Notre mission</h3>
+      <p class="lead" data-arrive>${esc(site.mission)}</p>
+      <h3 class="sous-titre" data-arrive>Notre vision</h3>
+      <p class="lead" data-arrive>${esc(site.vision)}</p>
+      <h3 class="sous-titre" data-arrive>Nos valeurs</h3>
+      <div class="grid grid-3 deep" data-arrive-group>${valeurs}</div>
+      <p class="free" data-arrive>${esc(site.engagement)}</p>
+    </div>
+  </section>`;
+}
+
+/** Les questions qu'on se pose avant d'écrire. */
+function faq(site: Site): string {
+  if (site.faq.length === 0) return '';
+  const items = site.faq
+    .map(
+      (f) => `
+      <details class="question" data-arrive>
+        <summary>${esc(f.q)}</summary>
+        <p>${esc(f.r)}</p>
+      </details>`,
+    )
+    .join('');
+  return `
+  <section id="faq" class="band" data-section="faq">
+    <div class="wrap">
+      <p class="kicker">Questions fréquentes</p>
+      <h2 data-reveal>Ce qu'on nous demande<br /><span class="shine">le plus souvent.</span></h2>
+      <div class="faq" data-arrive-group>${items}</div>
+    </div>
+  </section>`;
+}
+
 function steps(site: Site): string {
   const cards = site.steps
     .map(
@@ -386,10 +600,13 @@ function steps(site: Site): string {
     )
     .join('');
   return `
-  <section id="parcours" data-section="steps">
+  <section id="approche" class="band" data-section="steps">
     <div class="wrap">
-      <p class="kicker">Comment ça marche</p>
-      <h2 data-reveal>Trois étapes,<br /><span class="shine">un seul chemin.</span></h2>
+      <p class="kicker">Notre approche</p>
+      <h2 data-reveal>De l'apprentissage<br /><span class="shine">à l'action.</span></h2>
+      <p class="lead">Une formation prend sa valeur quand elle permet d'obtenir
+        quelque chose. C'est pourquoi nous associons apprentissage, pratique et
+        accompagnement.</p>
       <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
     </div>
   </section>`;
@@ -418,8 +635,8 @@ function session(site: Site): string {
       <h2 data-reveal>Chacun a son rôle,<br /><span class="shine">chacun passe.</span></h2>
       <p class="lead">${esc(site.rolesLede)} Le format ne change pas d&rsquo;une semaine à
         l&rsquo;autre : un thème, trois heures, et à la fin des retours précis et les
-        distinctions « Best of the Week ». Tu sais, en arrivant, à quel moment ce
-        sera ton tour.</p>
+        distinctions « Best of the Week ». Vous savez, en arrivant, à quel moment ce
+        sera votre tour.</p>
       <ol class="roles" data-arrive-group>${roles}</ol>
     </div>
   </section>`;
@@ -484,19 +701,19 @@ function offers(site: Site): string {
   return `
   <section id="offres" data-section="offers">
     <div class="wrap">
-      <p class="kicker">Ce que le club t'apporte</p>
-      <h2 data-reveal>On te prépare,<br /><span class="shine">et on t'y emmène.</span></h2>
-      <p class="lead">Le TOEFL et l'EFSET ne sont pas des murs. Le club t'entraîne,
-        t'explique l'inscription et reste avec toi jusqu'au jour de l'examen.</p>
+      <p class="kicker">Nos formules et nos tarifs</p>
+      <h2 data-reveal>Ce que ça coûte,<br /><span class="shine">dit clairement.</span></h2>
+      <p class="lead">Chaque formule a son tarif et ses modalités. Vous prenez
+        celle qui répond à votre objectif — rien ne vous oblige à les cumuler.</p>
       ${promesses}
       <p class="note">On commence par un test de niveau à ${esc(site.levelTest)} :
-        il situe où tu en es, rien de plus.</p>
+        il situe où vous en êtes, rien de plus.</p>
       <div class="grid grid-4 deep" data-arrive-group>${cards}</div>
       ${certifs}
       ${
         site.benefits.length
           ? `<div class="gives">
-        <h3>Ce que l&rsquo;adhésion te donne</h3>
+        <h3>Ce que l&rsquo;adhésion vous donne</h3>
         <ul data-arrive-group>${site.benefits
           .map((b) => `<li data-benefit data-arrive>${esc(b)}</li>`)
           .join('')}</ul>
@@ -530,8 +747,8 @@ function destinations(site: Site): string {
       <p class="kicker">Et après</p>
       <h2 data-reveal>Des bourses, <span class="shine">quand c'est le moment.</span></h2>
       <p class="lead">Partir étudier à l'étranger est une possibilité ouverte par nos
-        partenaires — pas une promesse du club. Quand ton niveau suit, on t'aide à y
-        voir clair sur le dossier et sur l'anglais qu'il demande.</p>
+        partenaires — pas une promesse du club. Quand votre niveau suit, on vous
+        aide à y voir clair sur le dossier et sur l'anglais qu'il demande.</p>
       <div class="grid grid-6 deep" data-arrive-group>${cards}</div>
       <p class="disclaimer">${esc(site.disclaimer)}</p>
     </div>
@@ -565,9 +782,9 @@ function team(site: Site): string {
   <section id="equipe" data-section="team">
     <div class="wrap">
       <p class="kicker">L&rsquo;équipe</p>
-      <h2 data-reveal>Tu ne seras<br /><span class="shine">jamais seul.</span></h2>
-      <p class="lead">Le dimanche, tu n&rsquo;arrives pas dans une salle vide. On t&rsquo;accueille,
-        on te donne la parole, et on te dit ensuite ce qui a marché et ce qui reste à travailler.</p>
+      <h2 data-reveal>Vous ne serez<br /><span class="shine">jamais seul.</span></h2>
+      <p class="lead">Le dimanche, vous n&rsquo;arrivez pas dans une salle vide. On vous accueille,
+        on vous donne la parole, et on vous dit ensuite ce qui a marché et ce qui reste à travailler.</p>
       ${grille}
     </div>
   </section>`;
@@ -581,13 +798,14 @@ function cta(site: Site): string {
   return `
   <section class="cta" data-section="cta">
     <div class="wrap">
-      <p class="kicker">Viens voir</p>
+      <p class="kicker">Parlons de votre projet</p>
       <img class="cta-logo" src="/logos/speaking-room.webp" alt="" width="818" height="341" loading="lazy" />
-      <h2 data-reveal>Viens parler.<br /><span class="shine">On t'attend.</span></h2>
-      <p class="lead">Pas de test d'entrée. Pas de niveau minimum.
-        Tu viens, tu t'assois, tu parles.</p>
-      <p class="free">La première séance ne coûte rien. Tu viens en invité, tu écoutes,
-        tu parles si tu veux — et tu décides après. Préviens juste le club avant de venir.</p>
+      <h2 data-reveal>Chaque grande ambition<br /><span class="shine">commence par une décision.</span></h2>
+      <p class="lead">Une formation, une certification, une bourse, une évolution
+        professionnelle : dites-nous ce que vous visez, nous vous dirons quel
+        service y répond.</p>
+      <p class="free">Le premier échange ne coûte rien et ne vous engage à rien.
+        On regarde votre objectif, votre niveau et vos délais — et vous décidez après.</p>
       ${d}${fallbackNote}
       ${
         site.joining.length
@@ -657,13 +875,23 @@ function footer(): string {
  *  bandeau affiche déjà et ne pas le redire. Changer les onglets ici suffit.
  */
 export const PAGES = [
-  { slug: '', fichier: 'index.html', nav: 'Accueil', label: 'Accueil', titre: "Speaking Room — le club où on parle anglais pour de vrai" },
-  { slug: 'club', fichier: 'club.html', nav: 'Club', label: 'Club', titre: 'Le club — Speaking Room' },
-  { slug: 'formation', fichier: 'formation.html', nav: 'Formation', label: 'Formation', titre: 'Les formations — Speaking Room' },
-  // Les activités n'ont pas d'onglet : quatre suffisent dans le bandeau, et
-  // c'est la page la moins décisive des cinq. Le menu la porte.
-  { slug: 'activites', fichier: 'activites.html', nav: null, label: 'Activités', titre: 'Les activités — Speaking Room' },
-  { slug: 'bourses', fichier: 'bourses.html', nav: 'Bourses', label: 'Bourses', titre: "Les bourses d'études — Speaking Room" },
+  { slug: '', fichier: 'index.html', nav: 'Accueil', label: 'Accueil',
+    titre: 'Speaking Room — formation, certification, accompagnement' },
+  { slug: 'formations', fichier: 'formations.html', nav: 'Formations', label: 'Formations',
+    titre: 'Nos formations — Speaking Room' },
+  { slug: 'certifications', fichier: 'certifications.html', nav: 'Certifications', label: 'Certifications',
+    titre: 'Préparation aux certifications — Speaking Room' },
+  { slug: 'bourses', fichier: 'bourses.html', nav: 'Bourses', label: 'Bourses & Opportunités',
+    titre: "Bourses et accompagnement académique — Speaking Room" },
+  // Les quatre onglets sont les quatre pôles qui se vendent. Le reste, qui
+  // rassure et qui oriente, vit dans le menu : on ne met pas « À propos »
+  // devant quelqu'un qui cherche d'abord ce que l'on fait pour lui.
+  { slug: 'a-propos', fichier: 'a-propos.html', nav: null, label: 'À propos',
+    titre: 'À propos — Speaking Room' },
+  { slug: 'club', fichier: 'club.html', nav: null, label: 'Speaking Club',
+    titre: 'Speaking Club — Speaking Room' },
+  { slug: 'contact', fichier: 'contact.html', nav: null, label: 'Contact',
+    titre: 'Contact — Speaking Room' },
 ] as const;
 
 export type Slug = (typeof PAGES)[number]['slug'];
@@ -675,30 +903,41 @@ export type Slug = (typeof PAGES)[number]['slug'];
  */
 function corps(site: Site, slug: string): string {
   switch (slug) {
-    case 'club':
-      return [session(site), team(site), cta(site)].join('');
-    case 'formation':
-      return [offers(site), cta(site)].join('');
-    case 'activites':
-      return [activities(site), cta(site)].join('');
+    case 'formations':
+      // `offers` porte les seuls tarifs que le club ait publiés. Tant que les
+      // nouveaux programmes n'ont pas les leurs, c'est ici qu'un visiteur
+      // trouve un prix — et un prix est ce qu'il cherche.
+      return [programmes(site), offers(site), modalites(site), certificats(site), cta(site)].join('');
+    case 'certifications':
+      // Pas de section « certificats » ici : chaque carte de préparation nomme
+      // déjà l'organisme qui délivre. C'est la distinction, écrite à l'endroit
+      // exact où la confusion pourrait naître.
+      return [preparations(site), cta(site)].join('');
     case 'bourses':
-      return [destinations(site), cta(site)].join('');
+      return [prestations(site), destinations(site), cta(site)].join('');
+    case 'a-propos':
+      return [identite(site), team(site), cta(site)].join('');
+    case 'club':
+      return [session(site), activities(site), cta(site)].join('');
+    case 'contact':
+      return [address(site), faq(site), cta(site)].join('');
     default:
       return [
         hero(site),
         // Sous 768 px le globe n'est plus fixé : il joue ses trois actes dans
         // trois bandes à lui, posées entre les sections.
         globeBand(1),
-        steps(site),
+        // Ce qu'on vend, tout de suite : le visiteur cherche s'il est au bon
+        // endroit, pas qui nous sommes.
+        poles(site),
         globeBand(2),
-        // Où c'est, avant d'inviter à venir : l'adresse répond à la question
-        // que pose l'invitation.
-        address(site),
+        steps(site),
         globeBand(3),
         cta(site),
       ].join('');
   }
 }
+
 
 /** La page entière, telle qu'elle est écrite dans le fichier à la construction. */
 export function pageHtml(site: Site, slug = ''): string {

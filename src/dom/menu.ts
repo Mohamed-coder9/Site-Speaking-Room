@@ -28,8 +28,6 @@ export const MENU_ENTREES: Entree[] = [
   })),
   // L'équipe vit dans la page du club, l'adresse dans l'accueil : deux
   // sections qui méritent d'être appelées par leur nom sans être des pages.
-  { href: '/club.html#equipe', label: 'À propos', onglet: false },
-  { href: '/#adresse', label: 'Contact', onglet: false },
 ];
 
 /** Le chemin d'une entrée, sans son ancre : c'est lui qui dit la page. */

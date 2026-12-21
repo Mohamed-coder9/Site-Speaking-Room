@@ -102,7 +102,9 @@ test('le déroulé d’une séance est celui que le club publie', () => {
 
 test("ce que l'adhésion donne est repris du club, point par point", () => {
   expect(SITE.benefits).toHaveLength(6);
-  expect(SITE.benefits.some((b) => /feedback/i.test(b))).toBe(true);
+  // « feedback » est devenu « retour » : le site est en français, et le mot
+  // français dit exactement la même chose.
+  expect(SITE.benefits.some((b) => /retour/i.test(b))).toBe(true);
   expect(SITE.benefits.some((b) => /bourses/i.test(b))).toBe(true);
 });
 
@@ -111,8 +113,8 @@ test('les formules du club sont listées, EF SET compris', () => {
   expect(SITE.tracks.some((t) => /EF ?SET/i.test(t))).toBe(true);
 });
 
-test("venir en invité est gratuit, et ne dit pas qu'on s'inscrit", () => {
-  expect(SITE.contact.whatsappGuest).toMatch(/invité/i);
+test("venir à une séance annonce une venue, pas une inscription", () => {
+  expect(SITE.contact.whatsappGuest).toMatch(/Speaking Club/i);
   expect(SITE.contact.whatsappGuest).not.toMatch(/inscrire/);
 });
 
@@ -121,10 +123,13 @@ test("les trois temps de l'inscription sont dits, test de niveau compris", () =>
   expect(SITE.joining.some((s) => s.includes('2 000 F'))).toBe(true);
 });
 
-test("« Nous écrire » ne fait pas dire au visiteur qu'il s'inscrit", () => {
-  expect(SITE.contact.whatsappMessage).toMatch(/inscrire/);
-  expect(SITE.contact.whatsappAsk).not.toMatch(/inscrire/);
-  expect(SITE.contact.whatsappAsk).toMatch(/informations/);
+test('chaque porte ouvre WhatsApp sur son propre sujet', () => {
+  // Trois portes, trois messages. Partagés, « Poser une question » faisait
+  // dire au visiteur qu'il s'inscrivait.
+  const { whatsappMessage, whatsappAsk, whatsappGuest } = SITE.contact;
+  expect(new Set([whatsappMessage, whatsappAsk, whatsappGuest]).size).toBe(3);
+  expect(whatsappMessage).toMatch(/projet/i);
+  expect(whatsappAsk).toMatch(/question/i);
 });
 
 test("l'e-mail et le TikTok du club sont renseignés", () => {

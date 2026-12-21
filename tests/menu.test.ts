@@ -14,18 +14,18 @@ test('le menu liste toutes les pages, et les deux qui ne sont pas des onglets', 
   const labels = MENU_ENTREES.map((e) => e.label);
   expect(labels).toEqual([
     'Accueil',
-    'Club',
-    'Formation',
-    'Activités',
-    'Bourses',
+    'Formations',
+    'Certifications',
+    'Bourses & Opportunités',
     'À propos',
+    'Speaking Club',
     'Contact',
   ]);
 });
 
 test('chaque entrée mène à une page, jamais au vide', () => {
   for (const e of MENU_ENTREES) {
-    expect(e.href, e.label).toMatch(/^\/(?:[a-z]+\.html)?(?:#[a-z]+)?$/);
+    expect(e.href, e.label).toMatch(/^\/(?:[a-z-]+\.html)?(?:#[a-z]+)?$/);
   }
 });
 
@@ -33,15 +33,15 @@ test('le menu est le complément du bandeau, jamais son double', () => {
   // Une seule liste dans le DOM, dans l'ordre des pages. Ce que le bandeau
   // affiche déjà s'y marque, et la feuille le cache là où le bandeau est
   // visible — sur téléphone il n'y a pas d'onglets, et tout reparaît.
-  mountMenu(document.body, '/formation.html');
+  mountMenu(document.body, '/formations.html');
   const lignes = [...document.querySelectorAll('.menu-panel li')];
   expect(lignes.map((li) => li.textContent)).toEqual([
     'Accueil',
-    'Club',
-    'Formation',
-    'Activités',
-    'Bourses',
+    'Formations',
+    'Certifications',
+    'Bourses & Opportunités',
     'À propos',
+    'Speaking Club',
     'Contact',
   ]);
 
@@ -49,9 +49,9 @@ test('le menu est le complément du bandeau, jamais son double', () => {
   const marquees = lignes.filter((li) => li.hasAttribute('data-onglet'));
   expect(marquees.map((li) => li.textContent)).toEqual([
     'Accueil',
-    'Club',
-    'Formation',
-    'Bourses',
+    'Formations',
+    'Certifications',
+    'Bourses & Opportunités',
   ]);
 
   const cache = regles().find(
@@ -80,7 +80,7 @@ test('le menu ne numérote pas ses entrées', () => {
 });
 
 test('la page ouverte est marquée dans le menu', () => {
-  mountMenu(document.body, '/formation.html');
+  mountMenu(document.body, '/formations.html');
   const courante = document.querySelectorAll('.menu-panel a[aria-current]');
   expect(courante).toHaveLength(1);
   expect(courante[0].textContent).toContain('Formation');

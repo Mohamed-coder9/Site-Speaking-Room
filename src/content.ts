@@ -1,3 +1,35 @@
+/** Un pôle : l'une des quatre choses que l'entreprise vend. Chacun a son
+ *  objectif, ses modalités, son tarif et son parcours — on n'oblige personne
+ *  à passer par les quatre. */
+export type Pole = {
+  slug: string;
+  /** Ce que la personne veut accomplir, dans ses mots à elle. */
+  objectif: string;
+  name: string;
+  blurb: string;
+  /** Ce que dit le bouton : l'action, jamais « en savoir plus ». */
+  cta: string;
+  href: string;
+};
+
+/** Un programme de formation : ce qu'on y apprend, et à quoi ça sert. */
+export type Programme = {
+  slug: string;
+  name: string;
+  blurb: string;
+  objectifs: string[];
+};
+
+/** Une préparation à un examen. `delivre` nomme l'organisme qui délivre la
+ *  certification — jamais nous. */
+export type Preparation = { slug: string; name: string; blurb: string; delivre: string };
+
+/** Une prestation d'accompagnement, vendue à l'unité. */
+export type Prestation = { slug: string; name: string; blurb: string };
+
+/** Une question qu'un visiteur se pose avant d'écrire. */
+export type Question = { q: string; r: string };
+
 export type Offer = {
   kind: 'formation' | 'certification';
   slug: string;
@@ -32,13 +64,13 @@ export type Member = {
 
 export type Contact = {
   whatsappE164: string;
-  /** Le message de la porte « Je m'inscris ». */
+  /** Le message de la porte principale, « Parlons de votre projet ». */
   whatsappMessage: string;
-  /** Celui de « Nous écrire ». Les deux portes partageaient le premier, si
+  /** Celui de « Poser une question ». Les portes partageaient le premier, si
    *  bien qu'une simple question faisait dire au visiteur qu'il s'inscrivait.
    *  Le texte est celui que le club emploie lui-même sur sa page Contact. */
   whatsappAsk: string;
-  /** Celui de « Venir en invité ». Le club demande d'être prévenu avant. */
+  /** Celui de « Venir à une séance » : le club demande d'être prévenu. */
   whatsappGuest: string;
   email: string;
   tiktok: string;
@@ -47,6 +79,26 @@ export type Contact = {
 };
 
 export type Site = {
+  /** La signature de la marque. Elle couvre les quatre pôles sans enfermer
+   *  l'entreprise dans le seul apprentissage de l'anglais. */
+  signature: string;
+  poles: Pole[];
+  programmes: Programme[];
+  preparations: Preparation[];
+  /** La méthode de préparation, étape par étape. */
+  methode: string[];
+  prestations: Prestation[];
+  /** Ce que l'accompagnement ne promet pas. Mot pour mot, et visible. */
+  avertissementBourses: string;
+  /** Les modalités : en groupe, en ligne, à son rythme. */
+  modalites: Step[];
+  /** Ce que vaut un certificat Speaking Room, et ce qu'il ne vaut pas. */
+  certificats: { titre: string; corps: string; distinction: string };
+  mission: string;
+  vision: string;
+  valeurs: { nom: string; corps: string }[];
+  engagement: string;
+  faq: Question[];
   /** La devise du club, dans le titre de son site officiel. */
   motto: string;
   /** Le test de niveau précède l'adhésion : c'est un passage, pas une offre. */
@@ -81,23 +133,268 @@ export type Site = {
 
 export const SITE: Site = {
   motto: 'Learn Today, Lead Tomorrow',
+  signature: 'Learn. Qualify. Grow. Go Beyond.',
   levelTest: '2 000 F CFA',
 
+  // Quatre pôles, quatre portes. Chacun se vend seul : on vient pour une
+  // préparation à l'IELTS sans rejoindre le club, et l'inverse est vrai.
+  // L'objectif est écrit à la première personne, parce que c'est ainsi que le
+  // visiteur se reconnaît — il ne cherche pas « nos services ».
+  poles: [
+    {
+      slug: 'formations',
+      objectif: "Je veux apprendre l'anglais",
+      name: 'Formation linguistique',
+      blurb:
+        "Comprendre, parler, écrire. En groupe et en ligne, à un rythme qui tient avec le reste de votre vie.",
+      cta: 'Voir les programmes',
+      href: '/formations.html',
+    },
+    {
+      slug: 'certifications',
+      objectif: 'Je veux une certification',
+      name: 'Préparation aux certifications',
+      blurb:
+        "TOEFL, IELTS, EF SET. Un programme bâti sur votre niveau de départ et sur l'examen que vous passez.",
+      cta: 'Choisir ma préparation',
+      href: '/certifications.html',
+    },
+    {
+      slug: 'bourses',
+      objectif: "Je veux étudier à l'étranger",
+      name: 'Accompagnement académique',
+      blurb:
+        "Trouver le programme, comprendre les conditions, monter un dossier qui tient. Prestation par prestation.",
+      cta: 'Demander un accompagnement',
+      href: '/bourses.html',
+    },
+    {
+      slug: 'leadership',
+      objectif: 'Je veux évoluer professionnellement',
+      name: 'Leadership et développement personnel',
+      blurb:
+        "Prendre la parole, défendre une idée, mener une équipe. Les compétences qu'aucun diplôme ne donne.",
+      cta: 'Développer mes compétences',
+      href: '/formations.html#leadership',
+    },
+  ],
+
+  programmes: [
+    {
+      slug: 'anglais-general',
+      name: 'Anglais général',
+      blurb:
+        "Les bases, solides : comprendre ce qu'on vous dit, et vous faire comprendre. C'est par là qu'on commence quand on part de loin.",
+      objectifs: [
+        'Acquérir le vocabulaire du quotidien',
+        'Maîtriser les structures essentielles',
+        "Comprendre un échange à vitesse normale",
+        "S'exprimer à l'oral et à l'écrit",
+      ],
+    },
+    {
+      slug: 'anglais-conversationnel',
+      name: 'Anglais conversationnel',
+      blurb:
+        "Vous comprenez déjà, mais les mots ne viennent pas assez vite. Ce programme-là est fait pour ce moment précis.",
+      objectifs: [
+        'Gagner en fluidité',
+        'Travailler la prononciation',
+        'Tenir une conversation sans la préparer',
+        'Dire ce que vous pensez, clairement',
+      ],
+    },
+    {
+      slug: 'anglais-professionnel',
+      name: 'Anglais professionnel',
+      blurb:
+        "L'anglais du travail : la réunion, le courriel, la présentation, l'entretien. Celui qui se juge.",
+      objectifs: [
+        'Participer à une réunion',
+        'Rédiger un courriel professionnel',
+        'Présenter un projet',
+        'Réussir un entretien en anglais',
+      ],
+    },
+    {
+      slug: 'leadership',
+      name: 'Leadership et développement personnel',
+      blurb:
+        "Ce qui décide d'une candidature autant que la langue : savoir se tenir, parler devant, trancher.",
+      objectifs: [
+        'Prendre la parole en public',
+        'Diriger et prendre une initiative',
+        'Gagner en confiance',
+        'Gérer son temps et ses priorités',
+        "Travailler en équipe",
+      ],
+    },
+  ],
+
+  preparations: [
+    {
+      slug: 'toefl',
+      name: 'TOEFL',
+      blurb:
+        "Les quatre épreuves, une par une, et le niveau de langue qu'elles demandent vraiment.",
+      delivre: 'ETS',
+    },
+    {
+      slug: 'ielts',
+      name: 'IELTS',
+      blurb:
+        "Le format, le minutage, et l'entraînement à chaque composante — l'oral compris.",
+      delivre: 'British Council, IDP et Cambridge',
+    },
+    {
+      slug: 'efset',
+      name: 'EF SET',
+      blurb:
+        "Votre niveau situé sur l'échelle européenne A1–C2, et de quoi le présenter.",
+      delivre: 'EF Education First',
+    },
+  ],
+
+  methode: [
+    'Évaluation de votre niveau de départ',
+    'Identification de ce qui vous coûte des points',
+    'Programme de préparation bâti sur ces deux-là',
+    'Entraînement régulier, pas de bachotage de dernière minute',
+    'Simulations et tests blancs, selon le programme',
+    'Suivi de progression entre le départ et le jour J',
+  ],
+
+  prestations: [
+    {
+      slug: 'recherche',
+      name: "Recherche d'opportunités",
+      blurb: "Les programmes de bourses qui correspondent à votre profil, pas une liste générale.",
+    },
+    {
+      slug: 'orientation',
+      name: 'Orientation académique',
+      blurb: "Clarifier le projet : quelle filière, quel pays, quel établissement.",
+    },
+    {
+      slug: 'eligibilite',
+      name: "Analyse des conditions d'éligibilité",
+      blurb: "Savoir avant de postuler si le dossier a une chance, et ce qui lui manque.",
+    },
+    {
+      slug: 'dossier',
+      name: 'Constitution du dossier',
+      blurb: "Les pièces, l'ordre, les traductions, les délais. C'est là que les candidatures tombent.",
+    },
+    {
+      slug: 'lettre-cv',
+      name: 'Lettre de motivation et CV académique',
+      blurb: "Présenter votre parcours et vos ambitions d'une façon qui se lit en deux minutes.",
+    },
+    {
+      slug: 'entretien',
+      name: "Préparation à l'entretien",
+      blurb: "Défendre votre projet devant un jury, et répondre à ce qu'on vous demandera vraiment.",
+    },
+  ],
+
+  avertissementBourses:
+    "Speaking Room fournit un accompagnement et une assistance à la candidature. La décision d'admission ou d'attribution d'une bourse appartient exclusivement aux établissements et organismes concernés.",
+
+  modalites: [
+    {
+      slug: 'groupe',
+      title: 'En groupe',
+      body: "On apprend une langue avec d'autres gens. Le groupe vous donne quelqu'un à qui parler, et une raison de venir.",
+    },
+    {
+      slug: 'en-ligne',
+      title: 'En ligne',
+      body: "Les formations se tiennent principalement à distance. Vous n'avez pas besoin d'habiter Bamako pour suivre.",
+    },
+    {
+      slug: 'adapte',
+      title: 'Adapté à votre niveau',
+      body: "Le contenu et le rythme dépendent du programme choisi et du point d'où vous partez.",
+    },
+    {
+      slug: 'suivi',
+      title: 'Suivi pédagogique',
+      body: "On vous dit où vous progressez et ce qui vous retient encore. Autrement, on avance à l'aveugle.",
+    },
+  ],
+
+  certificats: {
+    titre: 'Chaque compétence acquise mérite une trace',
+    corps:
+      "À l'issue des formations concernées, Speaking Room délivre sa propre attestation ou son certificat de formation, selon le programme et les conditions de validation. Il vous permet de justifier votre parcours auprès d'un employeur ou d'un établissement.",
+    distinction:
+      "Un certificat Speaking Room atteste d'une formation suivie chez nous. Il est distinct des certifications internationales — TOEFL, IELTS, EF SET — qui sont délivrées par leurs organismes, et par eux seuls.",
+  },
+
+  mission:
+    "Donner à chacun les moyens de concrétiser ses ambitions : développer son potentiel, renforcer son profil, et saisir les occasions qui se présentent.",
+  vision:
+    "Former une génération compétente, confiante et ouverte sur le monde — capable de communiquer, d'innover et de diriger dans un environnement de plus en plus international.",
+
+  valeurs: [
+    { nom: 'Excellence', corps: "La qualité d'abord, dans ce qu'on enseigne et dans la façon dont on accompagne." },
+    { nom: 'Engagement', corps: "On s'investit dans la progression de chacun, pas seulement dans son inscription." },
+    { nom: 'Accessibilité', corps: "L'apprentissage et l'orientation doivent rester à portée de profils différents." },
+    { nom: 'Innovation', corps: "Des méthodes vivantes, adaptées à la façon dont le monde travaille aujourd'hui." },
+    { nom: 'Ouverture', corps: "La curiosité, l'échange, et des perspectives qui dépassent les frontières." },
+  ],
+
+  engagement:
+    "Une formation n'est pas une transmission de connaissances. C'est un endroit où l'on apprend, où l'on pratique, où l'on progresse — et d'où l'on repart avec de quoi préparer la suite.",
+
+  faq: [
+    {
+      q: 'Les formations se déroulent-elles en présentiel ou en ligne ?',
+      r: "Principalement en ligne et en groupe. Les modalités varient selon le programme et les besoins des apprenants.",
+    },
+    {
+      q: 'Puis-je suivre une seule formation sans rejoindre le Speaking Club ?',
+      r: "Oui. Chaque service est indépendant : vous prenez celui qui correspond à votre objectif, et rien d'autre.",
+    },
+    {
+      q: 'Speaking Room délivre-t-elle des certificats ?',
+      r: "Oui, ses propres attestations et certificats de formation, pour les programmes concernés et selon les conditions de validation.",
+    },
+    {
+      q: "Les formations préparent-elles au TOEFL et à l'IELTS ?",
+      r: "Oui, ainsi qu'à l'EF SET. Les certifications officielles, elles, sont délivrées par leurs organismes respectifs.",
+    },
+    {
+      q: "L'accompagnement aux bourses est-il gratuit ?",
+      r: "Non. C'est une prestation professionnelle payante, dont le tarif dépend de la nature de l'accompagnement demandé.",
+    },
+    {
+      q: 'Faut-il déjà un bon niveau pour commencer ?',
+      r: "Non. Les formations s'adaptent à différents niveaux, une fois votre point de départ identifié.",
+    },
+    {
+      q: 'Comment s’inscrire ?',
+      r: "Écrivez-nous. On regarde ensemble votre objectif, et on vous dit quel service y répond.",
+    },
+  ],
+
+  // Notre approche. Ce ne sont pas trois étapes obligatoires : c'est ce que
+  // l'accompagnement recouvre. On peut n'en prendre qu'une.
   steps: [
     {
-      slug: 'parler',
-      title: 'On parle',
-      body: "Des séances de conversation en petit groupe. On te laisse parler dès le premier jour, et on corrige en douceur — jamais devant tout le monde.",
+      slug: 'apprendre',
+      title: 'Apprendre',
+      body: "Acquérir une langue, une méthode, une aisance. Le point de départ se mesure avant de commencer, pour savoir où l'on va.",
     },
     {
-      slug: 'certifier',
-      title: 'On se certifie',
-      body: "Une préparation encadrée au TOEFL et à l'EFSET, avec un vrai entraînement à l'oral.",
+      slug: 'se-preparer',
+      title: 'Se préparer',
+      body: "S'entraîner aux exigences réelles d'un examen, d'un jury, d'un dossier. C'est là que se gagne une candidature.",
     },
     {
-      slug: 'partir',
-      title: 'On part',
-      body: "Un accompagnement sur le dossier de bourse et sur le choix du pays.",
+      slug: 'evoluer',
+      title: 'Évoluer',
+      body: "Mettre ces compétences au service d'un projet : un poste, une admission, un départ. La formation n'est pas une fin.",
     },
   ],
 
@@ -106,7 +403,7 @@ export const SITE: Site = {
       kind: 'formation',
       slug: 'en-ligne',
       name: 'Cours en ligne, en tête-à-tête',
-      blurb: "Un professeur pour toi seul, par Zoom. Tu n'as pas besoin d'être à Bamako, ni d'être libre le dimanche.",
+      blurb: "Un professeur pour vous seul, par Zoom. Vous n'avez pas besoin d'être à Bamako, ni d'être libre le dimanche.",
       // Le club n'a pas publié de tarif pour ce cours : la carte n'affiche
       // rien plutôt qu'un « sur demande » que personne n'a dit.
       price: null,
@@ -136,7 +433,7 @@ export const SITE: Site = {
       kind: 'certification',
       slug: 'efset',
       name: 'EFSET',
-      blurb: "Ton niveau d'anglais, certifié et vérifiable, sur l'échelle européenne A1–C2.",
+      blurb: "Votre niveau d'anglais, certifié et vérifiable, sur l'échelle européenne A1–C2.",
       price: '35 000 F CFA',
     },
   ],
@@ -173,7 +470,7 @@ export const SITE: Site = {
       slug: 'moussa-koita',
       name: 'Moussa Koita',
       role: 'Président · modérateur des séances',
-      bio: "C'est lui qui ouvre le dimanche, distribue les rôles, et vient te chercher quand tu n'oses pas lever la main.",
+      bio: "C'est lui qui ouvre le dimanche, distribue les rôles, et vient vous chercher quand vous n'osez pas lever la main.",
       words: "You don't just speak English, you open doors to the world.",
       photo: '/photos/moussa-koita.webp',
       width: 420,
@@ -193,7 +490,7 @@ export const SITE: Site = {
       slug: 'mr-drame',
       name: 'Mr Dramé',
       role: 'Évaluateur des séances',
-      bio: 'Après chaque prise de parole, il te rend un avis précis : prononciation, structure, aisance. Pour te faire progresser, jamais pour te juger.',
+      bio: 'Après chaque prise de parole, il vous rend un avis précis : prononciation, structure, aisance. Pour vous faire progresser, jamais pour vous juger.',
       words: '',
       photo: '/photos/mr-drame.webp',
       width: 420,
@@ -208,7 +505,7 @@ export const SITE: Site = {
   // Repris de la page Adhésion du club, dans son ordre.
   benefits: [
     'Accès à toutes les séances du club',
-    'Un feedback personnalisé sur tes prises de parole',
+    'Un retour personnalisé sur vos prises de parole',
     "Des rôles de leadership dans l'animation des séances",
     'La participation aux défis et aux compétitions',
     'Les informations sur les bourses, les formations et les certifications',
@@ -227,9 +524,9 @@ export const SITE: Site = {
   // Le club fait passer par un formulaire ; ici la porte est WhatsApp, mais
   // la suite est la sienne, test de niveau compris.
   joining: [
-    'Tu écris au club sur WhatsApp.',
-    'Le club te répond et fixe le rendez-vous.',
-    'Tu passes le test de niveau (2 000 F) et tu commences.',
+    'Vous écrivez au club sur WhatsApp.',
+    'Le club vous répond et fixe le rendez-vous.',
+    'Vous passez le test de niveau (2 000 F) et vous commencez.',
   ],
 
   // Ce que le club dit de lui-même sur son site officiel, et que la vitrine
@@ -248,7 +545,7 @@ export const SITE: Site = {
     'Timer',
   ],
   activities: [
-    'Des débats sur des sujets qui te concernent',
+    'Des débats sur des sujets qui vous concernent',
     'Des jeux de vocabulaire, en équipe',
     'Des simulations d’entretien d’embauche',
     'Des discours chronométrés, devant tout le monde',
@@ -256,10 +553,10 @@ export const SITE: Site = {
     'Des défis entre membres, et des distinctions à la clé',
   ],
   promises: [
-    'Te présenter en 60 secondes, sans chercher tes mots',
+    'Vous présenter en 60 secondes, sans chercher vos mots',
     'Répondre à un jury ou à un recruteur',
-    'Présenter ton parcours clairement, à l’oral',
-    'Gérer ton stress quand c’est à toi de parler',
+    'Présenter votre parcours clairement, à l’oral',
+    'Gérer votre stress quand c’est à vous de parler',
   ],
   disclaimer:
     'Les bourses, certificats et admissions dépendent des conditions des organismes concernés. ' +
@@ -267,7 +564,7 @@ export const SITE: Site = {
   certifications: [
     {
       name: 'EF SET',
-      note: 'Le test que le club fait passer : gratuit à l’international, reconnu, et il situe ton niveau sur l’échelle européenne en moins d’une heure.',
+      note: 'Le test que le club fait passer : gratuit à l’international, reconnu, et il situe votre niveau sur l’échelle européenne en moins d’une heure.',
     },
     { name: 'IELTS', note: 'Demandé par les universités du Royaume-Uni, du Canada et de l’Australie.' },
     { name: 'TOEFL', note: 'Demandé par la plupart des universités américaines.' },
@@ -276,9 +573,11 @@ export const SITE: Site = {
   ],
   contact: {
     whatsappE164: '+223 94 19 93 60',
-    whatsappMessage: "Bonjour The Speaking Room ! Je voudrais m'inscrire au club.",
-    whatsappAsk: "Bonjour The Speaking Room ! J'aimerais avoir des informations sur le club.",
-    whatsappGuest: 'Bonjour The Speaking Room ! Je voudrais venir à une séance en invité, un dimanche.',
+    whatsappMessage:
+      "Bonjour Speaking Room ! J'aimerais parler de mon projet : je vous explique mon objectif.",
+    whatsappAsk: "Bonjour Speaking Room ! J'ai une question sur vos services.",
+    whatsappGuest:
+      'Bonjour Speaking Room ! Je voudrais venir à une séance du Speaking Club, un dimanche.',
     email: 'mrkouyate99@gmail.com',
     tiktok: 'https://www.tiktok.com/@the.speaking.room',
     address: 'EUTG, ACI 2000 — non loin de Bougie Ba, Bamako',

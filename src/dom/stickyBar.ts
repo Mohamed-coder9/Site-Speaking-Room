@@ -17,7 +17,7 @@ export function mountStickyBar(root: HTMLElement, contact: Contact, menu?: Menu)
   primary.href = wa;
   primary.target = '_blank';
   primary.rel = 'noopener';
-  primary.textContent = "Je m'inscris";
+  primary.textContent = 'Parlons de votre projet';
   bar.appendChild(primary);
 
   if (contact.address) {

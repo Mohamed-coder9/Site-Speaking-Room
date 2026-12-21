@@ -9,8 +9,8 @@ beforeEach(() => {
 test('le bandeau porte quatre onglets, l’accueil en tête', () => {
   expect(NAV_ONGLETS.map((o) => o.label)).toEqual([
     'Accueil',
-    'Club',
-    'Formation',
+    'Formations',
+    'Certifications',
     'Bourses',
   ]);
 });
@@ -29,8 +29,8 @@ test('un onglet ouvre une page, il ne glisse pas vers le bas', () => {
   // L'accueil est servie à la racine ; les autres portent leur fichier.
   expect(liens.map((a) => a.getAttribute('href'))).toEqual([
     '/',
-    '/club.html',
-    '/formation.html',
+    '/formations.html',
+    '/certifications.html',
     '/bourses.html',
   ]);
 });
@@ -68,11 +68,11 @@ test('la page ouverte est marquée parmi les onglets', () => {
 test('une page sans onglet n’en marque aucun, et le menu la marque', () => {
   // Les activités n'ont pas d'onglet : le bandeau ne doit en souligner aucun
   // plutôt que d'en souligner un faux. Le menu, lui, sait où l'on est.
-  mountNav(document.body, SITE, '/activites.html');
+  mountNav(document.body, SITE, '/club.html');
   expect(document.querySelectorAll('.topbar ul a[aria-current]')).toHaveLength(0);
   const vu = document.querySelectorAll('.menu-panel a[aria-current]');
   expect(vu).toHaveLength(1);
-  expect(vu[0].textContent).toBe('Activités');
+  expect(vu[0].textContent).toBe('Speaking Club');
 });
 
 test('le bandeau n’est pas une bande, mais un îlot posé', () => {

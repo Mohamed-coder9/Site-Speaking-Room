@@ -24,11 +24,6 @@
     radial-gradient(62vw 50vw at 84% 16%, rgba(227, 162, 8, .20), transparent 70%),
     radial-gradient(58vw 48vw at 8% 60%, rgba(92, 126, 228, .16), transparent 70%),
     radial-gradient(52vw 42vw at 72% 96%, rgba(227, 162, 8, .13), transparent 70%);
-  --orb-a: radial-gradient(circle, rgba(140, 170, 255, .38), transparent 68%);
-  --orb-b: radial-gradient(circle, rgba(255, 186, 48, .46), transparent 66%);
-  --orb-c: radial-gradient(circle, rgba(126, 156, 255, .32), transparent 66%);
-  --grid-a: rgba(176, 124, 4, .42);
-  --grid-b: rgba(16, 23, 51, .16);
 
   --glass-bg: linear-gradient(152deg,
     rgba(255, 255, 255, .94), rgba(255, 255, 255, .62) 46%, rgba(227, 162, 8, .15));
@@ -108,11 +103,6 @@
     radial-gradient(62vw 50vw at 84% 16%, rgba(216, 150, 0, .16), transparent 70%),
     radial-gradient(58vw 48vw at 8% 58%, rgba(80, 118, 235, .22), transparent 70%),
     radial-gradient(52vw 42vw at 70% 96%, rgba(120, 100, 235, .16), transparent 70%);
-  --orb-a: radial-gradient(circle, rgba(120, 155, 255, .46), transparent 68%);
-  --orb-b: radial-gradient(circle, rgba(255, 188, 60, .40), transparent 66%);
-  --orb-c: radial-gradient(circle, rgba(150, 130, 255, .36), transparent 66%);
-  --grid-a: rgba(170, 118, 0, .34);
-  --grid-b: rgba(60, 92, 200, .24);
 
   --glass-bg: linear-gradient(152deg,
     rgba(255, 255, 255, .95), rgba(255, 255, 255, .6) 46%, rgba(120, 150, 255, .16));
@@ -144,11 +134,6 @@
     radial-gradient(62vw 50vw at 84% 16%, rgba(217, 138, 0, .26), transparent 70%),
     radial-gradient(58vw 48vw at 8% 60%, rgba(96, 126, 220, .14), transparent 70%),
     radial-gradient(52vw 42vw at 72% 96%, rgba(255, 150, 40, .18), transparent 70%);
-  --orb-a: radial-gradient(circle, rgba(255, 176, 60, .48), transparent 68%);
-  --orb-b: radial-gradient(circle, rgba(255, 140, 30, .40), transparent 66%);
-  --orb-c: radial-gradient(circle, rgba(130, 160, 255, .30), transparent 66%);
-  --grid-a: rgba(170, 108, 0, .42);
-  --grid-b: rgba(18, 26, 54, .15);
 
   --glass-bg: linear-gradient(152deg,
     rgba(255, 255, 255, .95), rgba(255, 252, 244, .6) 46%, rgba(217, 138, 0, .18));
@@ -180,11 +165,6 @@
     radial-gradient(62vw 50vw at 84% 16%, rgba(232, 160, 0, .17), transparent 70%),
     radial-gradient(58vw 48vw at 8% 60%, rgba(96, 126, 220, .10), transparent 70%),
     radial-gradient(52vw 42vw at 72% 96%, rgba(255, 180, 50, .13), transparent 70%);
-  --orb-a: radial-gradient(circle, rgba(255, 196, 80, .52), transparent 68%);
-  --orb-b: radial-gradient(circle, rgba(255, 170, 30, .46), transparent 66%);
-  --orb-c: radial-gradient(circle, rgba(130, 160, 255, .26), transparent 66%);
-  --grid-a: rgba(180, 124, 0, .34);
-  --grid-b: rgba(18, 26, 54, .10);
 
   /* Les composants : du crème éclairé, pas de l'or.
      Treize surfaces étaient remplies d'un dégradé doré — très au-dessus des 2 %
@@ -231,11 +211,6 @@
     radial-gradient(62vw 50vw at 84% 18%, rgba(245, 180, 26, .11), transparent 70%),
     radial-gradient(58vw 48vw at 10% 62%, rgba(72, 102, 222, .16), transparent 70%),
     radial-gradient(52vw 42vw at 72% 94%, rgba(245, 180, 26, .08), transparent 70%);
-  --orb-a: radial-gradient(circle, rgba(42, 60, 128, .92), transparent 68%);
-  --orb-b: radial-gradient(circle, rgba(245, 180, 26, .40), transparent 64%);
-  --orb-c: radial-gradient(circle, rgba(94, 128, 255, .45), transparent 66%);
-  --grid-a: rgba(245, 180, 26, .26);
-  --grid-b: rgba(120, 146, 255, .18);
 
   --glass-bg: linear-gradient(152deg,
     rgba(255, 255, 255, .22), rgba(255, 255, 255, .065) 44%, rgba(245, 180, 26, .13));
@@ -434,27 +409,6 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 .hero-inner { display: grid; gap: clamp(2.2rem, 5vw, 4rem); align-items: center; width: 100%; }
 @media (min-width: 768px) { .hero-inner { grid-template-columns: 1.08fr .92fr; } }
 
-/* Les plans du fond : aucun ne bouge à la même vitesse. C'est de là que vient
-   le relief, et non d'une scène en trois dimensions. */
-.sky { position: absolute; inset: 0; pointer-events: none; }
-.orb { position: absolute; border-radius: 50%; filter: blur(80px); }
-.orb-a { width: 54vw; height: 54vw; left: -16vw; top: -20vw; background: var(--orb-a); }
-.orb-b { width: 40vw; height: 40vw; right: -6vw; top: 8vh; background: var(--orb-b); }
-.orb-c { width: 30vw; height: 30vw; right: 6vw; top: 34vh; filter: blur(60px); background: var(--orb-c); }
-
-.floor-box { position: absolute; inset-inline: -35%; bottom: -10%; height: 64%;
-  perspective: 520px; perspective-origin: 50% 0%; }
-.floor {
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(90deg, var(--grid-a) 1px, transparent 1px),
-    linear-gradient(0deg, var(--grid-b) 1px, transparent 1px);
-  background-size: 96px 96px;
-  transform-origin: 50% 0%; transform: rotateX(75deg);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
-}
-
 .scroll-hint {
   position: absolute; left: var(--pad); bottom: 1.4rem; z-index: 3;
   display: flex; align-items: center; gap: .65rem; color: var(--ink-soft);
@@ -476,8 +430,30 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 
 /* ---------- grilles et cartes ---------- */
 .grid { display: grid; gap: clamp(.85rem, 1.6vw, 1.25rem); }
-.grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
-.grid-4 { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); }
+
+/* ---------- la colonne du globe ---------- */
+
+/* La sphere occupe la droite de l'ecran a partir de 768px. Rien de ce qui se
+   lit n'a le droit d'y entrer.
+   La contrainte etait posee composant par composant -- .roles, .activities,
+   .certifs, .disclaimer -- donc chaque section ajoutee ensuite l'oubliait, et
+   son texte passait dessous. Elle porte maintenant sur le contenu d'une
+   section : ce qui doit traverser s'en exempte en le disant, au lieu que ce
+   qui doit s'en tenir a l'ecart ait a y penser.
+   Le heros est hors du lot : c'est lui qui heberge la sphere, dans sa propre
+   colonne de droite.
+   Et c'est une reserve, pas une largeur maximale : une section centree garde
+   un bloc etroit mais le pose au milieu de l'ecran, donc dans la sphere. Le
+   bord droit est ce qu'il faut tenir, pas la largeur. */
+@media (min-width: 768px) {
+  section[data-section]:not([data-section='hero']) > .wrap {
+    padding-inline-end: max(0px, calc(100% - var(--globe-clear)));
+  }
+  .hors-colonne { margin-inline-end: calc(-1 * max(0px, calc(100% - var(--globe-clear)))); }
+}
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr)); }
 .grid-6 { grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 560px) { .grid-6 { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 980px) { .grid-6 { grid-template-columns: repeat(6, 1fr); } }
@@ -653,7 +629,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 }
 @media (min-width: 560px) { .roles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Sans fond opaque, rien ne les protège du globe : ils s'arrêtent avant lui. */
-@media (min-width: 768px) { .roles, .activities { max-width: var(--globe-clear); } }
+
 .roles li {
   display: flex; align-items: baseline; gap: .6rem;
   padding: .5rem 0; border-top: 1px solid var(--line);
@@ -702,7 +678,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
   width: 100%; margin-top: clamp(1.8rem, 3.6vw, 2.6rem);
   border-collapse: collapse; text-align: left;
 }
-@media (min-width: 768px) { .certifs { max-width: var(--globe-clear); } }
+
 .certifs caption {
   caption-side: top; text-align: left; padding-bottom: .8rem;
   color: var(--gold-text);
@@ -729,7 +705,7 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
   color: var(--ink-soft); font-size: .84rem; line-height: 1.65;
   max-width: 62ch; text-wrap: pretty;
 }
-@media (min-width: 768px) { .disclaimer { max-width: var(--globe-clear); } }
+
 
 /* ---------- ce que l'adhésion donne ---------- */
 .gives { margin-top: clamp(2rem, 4vw, 2.8rem); max-width: 56ch; }
@@ -917,18 +893,79 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
 .topbar ul a[aria-current] { color: var(--ink); background: var(--gold-wash); }
 .topbar .btn { flex: 0 0 auto; padding-inline: 1.1rem; font-size: .88rem; }
 
-/* ---------- le fluide ---------- */
-/* Le fond de la page, calcule image par image. Derriere tout : la page garde
-   sa couleur, le fluide ne fait que la foncer vers l'or par endroits.
-   `pointer-events: none` — il reagit au passage du curseur, jamais a ses
-   clics, et il ne doit rien intercepter.
-   `z-index: -1` — a 0 le canevas se range avec les elements positionnes de
-   la page, et la premiere section venue le peint. Le fond de la page, lui,
-   est peint plus bas encore : le fluide reste au-dessus de lui. */
-.fluide {
-  position: fixed; inset: 0; z-index: -1;
-  width: 100%; height: 100%;
-  pointer-events: none;
+/* ---------- l'offre commerciale ---------- */
+
+/* Une carte de pole porte un objectif en titre, puis le nom du service, puis
+   son bouton. Le bouton est pousse en bas : les cartes d'une rangee n'ont pas
+   le meme texte, et des boutons a des hauteurs differentes se lisent comme un
+   desalignement. */
+.pole { display: flex; flex-direction: column; }
+.pole .btn-ghost { margin-top: auto; align-self: flex-start; }
+
+/* Le nom du service, sous l'objectif : c'est l'etiquette, pas le titre. */
+.pole-nom {
+  margin: -.35rem 0 .5rem;
+  color: var(--gold-text); font-size: .85rem; letter-spacing: .02em;
+}
+
+/* Ce qu'on saura faire. Les coches disent « acquis », la ou un tiret ne dit
+   rien : c'est une liste de resultats, pas d'ingredients. */
+.objectifs { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.objectifs li {
+  position: relative; padding-inline-start: 1.5rem;
+  color: var(--ink-soft); font-size: .92rem; line-height: 1.45;
+}
+.objectifs li::before {
+  content: ''; position: absolute; left: .2rem; top: .45em;
+  width: .5rem; height: .28rem;
+  border-inline-start: 1.5px solid var(--gold-deep);
+  border-block-end: 1.5px solid var(--gold-deep);
+  rotate: -45deg;
+}
+
+/* Qui delivre la certification. En retrait et plus petit : c'est une mention
+   legale, pas un argument -- mais elle doit etre lisible, donc pas de gris
+   pale. */
+.delivre {
+  margin-top: .9rem; padding-top: .7rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft); font-size: .84rem;
+}
+
+/* Un titre de rang trois a l'interieur d'une section. */
+.sous-titre {
+  margin: clamp(2rem, 4vw, 3rem) 0 .9rem;
+  font-family: var(--display); font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+}
+
+/* ---------- les questions frequentes ---------- */
+
+.faq { display: grid; gap: .5rem; max-width: 52rem; }
+.question {
+  background: var(--band); border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.question summary {
+  display: flex; align-items: center; gap: .75rem;
+  min-height: 56px; padding-inline: 1.15rem;
+  color: var(--ink); font-size: 1rem; cursor: pointer;
+  list-style: none;
+}
+.question summary::-webkit-details-marker { display: none; }
+/* Le chevron tourne quand la reponse s'ouvre : c'est le seul mouvement, et il
+   repond a un clic. */
+.question summary::after {
+  content: ''; margin-inline-start: auto; flex: 0 0 auto;
+  width: .5rem; height: .5rem;
+  border-inline-end: 1.5px solid var(--gold-deep);
+  border-block-end: 1.5px solid var(--gold-deep);
+  rotate: 45deg; translate: 0 -2px;
+  transition: rotate .18s cubic-bezier(.22, 1, .36, 1);
+}
+.question[open] summary::after { rotate: -135deg; translate: 0 2px; }
+.question p {
+  margin: 0; padding: 0 1.15rem 1.1rem;
+  color: var(--ink-soft); max-width: 44rem;
 }
 
 /* ---------- le menu ---------- */
@@ -1285,29 +1322,6 @@ html.motion-on [data-reveal].is-in .w-in {
 @keyframes word-in {
   from { opacity: 0; translate: 0 105%; }
   to   { opacity: 1; translate: 0 0; }
-}
-
-/* ---------- vie permanente du décor ---------- */
-.floor { animation: drift 16s linear infinite; }
-@keyframes drift { to { background-position: 0 96px; } }
-
-
-/* ---------- curseur maison ---------- */
-@media (pointer: fine) { html.has-cursor, html.has-cursor * { cursor: none; } }
-.cursor-dot, .cursor-halo {
-  position: fixed; top: 0; left: 0; z-index: 90; pointer-events: none;
-  border-radius: 50%; translate: -200px -200px;
-}
-.cursor-dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--ink); }
-.cursor-halo {
-  width: 40px; height: 40px; margin: -20px 0 0 -20px;
-  border: 1.5px solid var(--gold);
-  background: radial-gradient(circle, rgba(217, 138, 0, .16), transparent 70%);
-  transition: width .25s, height .25s, margin .25s, background .25s, border-color .25s;
-}
-.cursor-halo.is-over {
-  width: 74px; height: 74px; margin: -37px 0 0 -37px;
-  background: radial-gradient(circle, rgba(217, 138, 0, .3), transparent 72%);
 }
 
 /* ---------- brillance et inclinaison au pointeur ---------- */

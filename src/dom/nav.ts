@@ -75,7 +75,10 @@ export function mountNav(
     cta.href = wa;
     cta.target = '_blank';
     cta.rel = 'noopener';
-    cta.textContent = "Je m'inscris";
+    // Le bandeau porte la porte principale, et elle dit ce qui se passe : une
+    // conversation. « Je m'inscris » engageait quelqu'un qui ne sait pas encore
+    // à quoi.
+    cta.textContent = 'Parlons de votre projet';
     groupe.appendChild(cta);
   }
   bar.appendChild(groupe);
