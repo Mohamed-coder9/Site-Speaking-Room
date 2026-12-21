@@ -2,7 +2,7 @@ import { SITE } from '../src/content';
 import { MENU_ENTREES, mountMenu } from '../src/dom/menu';
 import { mountNav } from '../src/dom/nav';
 import { mountStickyBar } from '../src/dom/stickyBar';
-import { bloc, propriete, regles } from './helpers/css';
+import { CSS, bloc, propriete, regles } from './helpers/css';
 
 beforeEach(() => {
   document.body.innerHTML = '';
@@ -29,32 +29,24 @@ test('chaque entrée mène à une page, jamais au vide', () => {
   }
 });
 
-test('les entrées sont numérotées dans l’ordre', () => {
-  mountMenu(document.body, '/');
-  expect(document.querySelectorAll('.menu-panel li')).toHaveLength(7);
-  // Le numéro est un compteur et non un texte écrit : sur grand écran quatre
-  // entrées sont cachées, et des numéros figés sauteraient de 01 à 06.
-  expect(bloc('.menu-panel ol')).toMatch(/counter-reset:/);
-  expect(bloc('.menu-panel li')).toMatch(/counter-increment:/);
-  expect(bloc('.menu-panel [data-num]::before')).toMatch(/content:\s*counter\(/);
+test('le menu porte tout le site, et l’accueil en tête', () => {
+  // Il reste le seul endroit d'où l'on atteint tout, et le seul chemin de
+  // retour vers l'accueil : le bandeau n'a pas d'onglet pour lui.
+  mountMenu(document.body, '/formation.html');
+  const lignes = [...document.querySelectorAll('.menu-panel li')];
+  expect(lignes).toHaveLength(7);
+  expect(lignes[0].textContent).toBe('Accueil');
+  expect(lignes[1].textContent).toBe('Club');
+  // Et rien n'est caché selon la largeur : la même liste partout.
+  expect(regles().filter((r) => r.sel.includes('.menu-panel li['))).toEqual([]);
 });
 
-test('le menu ne répète pas ce que le bandeau affiche déjà', () => {
-  // Cliquer sur les quatre points pour relire les quatre mots qui sont au-
-  // dessus, c'est une liste pour rien. Sur grand écran le menu n'offre que ce
-  // qui n'a pas d'onglet ; sur téléphone, où il n'y a pas d'onglets, il les
-  // porte toutes.
+test('le menu ne numérote pas ses entrées', () => {
+  // Une numérotation annonce une suite à parcourir dans l'ordre. Ce sont des
+  // pages entre lesquelles on va et vient, pas des étapes.
   mountMenu(document.body, '/');
-  const marquees = [...document.querySelectorAll('.menu-panel li[data-onglet]')].map(
-    (li) => li.textContent,
-  );
-  expect(marquees).toHaveLength(4);
-  for (const m of marquees) expect(m).not.toContain('Accueil');
-
-  const cache = regles().find(
-    (r) => r.sel.includes('.menu-panel li[data-onglet]') && /display:\s*none/.test(r.corps),
-  );
-  expect(cache, 'les entrées déjà dans le bandeau doivent se cacher').toBeDefined();
+  expect(document.querySelector('.menu-panel [data-num]')).toBeNull();
+  expect(CSS).not.toMatch(/counter-increment:\s*menu/);
 });
 
 test('la page ouverte est marquée dans le menu', () => {
