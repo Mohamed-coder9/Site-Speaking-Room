@@ -957,7 +957,11 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
   margin: 0; padding: .6rem .85rem .5rem;
   font-size: .82rem; color: var(--ink-soft);
 }
-.menu-panel ol { list-style: none; margin: 0; padding: 0; }
+.menu-panel ol { list-style: none; margin: 0; padding: 0; counter-reset: menu; }
+.menu-panel li { counter-increment: menu; }
+/* Le compteur ne s'incrémente pas sur ce qui n'est pas affiché : la série
+   reste 01, 02, 03 quand le bandeau a déjà pris les quatre autres. */
+.menu-panel [data-num]::before { content: counter(menu, decimal-leading-zero); }
 .menu-panel a {
   display: flex; align-items: center; gap: .9rem;
   min-height: 52px; padding-inline: .85rem; border-radius: 14px;
@@ -970,6 +974,12 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
 .menu-panel [data-num] {
   flex: 0 0 auto; width: 1.6rem;
   color: var(--ink-soft); font-size: .82rem; font-variant-numeric: tabular-nums;
+}
+
+/* Ce que le bandeau affiche déjà ne se redit pas dans le menu. La borne est
+   celle des onglets : au-dessus ils sont là, en dessous le menu est seul. */
+@media (min-width: 768px) {
+  .menu-panel li[data-onglet] { display: none; }
 }
 .menu-panel a[aria-current] { background: var(--gold-wash); }
 .menu-panel a[aria-current]::after {

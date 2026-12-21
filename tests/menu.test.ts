@@ -2,7 +2,7 @@ import { SITE } from '../src/content';
 import { MENU_ENTREES, mountMenu } from '../src/dom/menu';
 import { mountNav } from '../src/dom/nav';
 import { mountStickyBar } from '../src/dom/stickyBar';
-import { bloc, propriete } from './helpers/css';
+import { bloc, propriete, regles } from './helpers/css';
 
 beforeEach(() => {
   document.body.innerHTML = '';
@@ -31,10 +31,30 @@ test('chaque entrée mène à une page, jamais au vide', () => {
 
 test('les entrées sont numérotées dans l’ordre', () => {
   mountMenu(document.body, '/');
-  const lignes = [...document.querySelectorAll('.menu-panel li')];
-  expect(lignes).toHaveLength(7);
-  expect(lignes[0].querySelector('[data-num]')!.textContent).toBe('01');
-  expect(lignes[6].querySelector('[data-num]')!.textContent).toBe('07');
+  expect(document.querySelectorAll('.menu-panel li')).toHaveLength(7);
+  // Le numéro est un compteur et non un texte écrit : sur grand écran quatre
+  // entrées sont cachées, et des numéros figés sauteraient de 01 à 06.
+  expect(bloc('.menu-panel ol')).toMatch(/counter-reset:/);
+  expect(bloc('.menu-panel li')).toMatch(/counter-increment:/);
+  expect(bloc('.menu-panel [data-num]::before')).toMatch(/content:\s*counter\(/);
+});
+
+test('le menu ne répète pas ce que le bandeau affiche déjà', () => {
+  // Cliquer sur les quatre points pour relire les quatre mots qui sont au-
+  // dessus, c'est une liste pour rien. Sur grand écran le menu n'offre que ce
+  // qui n'a pas d'onglet ; sur téléphone, où il n'y a pas d'onglets, il les
+  // porte toutes.
+  mountMenu(document.body, '/');
+  const marquees = [...document.querySelectorAll('.menu-panel li[data-onglet]')].map(
+    (li) => li.textContent,
+  );
+  expect(marquees).toHaveLength(4);
+  for (const m of marquees) expect(m).not.toContain('Accueil');
+
+  const cache = regles().find(
+    (r) => r.sel.includes('.menu-panel li[data-onglet]') && /display:\s*none/.test(r.corps),
+  );
+  expect(cache, 'les entrées déjà dans le bandeau doivent se cacher').toBeDefined();
 });
 
 test('la page ouverte est marquée dans le menu', () => {

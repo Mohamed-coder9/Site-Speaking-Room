@@ -9,15 +9,23 @@ import { PAGES } from './sections';
  * et ce panneau est alors le seul chemin vers les autres pages.
  */
 
-export type Entree = { href: string; label: string };
+/** `onglet` : cette entrée est déjà un onglet du bandeau. Sur grand écran le
+ *  menu la cache — cliquer sur les quatre points pour relire les quatre mots
+ *  qui sont juste au-dessus, c'est une liste pour rien. Sur téléphone il n'y a
+ *  pas d'onglets, et elle reparaît. */
+export type Entree = { href: string; label: string; onglet: boolean };
 
 /** Les cinq pages, puis les deux adresses qui n'ont pas d'onglet à elles. */
 export const MENU_ENTREES: Entree[] = [
-  ...PAGES.map((p) => ({ href: `/${p.fichier === 'index.html' ? '' : p.fichier}`, label: p.label })),
+  ...PAGES.map((p) => ({
+    href: `/${p.fichier === 'index.html' ? '' : p.fichier}`,
+    label: p.label,
+    onglet: p.nav !== null,
+  })),
   // L'équipe vit dans la page du club, l'adresse dans l'accueil : deux
   // sections qui méritent d'être appelées par leur nom sans être des pages.
-  { href: '/club.html#equipe', label: 'À propos' },
-  { href: '/#adresse', label: 'Contact' },
+  { href: '/club.html#equipe', label: 'À propos', onglet: false },
+  { href: '/#adresse', label: 'Contact', onglet: false },
 ];
 
 /** Le chemin d'une entrée, sans son ancre : c'est lui qui dit la page. */
@@ -58,12 +66,16 @@ export function mountMenu(root: HTMLElement, chemin: string): Menu {
   panneau.appendChild(titre);
 
   const liste = doc.createElement('ol');
-  MENU_ENTREES.forEach((e, i) => {
+  MENU_ENTREES.forEach((e) => {
     const li = doc.createElement('li');
+    if (e.onglet) li.dataset.onglet = '';
     const a = doc.createElement('a');
     a.href = e.href;
-    // Le numéro est décoratif : un lecteur d'écran annonce déjà « 3 sur 7 ».
-    a.innerHTML = `<span data-num aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>`;
+    // Le numéro est décoratif — un lecteur d'écran annonce déjà « 3 sur 7 » —
+    // et c'est un compteur de la feuille, pas un texte écrit ici : sur grand
+    // écran quatre entrées sont cachées, et des numéros figés sauteraient
+    // de 01 à 06.
+    a.innerHTML = '<span data-num aria-hidden="true"></span>';
     a.append(e.label);
     if (pageDe(e.href) === ouvertSur && !e.href.includes('#')) {
       a.setAttribute('aria-current', 'page');
