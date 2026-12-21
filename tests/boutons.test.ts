@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { bloc, CSS, regles } from './helpers/css';
+import { bloc, regles } from './helpers/css';
 import { SITE } from '../src/content';
 import { sectionsHtml } from '../src/dom/sections';
 import { mountStickyBar } from '../src/dom/stickyBar';

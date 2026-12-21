@@ -13,6 +13,44 @@ const esc = (s: string): string =>
  *  premier écran qui propose quatre chemins n'en propose aucun. Les quatre
  *  reparaissent en bas de page, où le lecteur a tout lu et sait ce qu'il veut.
  */
+/** Les glyphes des portes.
+ *
+ *  Tracés à la ligne, jamais remplis : une seule épaisseur, des extrémités et
+ *  des angles arrondis. C'est la construction des symboles d'Apple, et c'est
+ *  ce qui fait qu'ils forment une famille — un glyphe plein au milieu de
+ *  glyphes tracés se voit immédiatement.
+ *
+ *  Chacun dit ce qui va se passer, pas ce que le bouton est : une flèche pour
+ *  partir, une silhouette pour venir en personne, une bulle pour écrire, une
+ *  épingle pour un lieu.
+ */
+const GLYPHES: Record<string, string> = {
+  // flèche droite
+  inscription: '<path d="M5 12h13"/><path d="m12.4 6.4 5.6 5.6-5.6 5.6"/>',
+  // une personne
+  invite: '<circle cx="12" cy="8.1" r="3.6"/><path d="M5 19.6c.9-3.1 3.7-5.1 7-5.1s6.1 2 7 5.1"/>',
+  // une bulle de message
+  contact:
+    '<path d="M20 12.1c0 3.5-3.6 6.4-8 6.4-.9 0-1.8-.12-2.7-.37L4.8 19.8l1.3-3.5C4.8 15.1 4 13.7 4 12.1 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.4Z"/>',
+  // une épingle de carte
+  local: '<path d="M12 21s6.2-5.9 6.2-10.2a6.2 6.2 0 1 0-12.4 0C5.8 15.1 12 21 12 21Z"/><circle cx="12" cy="10.7" r="2.3"/>',
+};
+
+/** Le rond et son glyphe, posés en tête de bouton.
+ *
+ *  `aria-hidden` : le libellé dit déjà ce que fait le bouton. Sans ça, un
+ *  lecteur d'écran annoncerait « flèche droite, Je m'inscris ».
+ */
+function icone(porte: string): string {
+  const d = GLYPHES[porte];
+  if (!d) return '';
+  return (
+    `<span class="btn-icon" aria-hidden="true">` +
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"` +
+    ` stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`
+  );
+}
+
 function doors(site: Site, combien: 'deux' | 'toutes' = 'toutes'): string {
   // Deux portes, deux messages. Elles partageaient le premier, si bien que
   // « Nous écrire » faisait dire au visiteur qu'il voulait s'inscrire alors
@@ -23,23 +61,23 @@ function doors(site: Site, combien: 'deux' | 'toutes' = 'toutes'): string {
   const out: string[] = [];
   if (wa) {
     out.push(
-      `<a class="btn" data-magnet data-door="inscription" href="${esc(wa)}" target="_blank" rel="noopener">Je m'inscris</a>`,
+      `<a class="btn" data-magnet data-door="inscription" href="${esc(wa)}" target="_blank" rel="noopener">${icone('inscription')}<span>Je m'inscris</span></a>`,
     );
   }
   if (waInvite) {
     out.push(
-      `<a class="btn-ghost" data-magnet data-door="invite" href="${esc(waInvite)}" target="_blank" rel="noopener">Venir en invité</a>`,
+      `<a class="btn-ghost" data-magnet data-door="invite" href="${esc(waInvite)}" target="_blank" rel="noopener">${icone('invite')}<span>Venir en invité</span></a>`,
     );
   }
   if (combien === 'toutes') {
     if (waQuestion) {
       out.push(
-        `<a class="btn-ghost" data-magnet data-door="contact" href="${esc(waQuestion)}" target="_blank" rel="noopener">Nous écrire</a>`,
+        `<a class="btn-ghost" data-magnet data-door="contact" href="${esc(waQuestion)}" target="_blank" rel="noopener">${icone('contact')}<span>Nous écrire</span></a>`,
       );
     }
     if (site.contact.address) {
       out.push(
-        `<a class="btn-ghost" data-magnet data-door="local" href="#adresse">Passer au local</a>`,
+        `<a class="btn-ghost" data-magnet data-door="local" href="#adresse">${icone('local')}<span>Passer au local</span></a>`,
       );
     }
   }

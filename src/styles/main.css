@@ -399,6 +399,27 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 /* Le petit format, pour une action qui n'est pas la décision de la page.
    Même règle : la hauteur est posée, le rayon suit. */
 .btn-sm { min-height: 32px; padding-inline: .9rem; font-size: .82rem; }
+
+/* Le rond du glyphe, en tête de porte.
+
+   30 px dans une pastille de 48 : il reste 9 px de part et d'autre, assez pour
+   qu'il se lise comme posé dedans et non comme un bouton dans un bouton. Son
+   fond est une teinte de ce qui est déjà là — du blanc sur l'or, de l'encre
+   sur le crème — et non une couleur de plus.
+
+   Aucune ombre : le rond est une surface, pas un objet en relief. */
+.btn-icon {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .3);
+}
+.btn-icon svg { width: 17px; height: 17px; display: block; }
+.btn-ghost .btn-icon { background: rgba(18, 26, 54, .07); }
+
+/* Le remplissage de gauche est plus court que celui de droite : c'est cette
+   différence, et elle seule, qui fait lire le rond comme posé dans la
+   pastille. À remplissage égal il a l'air collé au bord. */
+.doors .btn, .doors .btn-ghost { padding-inline: 0.45rem 1.25rem; gap: .6rem; }
 .doors { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 
 /* ---------- héros ---------- */
