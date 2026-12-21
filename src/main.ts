@@ -4,6 +4,7 @@ import { renderSections } from './dom/sections';
 import { mountStickyBar } from './dom/stickyBar';
 import { mountNav } from './dom/nav';
 import { mountMotion } from './dom/motion';
+import { mountFluide } from './dom/fluide';
 import { mountCursor } from './dom/cursor';
 import { mountTilt } from './dom/tilt';
 import { detectCapability } from './capability';
@@ -31,6 +32,11 @@ async function start(): Promise<void> {
   // du téléphone rouvre ensuite — un seul panneau pour les deux.
   const nav = mountNav(document.body, SITE, location.pathname);
   mountStickyBar(document.body, SITE.contact, nav.menu);
+  // Le fond : un fluide calculé image par image, qui répond au curseur. Il se
+  // monte de lui-même ou pas du tout — sans WebGL2, ou si le système refuse le
+  // mouvement, la page reste exactement celle d'avant.
+  mountFluide(document.body, window);
+
   // Le relief est branché tout de suite : il ne dépend d'aucun chargement.
   mountMotion(app, window);
   // Curseur et inclinaison ne se posent que là où il y a une vraie souris :

@@ -20,8 +20,6 @@
   --gold-deep: #9A6A05;
   --gold-text: #8A5E05;
   --line: rgba(16, 23, 51, .12);
-
-  --hero-bg: radial-gradient(135% 92% at 50% -28%, #FFFFFF 0%, #FAF2E2 42%, #EBDCC2 100%);
   --aurora:
     radial-gradient(62vw 50vw at 84% 16%, rgba(227, 162, 8, .20), transparent 70%),
     radial-gradient(58vw 48vw at 8% 60%, rgba(92, 126, 228, .16), transparent 70%),
@@ -106,8 +104,6 @@
   --gold-deep: #8A5D00;
   --gold-text: #7E5500;
   --line: rgba(11, 20, 48, .12);
-
-  --hero-bg: radial-gradient(135% 92% at 50% -28%, #FFFFFF 0%, #EAF1FE 42%, #CFDDF8 100%);
   --aurora:
     radial-gradient(62vw 50vw at 84% 16%, rgba(216, 150, 0, .16), transparent 70%),
     radial-gradient(58vw 48vw at 8% 58%, rgba(80, 118, 235, .22), transparent 70%),
@@ -144,8 +140,6 @@
   --gold-deep: #8E5A00;
   --gold-text: #8A5400;
   --line: rgba(18, 26, 54, .13);
-
-  --hero-bg: radial-gradient(135% 92% at 50% -28%, #FFFFFF 0%, #FFEFD0 42%, #FFDCA4 100%);
   --aurora:
     radial-gradient(62vw 50vw at 84% 16%, rgba(217, 138, 0, .26), transparent 70%),
     radial-gradient(58vw 48vw at 8% 60%, rgba(96, 126, 220, .14), transparent 70%),
@@ -182,8 +176,6 @@
   --gold-deep: #8F5E00;
   --gold-text: #6E4600;
   --line: rgba(18, 26, 54, .10);
-
-  --hero-bg: radial-gradient(135% 92% at 50% -28%, #FFFFFF 0%, #FFFDF8 46%, #FFF4E0 100%);
   --aurora:
     radial-gradient(62vw 50vw at 84% 16%, rgba(232, 160, 0, .17), transparent 70%),
     radial-gradient(58vw 48vw at 8% 60%, rgba(96, 126, 220, .10), transparent 70%),
@@ -235,8 +227,6 @@
   --gold-deep: #B57D06;
   --gold-text: #F5B41A;
   --line: rgba(245, 180, 26, .16);
-
-  --hero-bg: radial-gradient(135% 85% at 50% -20%, #141D3F 0%, #070B1C 48%, #040714 100%);
   --aurora:
     radial-gradient(62vw 50vw at 84% 18%, rgba(245, 180, 26, .11), transparent 70%),
     radial-gradient(58vw 48vw at 10% 62%, rgba(72, 102, 222, .16), transparent 70%),
@@ -432,7 +422,8 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
   position: relative; min-height: 100svh;
   display: flex; align-items: center;
   padding-block: clamp(4.5rem, 10vh, 6.5rem) clamp(3.5rem, 8vh, 5rem);
-  background: var(--hero-bg);
+  /* Aucun fond : le fluide est la matière de ce premier écran. Un dégradé
+     peint ici le couvrirait entièrement — c'est ce qu'il remplace. */
   overflow: hidden;
 }
 .hero-logo { width: clamp(180px, 30vw, 310px); margin-bottom: clamp(1.1rem, 2.6vw, 1.8rem);
@@ -925,6 +916,20 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
    pastille, de la même famille que tout ce qui est posé dans ce bandeau. */
 .topbar ul a[aria-current] { color: var(--ink); background: var(--gold-wash); }
 .topbar .btn { flex: 0 0 auto; padding-inline: 1.1rem; font-size: .88rem; }
+
+/* ---------- le fluide ---------- */
+/* Le fond de la page, calcule image par image. Derriere tout : la page garde
+   sa couleur, le fluide ne fait que la foncer vers l'or par endroits.
+   `pointer-events: none` — il reagit au passage du curseur, jamais a ses
+   clics, et il ne doit rien intercepter.
+   `z-index: -1` — a 0 le canevas se range avec les elements positionnes de
+   la page, et la premiere section venue le peint. Le fond de la page, lui,
+   est peint plus bas encore : le fluide reste au-dessus de lui. */
+.fluide {
+  position: fixed; inset: 0; z-index: -1;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
 
 /* ---------- le menu ---------- */
 /* Un bouton rond qui ouvre une carte : relevé sur le site de référence, où la
