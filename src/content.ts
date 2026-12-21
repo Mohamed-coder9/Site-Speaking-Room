@@ -104,6 +104,15 @@ export const SITE: Site = {
   offers: [
     {
       kind: 'formation',
+      slug: 'en-ligne',
+      name: 'Cours en ligne, en tête-à-tête',
+      blurb: "Un professeur pour toi seul, par Zoom. Tu n'as pas besoin d'être à Bamako, ni d'être libre le dimanche.",
+      // Le club n'a pas publié de tarif pour ce cours : la carte n'affiche
+      // rien plutôt qu'un « sur demande » que personne n'a dit.
+      price: null,
+    },
+    {
+      kind: 'formation',
       slug: 'speaking-room',
       name: 'Speaking Room Formation',
       blurb: "Le programme du club : de grand débutant à l'aise à l'oral. Paiement à chaque fin de mois.",

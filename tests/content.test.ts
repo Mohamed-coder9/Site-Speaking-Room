@@ -11,8 +11,9 @@ test('six destinations, dans l’ordre de la spec', () => {
   ]);
 });
 
-test('l’offre couvre les deux formations et les deux certifications', () => {
+test('l’offre couvre les trois formations et les deux certifications', () => {
   expect(SITE.offers.map((o) => o.name)).toEqual([
+    'Cours en ligne, en tête-à-tête',
     'Speaking Room Formation',
     "Baly's Group",
     'TOEFL',
@@ -193,4 +194,13 @@ test('rien ne promet plus que le site officiel', () => {
   for (const mot of ['garanti', 'garantie', 'assuré', 'promis']) {
     expect(tout).not.toContain(mot);
   }
+});
+
+test("le cours en ligne par Zoom est dans l'offre", () => {
+  // Le club se tient le dimanche, à Bamako. Le cours en tête-à-tête par Zoom
+  // lève les deux conditions — c'est la seule offre qui s'adresse à quelqu'un
+  // qui n'habite pas la ville ou qui travaille ce jour-là.
+  const enLigne = SITE.offers.find((o) => o.slug === 'en-ligne');
+  expect(enLigne, "l'offre en ligne doit exister").toBeDefined();
+  expect(enLigne!.blurb).toMatch(/Zoom/);
 });
