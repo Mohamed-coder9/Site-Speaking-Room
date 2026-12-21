@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { CSS } from './helpers/css';
+import { CSS, bloc, regles } from './helpers/css';
 import { contraste, rvb } from './helpers/contraste';
 
 /**
@@ -54,11 +54,13 @@ test('l’affichage du globe et son décalage sont posés par la même règle', 
   const bloc = CSS.match(/@media \(min-width: 768px\) \{[\s\S]*?\n\}/g) ?? [];
   const ensemble = bloc.find((b) => b.includes('.globe-stage { display: grid; }'));
   expect(ensemble).toBeDefined();
-  expect(ensemble).toMatch(/\.globe-place \{ translate: min\(/);
+  expect(ensemble).toMatch(/\.globe-place \{[\s\S]*?translate: var\(--globe-x\)/);
 });
 
 test('sur grand écran, c’est l’écart horizontal qui protège le texte, pas un voile', () => {
-  expect(CSS).toMatch(/@media \(min-width: 768px\) \{[\s\S]*?\.globe-place \{ translate: min\(/);
+  expect(CSS).toMatch(
+    /@media \(min-width: 768px\) \{[\s\S]*?\.globe-place \{[\s\S]*?translate: var\(--globe-x\)/,
+  );
   // Aucune opacité réduite : le globe est pleinement visible là où il tient.
   expect(CSS).not.toMatch(/\.globe-stage \{ opacity:/);
 });
@@ -98,4 +100,25 @@ test("l'appel à l'action dégage la colonne du globe, texte compris", () => {
   );
   expect(bloc).toBeDefined();
   for (const sel of ['.cta .lead', '.cta .free']) expect(bloc).toContain(sel);
+});
+
+test('la réserve de colonne et le globe lisent les mêmes mesures', () => {
+  // La réserve gardait l'ancienne taille écrite en toutes lettres pendant que
+  // le globe passait à `--globe-d`, et l'ancien décalage pendant que la scène
+  // passait à une borne à trois termes. Mesuré : 6 chevauchements à 1024, 2 à
+  // 900. Deux copies d'une même mesure finissent toujours par diverger.
+  const racine = bloc(':root');
+  expect(racine, '--globe-d est posée à la racine').toMatch(/--globe-d:/);
+  expect(racine, 'et le décalage aussi').toMatch(/--globe-x:/);
+  expect(bloc(':root'), 'le rayon dérive de --globe-d').toMatch(
+    /--globe-r:\s*calc\(var\(--globe-d\)/,
+  );
+  expect(bloc(':root'), 'la réserve dérive du décalage').toMatch(
+    /--globe-clear:[\s\S]*?var\(--globe-x\)/,
+  );
+  // Et plus une seule taille écrite en dur hors de la racine.
+  const ailleurs = regles().filter(
+    (r) => !/^:root/.test(r.sel) && /min\(72vmin,\s*340px/.test(r.corps),
+  );
+  expect(ailleurs.map((r) => r.sel), 'aucune copie de la taille').toEqual([]);
 });

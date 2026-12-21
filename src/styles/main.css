@@ -235,20 +235,39 @@
   --body: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --pad: clamp(1.25rem, 5vw, 5rem);
   --maxw: 1180px;
+  /* Les trois mesures du globe, posees une fois pour toutes. La reserve de
+     colonne et la scene les lisent ici toutes les deux : chacune gardait sa
+     copie, et les deux ont diverge des que l'une a bouge -- 6 chevauchements
+     a 1024, 2 a 900.
+     La borne en vw est ce qui laisse vivre le heros : sans elle, a 768 px la
+     sphere et son orbite venaient croiser le titre. Mesure : 4 croisements a
+     768, 3 a 800 ; a 36vw il en restait un, le chapo passant a 21 px du
+     disque d'orbite.
+     Un pourcentage ne pouvait pas servir au rayon d'orbite -- dans
+     `translate`, il se mesure sur l'element transforme, c'est-a-dire sur le
+     mot, et les six mots se retrouvaient poses sur la sphere. */
+  --globe-d: min(72vmin, 340px, 32vw);
+  /* Le rayon ou tourne le mot le plus eloigne, mise a l'echelle d'ouverture
+     comprise : c'est lui qui borne le decalage de la scene. */
+  --orbite-r: calc(var(--globe-d) * .5 * 1.15);
+  /* Le decalage de la scene vers la droite, borne par ce qui reste a droite :
+     la sphere peut mordre le bord, mais les mots qui tournent autour d'elle,
+     non. Un mot coupe n'est plus un mot. */
+  --globe-x: min(42vw, 420px, calc(50vw - var(--orbite-r) - 3.5rem));
   /* Le rayon du disque : 0,49 de la largeur de son cadre, fois le zoom
      maximum de 1,16. Il suit le cadre, qui rétrécit sur un écran bas. */
-  --globe-r: calc(min(72vmin, 340px) * .57);
+  --globe-r: calc(var(--globe-d) * .57);
   /* La colonne que le globe laisse libre à sa gauche. Le texte courant du
      thème le plus serré tient à 5,19:1 : rien ne peut passer derrière le
      globe sans tomber sous le plancher, donc la seule issue est l'écart.
      24 px de marge de sûreté. */
   --globe-clear: calc(
-    50vw + min(42vw, 420px) - var(--globe-r)
+    50vw + var(--globe-x) - var(--globe-r)
     - max(0px, (100vw - var(--maxw)) / 2) - var(--pad) - 24px
   );
   /* La même colonne, pour un bloc centré : il s'étend des deux côtés du
      milieu, donc seul le décalage du globe lui reste. */
-  --globe-clear-mid: calc((min(42vw, 420px) - var(--globe-r) - 24px) * 2);
+  --globe-clear-mid: calc((var(--globe-x) - var(--globe-r) - 24px) * 2);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1145,6 +1164,14 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
    s'applique, et le globe reparaît sans être poussé à droite — c'est-à-dire en
    plein milieu du texte. C'est arrivé, à 939 px. */
 .globe-stage { display: none; }
+/* Les deux mesures de la scene, posees la ou tout le monde les voit.
+   `--globe-d` sert de largeur au holder, et de base au rayon d'orbite ; un
+   pourcentage ne pouvait pas servir a ce rayon -- dans `translate`, il se
+   mesure sur l'element transforme, c'est-a-dire sur le mot, et les six mots
+   se retrouvaient poses sur la sphere.
+   Declarees sur le holder, elles etaient invisibles de `.globe-place`, son
+   parent : la regle de decalage devenait invalide et le globe ne bougeait
+   plus du tout. */
 .globe-place { display: grid; place-items: center; }
 /* Le texte courant du site est à 5,2:1 sur le crème : il ne reste presque rien
    au-dessus du plancher de 4,5:1. Autrement dit, aucun globe digne d'être
@@ -1163,7 +1190,11 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
      globe cesse d'être fixé et passe dans ses trois bandes, où aucun mot ne le
      croise jamais. La séparation se fait dans l'espace, pas en le cachant. */
   .globe-stage { display: grid; }
-  .globe-place { translate: min(42vw, 420px) 0; }
+  /* Le decalage est borne par ce qui reste a droite : la sphere peut mordre
+     le bord, mais les mots qui tournent autour d'elle, non. Un mot coupe
+     n'est plus un mot. Mesure avant la borne : « Think » sortait de 133 px a
+     1024, de 160 a 768. */
+  .globe-place { translate: var(--globe-x) 0; }
   .globe-band { display: none; }
 }
 
@@ -1178,12 +1209,14 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 }
 .globe-band .globe { width: min(64vw, 300px); height: min(64vw, 300px); }
 
-[data-globe-act='1'] { --wire: 1; --texture: 0; --words: 1; --arcs: 0; --pulse: 0; --bubble: 0; }
+/* Le premier acte n'est plus un fil de fer : la sphere est pleine des
+   l'arrivee, et la bande du telephone dit la meme chose que l'ecran large. */
+[data-globe-act='1'] { --wire: 0; --texture: 1; --words: 1; --arcs: 0; --pulse: 0; --bubble: 0; }
 [data-globe-act='2'] { --wire: .22; --texture: 1; --words: 0; --arcs: 1; --pulse: .4; --bubble: 0; }
 [data-globe-act='3'] { --wire: 0; --texture: .34; --words: 0; --arcs: .3; --pulse: 0; --bubble: 1; }
 
 .globe-holder {
-  position: relative; width: min(72vmin, 340px); aspect-ratio: 1;
+  position: relative; width: var(--globe-d); aspect-ratio: 1;
   will-change: transform;
 }
 .globe { width: 100%; height: 100%; overflow: visible; }
@@ -1222,6 +1255,15 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
 /* Des terres dorées sur un océan bleu nuit : c'est le contraste qui fait lire
    une Terre. La copie sombre, décalée de trois unités, leur donne l'épaisseur
    qu'un aplat n'a pas. */
+/* La rotation propre, celle qui ne doit rien au defilement. Une bande de 300
+   unites parcourue en deux minutes : la suivante a pris sa place au bout, le
+   raccord est invisible et le tour ne s'arrete jamais.
+   En CSS et non dans la boucle d'images : une boucle permanente ferait tourner
+   le processeur tant que la page est ouverte, pour un mouvement que le
+   compositeur produit seul. */
+.globe-tourne { animation: terre-tourne 120s linear infinite; }
+@keyframes terre-tourne { to { transform: translateX(-300px); } }
+
 .globe-land-bas { fill: #080D20; fill-opacity: .55; transform: translate(2px, 4px); }
 .globe-land-haut {
   fill: var(--gold); fill-opacity: .96;
@@ -1298,21 +1340,41 @@ html[data-capability='fallback'] .orb-c { filter: blur(28px); opacity: .5; }
    flotteraient au milieu de l'océan. */
 .globe-bubble-dots { opacity: calc(max(0, (var(--bubble, 0) - .5)) * 2); }
 
+/* Le cercle d'orbite : il porte les six mots et tourne, lentement, dans le
+   sens du globe. Il fait la taille du holder, donc un rayon de 1 est le bord
+   exact de la sphere. */
+.globe-orbit {
+  position: absolute; inset: 0;
+  animation: orbite 54s linear infinite;
+}
+
 .globe-word {
   position: absolute; left: 50%; top: 50%;
   font: 500 clamp(.95rem, 2.1vmin, 1.35rem)/1 var(--display);
   letter-spacing: -.02em; color: var(--gold-text); white-space: nowrap;
-  opacity: calc(var(--words, 1) * .5); filter: blur(1px);
+  /* Nets, et lisibles : a moitie transparents et floutes, c'etait un decor
+     qu'on devine, pas des mots qu'on lit. Ils ne s'effacent qu'en rentrant
+     dans la sphere, au premier defilement. */
+  opacity: var(--words, 1);
+  /* Place sur le cercle : on tourne de son angle, on s'eloigne de son rayon,
+     puis on annule l'angle pour que le mot reste a l'horizontale. */
   transform:
     translate(-50%, -50%)
-    translate(calc(var(--x) * var(--words, 1)), calc(var(--y) * var(--words, 1)))
-    scale(calc(.62 + var(--words, 1) * .38));
+    rotate(var(--a))
+    translateX(calc(var(--r) * var(--globe-d) * .5 * (.52 + var(--words, 1) * .48)))
+    rotate(calc(-1 * var(--a)));
+  /* Et la contre-rotation du cercle : meme duree, sens inverse. Sans elle, le
+     mot passerait la moitie du tour la tete en bas. */
+  animation: orbite-contre 54s linear infinite;
 }
+@keyframes orbite { to { rotate: 360deg; } }
+@keyframes orbite-contre { to { rotate: -360deg; } }
 @media (prefers-reduced-motion: reduce) {
   /* `motion.ts` n'écrit rien ici : sans cet état, le globe resterait un fil de
      fer vide que rien ne viendrait jamais remplir. On montre la sphère
      aboutie — continents et liaisons — en une seule image fixe. */
-  .globe-stage { --wire: .22; --texture: 1; --words: 0; --arcs: 1; --pulse: 0; --bubble: 0; }
+  .globe-stage { --wire: 0; --texture: 1; --words: 1; --arcs: 1; --pulse: 0; --bubble: 0; }
+  .globe-tourne, .globe-orbit, .globe-word { animation: none; }
 }
 
 /* ---------- jauge de lecture ---------- */

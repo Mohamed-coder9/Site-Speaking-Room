@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 
 import { SITE } from '../src/content';
 import { sectionsHtml } from '../src/dom/sections';
-import { CSS } from './helpers/css';
+import { CSS, bloc } from './helpers/css';
 
 /**
  * Sur téléphone, le globe n'est plus caché.
@@ -31,7 +31,18 @@ test('une seule borne sépare le globe fixé des bandes', () => {
   // `min-width: 768px` laisse un trou sur un écran à mise à l'échelle
   // fractionnaire, et le globe y reparaît sans son décalage — en plein texte.
   expect(CSS).not.toMatch(/@media \(max-width: 7\d\dpx\)[\s\S]{0,400}?\.globe-(stage|band)/);
-  expect(CSS).toMatch(/@media \(min-width: 768px\)[\s\S]{0,800}?\.globe-band \{ display: none; \}/);
+  // Les deux déclarations doivent vivre dans la MÊME requête, pas seulement
+  // à portée de regard l'une de l'autre : un compte de caractères se dérègle
+  // dès qu'un commentaire s'intercale, et ne prouvait déjà rien.
+  // Plusieurs requêtes partagent cette borne : on prend celle qui parle du
+  // globe, pas la première venue.
+  const bloc768 =
+    CSS.split('@media (min-width: 768px) {')
+      .slice(1)
+      .map((r) => r.slice(0, r.indexOf('\n}\n')))
+      .find((r) => r.includes('.globe-stage {')) ?? '';
+  expect(bloc768).toMatch(/\.globe-stage \{ display: grid; \}/);
+  expect(bloc768).toMatch(/\.globe-band \{ display: none; \}/);
 });
 
 test('aucun texte ne partage une bande avec le globe', () => {
@@ -65,4 +76,16 @@ test('aucun identifiant du globe n’est en double', () => {
   // invalide. Les classes, elles, se répètent — ce sont des classes.
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   expect(new Set(ids).size).toBe(ids.length);
+});
+
+test('la première bande montre la Terre, pas un fil de fer vide', () => {
+  // Le premier acte a changé : la sphère est pleine dès l'arrivée. La bande
+  // du téléphone portait encore l'ancien, et montrait une grille grise là où
+  // le bureau montre des continents.
+  const acte1 = bloc("[data-globe-act='1']");
+  expect(acte1, 'l’acte 1 doit exister').toBeTruthy();
+  expect(acte1).toMatch(/--texture:\s*1/);
+  expect(acte1).toMatch(/--wire:\s*0/);
+  // Et les mots sont là : c'est le seul endroit où le téléphone les voit.
+  expect(acte1).toMatch(/--words:\s*1/);
 });

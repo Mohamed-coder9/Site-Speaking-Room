@@ -1,6 +1,6 @@
 import { SITE } from '../src/content';
 import { PAGES, pageHtml } from '../src/dom/sections';
-import { CSS, regles } from './helpers/css';
+import { CSS, bloc, regles } from './helpers/css';
 import { siteEntier } from './helpers/site';
 
 test('aucun décor ne bouge derrière le contenu', () => {
@@ -142,4 +142,78 @@ test('une page de service ne fait pas de pavés', () => {
     }
   }
   expect(trop).toEqual([]);
+});
+
+test('la Terre tourne d’elle-même, sans qu’on défile', () => {
+  // La rotation était tirée du seul défilement : page immobile, globe figé.
+  // Une sphère arrêtée est un dessin ; une sphère qui tourne est un lieu.
+  //
+  // Elle est en CSS et non dans la boucle d'images : une boucle permanente
+  // ferait tourner le processeur tant que la page est ouverte, pour un
+  // mouvement que le compositeur produit seul.
+  expect(pageHtml(SITE, ''), 'un groupe doit porter la rotation propre').toContain(
+    'globe-tourne',
+  );
+  const r = bloc('.globe-tourne');
+  expect(r, '.globe-tourne doit exister').toBeTruthy();
+  expect(r).toMatch(/animation:[^;]*infinite/);
+  // Deux translations qui s'additionnent : celle du défilement est écrite par
+  // le script sur le groupe parent, celle-ci tourne toute seule. Sur un même
+  // élément, la propriété CSS écraserait l'attribut.
+  expect(pageHtml(SITE, '')).toMatch(
+    /data-globe-land[^>]*>[\s\S]{0,400}?<g class="globe-tourne"/,
+  );
+});
+
+test('rien ne tourne pour qui a demandé moins de mouvement', () => {
+  const bloqueur = CSS.slice(CSS.indexOf('@media (prefers-reduced-motion: reduce)'));
+  expect(bloqueur, 'la rotation propre doit s’arrêter').toMatch(
+    /\.globe-tourne[^}]*animation:\s*none/,
+  );
+});
+
+test('les mots orbitent autour de la Terre, et se lisent', () => {
+  // Ils étaient posés à des écarts fixes, à moitié transparents et floutés :
+  // un décor qu'on devine, pas des mots qu'on lit. Ils tournent maintenant
+  // autour de la sphère, chacun à son angle et à son rayon.
+  const html = pageHtml(SITE, '');
+  expect(html, 'un cercle d’orbite doit porter les mots').toContain('globe-orbit');
+  const mots = [...html.matchAll(/class="globe-word"[^>]*style="([^"]*)"/g)];
+  expect(mots.length, 'six mots en orbite').toBe(6);
+  for (const m of mots) {
+    expect(m[1], 'chaque mot a son angle et son rayon').toMatch(/--a:\s*-?[\d.]+deg/);
+    expect(m[1]).toMatch(/--r:/);
+  }
+  const w = bloc('.globe-word');
+  expect(w, 'un mot ne se devine pas : il se lit').not.toMatch(/filter:\s*blur/);
+});
+
+test('un mot en orbite reste droit', () => {
+  // Il tourne autour de la Terre, pas sur lui-même : sans contre-rotation il
+  // passerait la moitié du tour à l'envers.
+  expect(bloc('.globe-orbit')).toMatch(/animation:[^;]*infinite/);
+  expect(bloc('.globe-word'), 'le mot annule la rotation de son cercle').toMatch(
+    /animation:[^;]*infinite/,
+  );
+  const bloqueur = CSS.slice(CSS.indexOf('@media (prefers-reduced-motion: reduce)'));
+  expect(bloqueur).toMatch(/\.globe-orbit[^}]*animation:\s*none/);
+});
+
+test('l’orbite des mots ne sort pas de l’écran', () => {
+  // Le globe peut mordre le bord droit — une planète qui entre par la droite
+  // se lit très bien. Un mot coupé, non : il n'est plus un mot.
+  // Mesuré avant la borne : « Think » sortait de 133 px à 1024, de 160 à 768.
+  // Le décalage et le rayon d'orbite sont deux jetons de la racine, lus par
+  // la scène comme par la réserve de colonne. Déclarés plus bas, ils étaient
+  // invisibles de `.globe-place` — la règle devenait invalide et le globe ne
+  // bougeait plus du tout.
+  expect(bloc(':root'), 'le rayon d’orbite est nommé une fois').toMatch(/--orbite-r:/);
+  expect(bloc(':root'), 'le décalage est borné par la place qui reste').toMatch(
+    /--globe-x:\s*min\([\s\S]*?var\(--orbite-r\)/,
+  );
+  const place = regles().filter((x) => /\.globe-place/.test(x.sel));
+  expect(
+    place.some((x) => /translate:\s*var\(--globe-x\)/.test(x.corps)),
+    'et la scène le lit',
+  ).toBe(true);
 });

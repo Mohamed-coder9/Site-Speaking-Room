@@ -50,6 +50,14 @@ export type GlobeState = {
   bubble: number;
 };
 
+/**
+ * L'état du globe, à l'avancée `t` dans la page (0 à 1).
+ *
+ * La Terre tourne aussi d'elle-même, sans qu'on défile — mais cette
+ * rotation-là n'est pas ici : elle est en CSS, sur un groupe à part. Une
+ * boucle d'images permanente ferait tourner le processeur tant que la page
+ * est ouverte, pour un mouvement que le compositeur sait produire seul.
+ */
 export function globeState(t: number): GlobeState {
   const p = clamp01(t);
 
@@ -63,12 +71,22 @@ export function globeState(t: number): GlobeState {
 
   return {
     spin: spin + 0,
-    wire: 1 - ramp(p, 0.14, 0.42),
-    texture: ramp(p, 0.12, 0.45),
+    // La Terre est pleine dès le premier écran. Le fil de fer n'est plus un
+    // acte : c'était une grille grise, le temps qu'on défile, et c'est la
+    // première chose que voyait un visiteur.
+    wire: 0,
+    texture: 1,
     words: 1 - ramp(p, 0.02, 0.26),
     arcs: ramp(p, 0.34, 0.68),
     pulse: pulse + 0,
-    scale: 1 + 0.16 * ramp(p, 0.28, 0.62) - 0.24 * ramp(p, 0.72, 1),
+    // Plus grande à l'arrivée : le premier écran lui appartient. Elle se
+    // range ensuite pour laisser lire, puis grandit de nouveau le temps des
+    // arcs, avant de se refermer en bulle.
+    scale:
+      1.15 -
+      0.15 * ramp(p, 0, 0.26) +
+      0.16 * ramp(p, 0.28, 0.62) -
+      0.24 * ramp(p, 0.72, 1),
     bubble: ramp(p, 0.78, 0.98),
   };
 }

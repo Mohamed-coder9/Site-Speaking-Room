@@ -23,16 +23,15 @@ test('une valeur non finie ne propage pas NaN dans les transformations', () => {
   expect(Object.values(s).every((v) => Number.isFinite(v))).toBe(true);
 });
 
-test('au tout début : fil de fer immobile, mots posés, rien d’autre', () => {
+test('au tout début : la Terre, les mots autour, rien d’autre', () => {
   const s = globeState(0);
 
+  // Les arcs et la bulle appartiennent à la suite du récit : ce qu'on voit en
+  // arrivant est une Terre, pas un schéma en cours de construction.
   expect(s.spin).toBe(0);
-  expect(s.wire).toBe(1);
-  expect(s.texture).toBe(0);
   expect(s.arcs).toBe(0);
   expect(s.bubble).toBe(0);
   expect(s.words).toBe(1);
-  expect(s.scale).toBe(1);
 });
 
 test('à la fin : continents pleins, arcs tracés, bulle formée', () => {
@@ -67,17 +66,21 @@ test('les continents se révèlent sans jamais refluer', () => {
   }
 });
 
-test('les mots sont absorbés avant que les continents soient pleins', () => {
+test('les mots sont absorbés dès qu’on commence à descendre', () => {
+  // Ils tournent autour de la Terre tant qu'on la regarde ; ils s'effacent
+  // dès que la page a quelque chose à dire.
+  expect(globeState(0).words).toBe(1);
   expect(globeState(0.3).words).toBe(0);
-  expect(globeState(0.3).texture).toBeLessThan(1);
 });
 
-test('la caméra s’approche au milieu, puis recule pour la bulle', () => {
-  const debut = globeState(0.1).scale;
+test('la Terre se range pour laisser lire, revient pour les arcs, puis se referme', () => {
+  const arrivee = globeState(0).scale;
+  const range = globeState(0.26).scale;
   const milieu = globeState(0.6).scale;
   const fin = globeState(1).scale;
 
-  expect(milieu).toBeGreaterThan(debut);
+  expect(range).toBeLessThan(arrivee);
+  expect(milieu).toBeGreaterThan(range);
   expect(fin).toBeLessThan(milieu);
 });
 
@@ -168,4 +171,28 @@ test('le tracé est un chemin fermé, sans NaN', () => {
     expect(d.trimEnd().endsWith('Z')).toBe(true);
     expect(d).not.toMatch(/NaN|Infinity|undefined/);
   }
+});
+
+test('la Terre est pleine dès le premier écran', () => {
+  // Le premier acte était un fil de fer vide : une grille grise, le temps
+  // qu'on défile. C'est la première chose que voit un visiteur, et elle ne
+  // disait rien de ce que le club fait.
+  const d = globeState(0);
+  expect(d.texture, 'les continents sont là tout de suite').toBeGreaterThan(0.9);
+  expect(d.wire, 'le fil de fer a cédé la place').toBeLessThan(0.1);
+});
+
+test('la rotation ne revient jamais en arrière', () => {
+  // Un globe qui repart en sens inverse quand on remonte donne le mal de mer.
+  let precedent = -Infinity;
+  for (let p = 0; p <= 1.001; p += 0.05) {
+    const v = globeState(p).spin;
+    expect(v).toBeGreaterThanOrEqual(precedent);
+    precedent = v;
+  }
+});
+
+test('la Terre est plus grande à l’arrivée qu’au milieu de la page', () => {
+  // C'est la première vue : elle a tout l'écran pour elle.
+  expect(globeState(0).scale).toBeGreaterThan(globeState(0.5).scale);
 });

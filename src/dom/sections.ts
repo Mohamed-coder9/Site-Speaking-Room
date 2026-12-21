@@ -126,16 +126,25 @@ function hero(site: Site): string {
 }
 
 
-/** Les mots que le globe attire à lui dès le premier défilement. Position en
- *  vmin depuis le centre : ils s'éloignent avec l'écran plutôt que de rester
- *  collés à la sphère sur un grand moniteur. */
-const WORDS: ReadonlyArray<readonly [string, string, string]> = [
-  ['Hello', '-27vmin', '-18vmin'],
-  ['Think', '25vmin', '-22vmin'],
-  ['Speak', '-31vmin', '6vmin'],
-  ['Listen', '29vmin', '10vmin'],
-  ['Grow', '-19vmin', '24vmin'],
-  ['Lead', '20vmin', '27vmin'],
+/**
+ * Les mots qui tournent autour de la Terre, puis qu'elle attire à elle au
+ * premier défilement.
+ *
+ * Un angle sur le cercle et un rayon, en part du globe : ils s'écartent avec
+ * lui au lieu de rester collés à la sphère sur un grand moniteur. Les angles
+ * ne sont pas régulièrement espacés — six mots à soixante degrés font une
+ * horloge, et une horloge se regarde une fois.
+ *
+ * Les rayons alternent : deux mots voisins sur le même cercle se touchent dès
+ * que l'un est long.
+ */
+const WORDS: ReadonlyArray<readonly [string, number, number]> = [
+  ['Hello', -62, 0.93],
+  ['Think', 8, 1.0],
+  ['Speak', 71, 0.92],
+  ['Listen', 142, 1.0],
+  ['Grow', 205, 0.94],
+  ['Lead', 268, 0.99],
 ];
 
 /**
@@ -299,6 +308,11 @@ function globeSvg(suffixe: string, bulleT: number): string {
                    pesait quatre fois. -->
               <g class="globe-land" clip-path="url(#globe-clip)">
                 <g data-globe-land>
+                  <!-- Deux translations qui s'additionnent : le script ecrit
+                       celle du defilement sur le groupe au-dessus, celle-ci
+                       tourne toute seule en CSS. Sur un meme element, la
+                       propriete CSS ecraserait l'attribut. -->
+                  <g class="globe-tourne">
                   <g class="globe-land-bas">
                     <use href="#terre-d"/>
                     <use href="#terre-d" transform="translate(300 0)"/>
@@ -306,6 +320,7 @@ function globeSvg(suffixe: string, bulleT: number): string {
                   <g class="globe-land-haut">
                     <use href="#terre-d"/>
                     <use href="#terre-d" transform="translate(300 0)"/>
+                  </g>
                   </g>
                 </g>
               </g>
@@ -359,8 +374,12 @@ function terreDefs(): string {
 }
 
 function globe(): string {
+  // Chaque mot porte son retard d'animation : sans lui, les six contre-
+  // rotations partiraient ensemble et les mots sembleraient osciller de
+  // concert au lieu de tenir droit chacun de son côté.
   const words = WORDS.map(
-    ([w, x, y]) => `<span class="globe-word" style="--x:${x};--y:${y}">${esc(w)}</span>`,
+    ([w, a, r]) =>
+      `<span class="globe-word" style="--a:${a}deg;--r:${r}">${esc(w)}</span>`,
   ).join('');
 
   return `
@@ -369,7 +388,7 @@ function globe(): string {
     <div class="globe-place">
       <div class="globe-holder" data-globe-zoom>
         ${globeSvg('', 0)}
-        ${words}
+        <div class="globe-orbit">${words}</div>
       </div>
     </div>
   </div>`;
