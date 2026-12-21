@@ -6,22 +6,33 @@ beforeEach(() => {
   document.body.innerHTML = '';
 });
 
-test('le bandeau porte quatre onglets, et ce sont les quatre pages', () => {
+test('le bandeau porte quatre onglets, l’accueil en tête', () => {
   expect(NAV_ONGLETS.map((o) => o.label)).toEqual([
+    'Accueil',
     'Club',
     'Formation',
-    'Activités',
     'Bourses',
   ]);
+});
+
+test('l’accueil est marqué quand c’est la page ouverte', () => {
+  mountNav(document.body, SITE, '/');
+  const courant = document.querySelectorAll('.topbar ul a[aria-current]');
+  expect(courant).toHaveLength(1);
+  expect(courant[0].textContent).toBe('Accueil');
 });
 
 test('un onglet ouvre une page, il ne glisse pas vers le bas', () => {
   mountNav(document.body, SITE, '/');
   const liens = [...document.querySelectorAll<HTMLAnchorElement>('.topbar ul a')];
   expect(liens).toHaveLength(4);
-  for (const a of liens) {
-    expect(a.getAttribute('href'), a.textContent ?? '').toMatch(/\.html$/);
-  }
+  // L'accueil est servie à la racine ; les autres portent leur fichier.
+  expect(liens.map((a) => a.getAttribute('href'))).toEqual([
+    '/',
+    '/club.html',
+    '/formation.html',
+    '/bourses.html',
+  ]);
 });
 
 test('le logo a quitté le bandeau', () => {
@@ -48,10 +59,20 @@ test('le bandeau tient le bouton du menu', () => {
 });
 
 test('la page ouverte est marquée parmi les onglets', () => {
-  mountNav(document.body, SITE, '/activites.html');
+  mountNav(document.body, SITE, '/bourses.html');
   const courant = document.querySelectorAll('.topbar ul a[aria-current]');
   expect(courant).toHaveLength(1);
-  expect(courant[0].textContent).toBe('Activités');
+  expect(courant[0].textContent).toBe('Bourses');
+});
+
+test('une page sans onglet n’en marque aucun, et le menu la marque', () => {
+  // Les activités n'ont pas d'onglet : le bandeau ne doit en souligner aucun
+  // plutôt que d'en souligner un faux. Le menu, lui, sait où l'on est.
+  mountNav(document.body, SITE, '/activites.html');
+  expect(document.querySelectorAll('.topbar ul a[aria-current]')).toHaveLength(0);
+  const vu = document.querySelectorAll('.menu-panel a[aria-current]');
+  expect(vu).toHaveLength(1);
+  expect(vu[0].textContent).toBe('Activités');
 });
 
 test('le bandeau n’est pas une bande, mais un îlot posé', () => {

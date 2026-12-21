@@ -1,3 +1,4 @@
+import { hrefDe } from './nav';
 import { PAGES } from './sections';
 
 /**
@@ -12,18 +13,23 @@ import { PAGES } from './sections';
  * l'ordre, et ce sont des pages entre lesquelles on va et vient.
  */
 
-export type Entree = { href: string; label: string };
+/** `onglet` : le bandeau porte déjà cette entrée. La feuille la cache là où le
+ *  bandeau est visible — redire les mêmes mots deux centimètres plus bas, ce
+ *  serait une liste pour rien. Sur téléphone il n'y a pas d'onglets, et tout
+ *  reparaît. La valeur vient de `PAGES`, jamais d'une seconde liste. */
+export type Entree = { href: string; label: string; onglet: boolean };
 
 /** Les cinq pages, puis les deux adresses qui n'ont pas d'onglet à elles. */
 export const MENU_ENTREES: Entree[] = [
   ...PAGES.map((p) => ({
-    href: `/${p.fichier === 'index.html' ? '' : p.fichier}`,
+    href: hrefDe(p.fichier),
     label: p.label,
+    onglet: p.nav !== null,
   })),
   // L'équipe vit dans la page du club, l'adresse dans l'accueil : deux
   // sections qui méritent d'être appelées par leur nom sans être des pages.
-  { href: '/club.html#equipe', label: 'À propos' },
-  { href: '/#adresse', label: 'Contact' },
+  { href: '/club.html#equipe', label: 'À propos', onglet: false },
+  { href: '/#adresse', label: 'Contact', onglet: false },
 ];
 
 /** Le chemin d'une entrée, sans son ancre : c'est lui qui dit la page. */
@@ -66,6 +72,7 @@ export function mountMenu(root: HTMLElement, chemin: string): Menu {
   const liste = doc.createElement('ol');
   MENU_ENTREES.forEach((e) => {
     const li = doc.createElement('li');
+    if (e.onglet) li.dataset.onglet = '';
     const a = doc.createElement('a');
     a.href = e.href;
     a.textContent = e.label;

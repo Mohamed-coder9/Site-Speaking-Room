@@ -972,6 +972,14 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
   width: 7px; height: 7px; border-radius: 999px; background: var(--gold-deep);
 }
 
+/* Ce que le bandeau affiche déjà ne se redit pas dans le menu : au-dessus de
+   la borne des onglets, ces entrées se cachent ; en dessous, où il n'y a pas
+   de bandeau, elles reparaissent. Une seule liste dans la page — deux listes
+   auraient dérivé l'une de l'autre. */
+@media (min-width: 768px) {
+  .menu-panel li[data-onglet] { display: none; }
+}
+
 /* Sur téléphone la navigation est en bas : le panneau s'ouvre donc vers le
    haut depuis elle, et non dans un coin où le pouce n'arrive pas. */
 @media (max-width: 767px) {

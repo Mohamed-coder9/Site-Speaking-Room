@@ -18,9 +18,16 @@ import { PAGES } from './sections';
 
 export type Onglet = { href: string; label: string };
 
-/** Les quatre onglets. L'accueil n'en est pas un : on y revient par le menu. */
+/** L'accueil est servie à la racine ; les autres portent leur fichier. */
+export function hrefDe(fichier: string): string {
+  return fichier === 'index.html' ? '/' : `/${fichier}`;
+}
+
+/** Les onglets du bandeau, dans l'ordre des pages. La liste n'est pas écrite
+ *  ici : elle se lit dans `PAGES`, que le menu lit aussi. Une seule source,
+ *  donc aucun doublon possible par oubli. */
 export const NAV_ONGLETS: Onglet[] = PAGES.filter((p) => p.nav !== null).map((p) => ({
-  href: `/${p.fichier}`,
+  href: hrefDe(p.fichier),
   label: p.nav as string,
 }));
 

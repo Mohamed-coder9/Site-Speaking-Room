@@ -652,13 +652,17 @@ function footer(): string {
  *  des services, et chacun mérite sa page. L'accueil dit qui on est et où
  *  aller ; les quatre autres répondent chacune à une question entière.
  *
- *  `nav` : les quatre onglets du bandeau. Le menu, lui, les liste toutes.
+ *  `nav` : l'étiquette de l'onglet dans le bandeau, ou `null` si la page n'en
+ *  a pas. C'est la SEULE source : le menu s'en sert pour savoir ce que le
+ *  bandeau affiche déjà et ne pas le redire. Changer les onglets ici suffit.
  */
 export const PAGES = [
-  { slug: '', fichier: 'index.html', nav: null, label: 'Accueil', titre: "Speaking Room — le club où on parle anglais pour de vrai" },
+  { slug: '', fichier: 'index.html', nav: 'Accueil', label: 'Accueil', titre: "Speaking Room — le club où on parle anglais pour de vrai" },
   { slug: 'club', fichier: 'club.html', nav: 'Club', label: 'Club', titre: 'Le club — Speaking Room' },
   { slug: 'formation', fichier: 'formation.html', nav: 'Formation', label: 'Formation', titre: 'Les formations — Speaking Room' },
-  { slug: 'activites', fichier: 'activites.html', nav: 'Activités', label: 'Activités', titre: 'Les activités — Speaking Room' },
+  // Les activités n'ont pas d'onglet : quatre suffisent dans le bandeau, et
+  // c'est la page la moins décisive des cinq. Le menu la porte.
+  { slug: 'activites', fichier: 'activites.html', nav: null, label: 'Activités', titre: 'Les activités — Speaking Room' },
   { slug: 'bourses', fichier: 'bourses.html', nav: 'Bourses', label: 'Bourses', titre: "Les bourses d'études — Speaking Room" },
 ] as const;
 

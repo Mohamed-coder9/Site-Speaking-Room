@@ -1,6 +1,6 @@
 import { SITE } from '../src/content';
 import { MENU_ENTREES, mountMenu } from '../src/dom/menu';
-import { mountNav } from '../src/dom/nav';
+import { NAV_ONGLETS, mountNav } from '../src/dom/nav';
 import { mountStickyBar } from '../src/dom/stickyBar';
 import { CSS, bloc, propriete, regles } from './helpers/css';
 
@@ -29,16 +29,46 @@ test('chaque entrée mène à une page, jamais au vide', () => {
   }
 });
 
-test('le menu porte tout le site, et l’accueil en tête', () => {
-  // Il reste le seul endroit d'où l'on atteint tout, et le seul chemin de
-  // retour vers l'accueil : le bandeau n'a pas d'onglet pour lui.
+test('le menu est le complément du bandeau, jamais son double', () => {
+  // Une seule liste dans le DOM, dans l'ordre des pages. Ce que le bandeau
+  // affiche déjà s'y marque, et la feuille le cache là où le bandeau est
+  // visible — sur téléphone il n'y a pas d'onglets, et tout reparaît.
   mountMenu(document.body, '/formation.html');
   const lignes = [...document.querySelectorAll('.menu-panel li')];
-  expect(lignes).toHaveLength(7);
-  expect(lignes[0].textContent).toBe('Accueil');
-  expect(lignes[1].textContent).toBe('Club');
-  // Et rien n'est caché selon la largeur : la même liste partout.
-  expect(regles().filter((r) => r.sel.includes('.menu-panel li['))).toEqual([]);
+  expect(lignes.map((li) => li.textContent)).toEqual([
+    'Accueil',
+    'Club',
+    'Formation',
+    'Activités',
+    'Bourses',
+    'À propos',
+    'Contact',
+  ]);
+
+  // Celles que le bandeau porte sont marquées, et ce sont exactement elles.
+  const marquees = lignes.filter((li) => li.hasAttribute('data-onglet'));
+  expect(marquees.map((li) => li.textContent)).toEqual([
+    'Accueil',
+    'Club',
+    'Formation',
+    'Bourses',
+  ]);
+
+  const cache = regles().find(
+    (r) => r.sel.includes('.menu-panel li[data-onglet]') && /display:\s*none/.test(r.corps),
+  );
+  expect(cache, 'ce que le bandeau affiche ne se redit pas dans le menu').toBeDefined();
+});
+
+test('le marquage suit les onglets : personne ne tient deux listes', () => {
+  // Changer les onglets ne doit rien demander au menu. Les deux lisent la
+  // même source, donc un doublon est impossible à introduire par oubli.
+  const onglets = new Set(NAV_ONGLETS.map((o) => o.href));
+  mountMenu(document.body, '/');
+  for (const li of document.querySelectorAll('.menu-panel li')) {
+    const href = li.querySelector('a')!.getAttribute('href')!;
+    expect(li.hasAttribute('data-onglet'), href).toBe(onglets.has(href));
+  }
 });
 
 test('le menu ne numérote pas ses entrées', () => {
