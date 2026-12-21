@@ -54,15 +54,18 @@ test("la colonne du globe est tenue par une règle, pas par une liste", () => {
   // La règle porte donc sur le contenu d'une section, et ce qui doit
   // traverser s'en exempte en le disant.
   const generique = regles().find(
-    (r) => /\.wrap\s*\{?$|> \.wrap$/.test(r.sel.trim()) && /globe-clear/.test(r.corps),
+    (r) => /\.wrap\b/.test(r.sel) && /globe-clear/.test(r.corps),
   );
-  expect(generique, 'une règle doit réserver la colonne dans .wrap').toBeTruthy();
+  expect(generique, 'une règle doit réserver la colonne sur .wrap').toBeTruthy();
   expect(generique!.sel, 'le héros héberge le globe : il garde sa largeur').toMatch(
     /:not\(/,
   );
-  // Une largeur maximale laisse un bloc centré glisser sous la sphère : c'est
-  // le bord droit qu'il faut tenir.
+  // Une largeur maximale ne dit rien du bord droit et ne voit que les enfants
+  // directs : c'est une réserve qu'il faut, posée sur le cadre.
   expect(generique!.corps).toMatch(/padding-inline-end/);
+  expect(generique!.sel, 'le pied de page passe sous le globe lui aussi').toMatch(
+    /footer/,
+  );
 });
 
 test('aucune grille ne réclame plus de place que le téléphone n’en a', () => {

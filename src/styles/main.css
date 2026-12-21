@@ -444,14 +444,22 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
    qui doit s'en tenir a l'ecart ait a y penser.
    Le heros est hors du lot : c'est lui qui heberge la sphere, dans sa propre
    colonne de droite.
-   Et c'est une reserve, pas une largeur maximale : une section centree garde
-   un bloc etroit mais le pose au milieu de l'ecran, donc dans la sphere. Le
-   bord droit est ce qu'il faut tenir, pas la largeur. */
+   C'est une reserve posee sur le cadre de la section, et non une largeur
+   maximale posee sur ses enfants. Deux raisons, mesurees l'une et l'autre :
+   une largeur maximale ne dit rien du bord droit, donc un bloc centre --
+   l'appel a l'action -- reste centre et glisse sous la sphere ; et elle ne
+   porte que sur les enfants directs, donc une fiche de membre ou une ligne
+   de pied de page, plus profonde, y echappe. La reserve tient les deux.
+   Le pied de page n'est pas une section, mais le globe passe devant lui a
+   la fin de la page : il prend la meme reserve. */
 @media (min-width: 768px) {
-  section[data-section]:not([data-section='hero']) > .wrap {
-    padding-inline-end: max(0px, calc(100% - var(--globe-clear)));
+  section[data-section]:not([data-section='hero']) > .wrap,
+  footer > .wrap {
+    padding-inline-end: max(
+      var(--pad),
+      calc(min(100vw, var(--maxw)) - var(--pad) - var(--globe-clear))
+    );
   }
-  .hors-colonne { margin-inline-end: calc(-1 * max(0px, calc(100% - var(--globe-clear)))); }
 }
 .grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr)); }
 .grid-6 { grid-template-columns: repeat(2, 1fr); }
