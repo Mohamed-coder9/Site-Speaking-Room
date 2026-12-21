@@ -361,22 +361,44 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 }
 
 /* ---------- boutons ---------- */
+/* Les boutons.
+
+   La hauteur est posée, pas subie : 48 px donnés, le texte se centre dedans.
+   C'est ce qui aligne exactement tous les boutons d'une page, quelle que soit
+   la longueur de leur libellé — un bouton dont la hauteur vient du remplissage
+   grandit avec son texte, et la rangée se désaligne.
+
+   `min-height` et non `height` : un libellé qui passe à la ligne sur un petit
+   téléphone fait grandir le bouton au lieu de déborder. `999px` tient le
+   rayon à la moitié de la hauteur dans les deux cas — c'est la pastille, et
+   c'est une règle, pas une valeur.
+
+   Aucune ombre portée, et une seule propriété qui s'anime. */
 .btn, .btn-ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  font: 600 clamp(.9rem, 1.6vw, 1rem)/1 var(--body);
-  padding: 1rem 1.6rem; border-radius: 999px; text-decoration: none;
-  transition: transform .18s cubic-bezier(.2,.8,.3,1), box-shadow .18s, background .18s;
-  will-change: transform;
+  min-height: 48px;
+  padding-block: 0; padding-inline: 1.5rem;
+  border: 0; border-radius: 999px;
+  font-family: var(--body); font-size: 1rem; font-weight: 500;
+  line-height: 1.15; letter-spacing: -.02em; text-decoration: none;
+  /* Rien d'autre que l'échelle. Ni `all`, ni l'ombre, ni le fond : chacun de
+     ceux-là rend le bouton mou au toucher. 0,14 s, et c'est fini. */
+  transition: scale .14s cubic-bezier(.22, 1, .36, 1);
 }
-.btn {
-  background: linear-gradient(180deg, var(--gold-light), var(--gold));
-  color: var(--btn-ink);
-  box-shadow: 0 4px 0 var(--gold-deep), 0 12px 30px rgba(227, 162, 8, .35);
+.btn { background: var(--gold); color: var(--btn-ink); }
+/* Le liseré du fantôme est intérieur : une bordure ajouterait un pixel à sa
+   boîte et le décalerait d'un pixel par rapport au bouton plein d'à côté. */
+.btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ghost-border); }
+
+.btn:hover, .btn-ghost:hover { scale: 1.02; }
+.btn:active, .btn-ghost:active { scale: .98; }
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover, .btn-ghost:hover, .btn:active, .btn-ghost:active { scale: 1; }
 }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--gold-deep), 0 18px 40px rgba(227, 162, 8, .45); }
-.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--gold-deep); }
-.btn-ghost { background: var(--ghost-bg); color: var(--ink); border: 1px solid var(--ghost-border); }
-.btn-ghost:hover { transform: translateY(-2px); border-color: var(--gold); }
+
+/* Le petit format, pour une action qui n'est pas la décision de la page.
+   Même règle : la hauteur est posée, le rayon suit. */
+.btn-sm { min-height: 32px; padding-inline: .9rem; font-size: .82rem; }
 .doors { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 
 /* ---------- héros ---------- */
@@ -795,7 +817,9 @@ footer { background: var(--footer-bg); border-top: 1px solid var(--line); paddin
 }
 /* 44 px : la cible tactile minimale. En dessous, on vise à côté. */
 .sticky-bar .btn, .sticky-bar .btn-ghost {
-  flex: 1; min-height: 44px; padding: .95rem .6rem; font-size: .9rem;
+  /* La barre basse ne rapetisse pas ses boutons : ce sont les mêmes que dans
+     la page, et c'est là qu'on les touche avec le pouce. */
+  flex: 1; padding-inline: .6rem; font-size: .9rem;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .sticky-bar .bar-toggle { flex: 0 0 auto; padding-inline: .9rem; }
@@ -840,16 +864,21 @@ body:has(.sticky-bar) footer { padding-bottom: 6rem; }
 .topbar-logo { flex: 0 0 auto; display: flex; min-height: 44px; align-items: center; }
 .topbar-logo img { width: 104px; height: auto; }
 .topbar ul { list-style: none; display: flex; gap: var(--space-sm); margin-inline-start: auto; }
-.topbar a {
+/* `:not(.btn)` : sans lui, `.topbar a` vaut (0,1,1) et bat `.btn` (0,1,0).
+   Le bouton du bandeau héritait alors de la couleur des ancres — gris-bleu sur
+   or, mesuré à 3,50:1 pour un plancher de 4,5 — et de leur hauteur, 44 px au
+   lieu de 48. Un `a` nu dans un conteneur qui porte aussi un bouton écrase ce
+   bouton, toujours. */
+.topbar a:not(.btn) {
   min-height: 44px; display: inline-flex; align-items: center;
   color: var(--ink-soft); font-size: .9rem;
   border-bottom: 2px solid transparent;
 }
-.topbar a:hover { color: var(--ink); }
+.topbar a:not(.btn):hover { color: var(--ink); }
 /* La section en cours. Un seul trait doré sur toute la page : c'est le repère,
    et c'est tout ce que l'or fait ici. */
-.topbar a[aria-current] { color: var(--ink); border-bottom-color: var(--gold); }
-.topbar .btn { flex: 0 0 auto; min-height: 44px; padding: .6rem 1.1rem; font-size: .88rem; }
+.topbar a:not(.btn)[aria-current] { color: var(--ink); border-bottom-color: var(--gold); }
+.topbar .btn { flex: 0 0 auto; padding-inline: 1.1rem; font-size: .88rem; }
 
 /* ---------- revenir en haut ---------- */
 /* Au pied de la page, là où le lecteur arrive à bout de défilement. Pas un rond

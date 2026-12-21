@@ -4,7 +4,7 @@ import { SITE } from '../src/content';
 import { sectionsHtml } from '../src/dom/sections';
 import { mountStickyBar } from '../src/dom/stickyBar';
 import { NAV_ANCHORS, currentAnchor, mountNav } from '../src/dom/nav';
-import { CSS } from './helpers/css';
+import { CSS, bloc as bloc2 } from './helpers/css';
 
 /**
  * Se repérer dans la page.
@@ -48,12 +48,22 @@ test('la section en cours est celle qu’on lit, pas la suivante', () => {
   expect(currentAnchor([])).toBeNull();
 });
 
-test('les cibles tactiles font au moins 44 px', () => {
+test('les cibles tactiles tiennent le plancher du pouce', () => {
+  // Le plancher est 44 px. Ce qui compte est la hauteur qu'une cible atteint,
+  // pas celle qu'une règle particulière écrit : les boutons de la barre et du
+  // bandeau tiennent leurs 48 px de `.btn`, et ce serait les rapetisser que de
+  // leur en réécrire 44. Un test qui exigerait le nombre dans CE bloc-là
+  // interdirait l'amélioration.
   // `[^{]*` : ces règles sont groupées avec leur voisine, et dupliquer le
   // sélecteur pour satisfaire un test serait une pire feuille de style.
-  for (const sel of ['\\.topbar a', '\\.sticky-bar \\.btn', '\\.to-top']) {
+  const hauteur = (sel: string) => {
     const bloc = new RegExp(`${sel}[^{]*\\{([^}]*)\\}`).exec(CSS)![1];
-    expect(bloc).toMatch(/min-height:\s*44px/);
+    const propre = /min-height:\s*([\d.]+)px/.exec(bloc);
+    // Pas de hauteur à lui : il hérite de celle des boutons.
+    return propre ? Number(propre[1]) : Number(/min-height:\s*([\d.]+)px/.exec(bloc2('.btn, .btn-ghost'))![1]);
+  };
+  for (const sel of ['\\.topbar a', '\\.sticky-bar \\.btn', '\\.to-top']) {
+    expect(hauteur(sel), sel).toBeGreaterThanOrEqual(44);
   }
 });
 

@@ -34,3 +34,18 @@ export function bloc(selecteur: string): string {
   if (!m) throw new Error(`règle ${selecteur} introuvable dans main.css`);
   return m[1];
 }
+
+/** Les règles de la feuille, commentaires retirés.
+ *
+ *  Un scan naïf (`[^{}]+\{[^}]*\}`) capture le commentaire qui précède la règle
+ *  dans son sélecteur. Un test qui cherche `.btn` dans un sélecteur trouve
+ *  alors le `.btn` écrit dans la phrase au-dessus, et signale une règle qui ne
+ *  parle pas de boutons. Vu une fois, corrigé ici plutôt que dans chaque test.
+ */
+export function regles(): { sel: string; corps: string }[] {
+  const propre = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...propre.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+    sel: m[1].trim(),
+    corps: m[2],
+  }));
+}
