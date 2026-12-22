@@ -260,9 +260,9 @@ test('les arcs se tracent par longueur normalisée, sans mesurer le DOM', () => 
   expect(arcs.every((a) => a.getAttribute('pathLength') === '1')).toBe(true);
   expect(
     [...root.querySelectorAll('[data-globe-arcs]')].every(
-      (g) => g.querySelectorAll('use').length === 2,
+      (g) => g.querySelectorAll('use').length === 4,
     ),
-    'chaque scène pose deux copies bout à bout',
+    'chaque scène pose ses copies bout à bout',
   ).toBe(true);
 });
 
