@@ -1,6 +1,11 @@
 /** Un pôle : l'une des quatre choses que l'entreprise vend. Chacun a son
  *  objectif, ses modalités, son tarif et son parcours — on n'oblige personne
  *  à passer par les quatre. */
+/** Un chiffre de l'accueil. `valeur` se lit d'un coup, `libelle` dit de quoi
+ *  il s'agit. Aucun n'est arrondi : 406 est le chiffre que le club publie,
+ *  les deux autres se comptent dans le contenu du site. */
+export type Chiffre = { valeur: string; libelle: string };
+
 export type Pole = {
   slug: string;
   /** Ce que la personne veut accomplir, dans ses mots à elle. */
@@ -82,6 +87,7 @@ export type Site = {
   /** La signature de la marque. Elle couvre les quatre pôles sans enfermer
    *  l'entreprise dans le seul apprentissage de l'anglais. */
   signature: string;
+  chiffres: Chiffre[];
   poles: Pole[];
   programmes: Programme[];
   preparations: Preparation[];
@@ -140,6 +146,11 @@ export const SITE: Site = {
   // préparation à l'IELTS sans rejoindre le club, et l'inverse est vrai.
   // L'objectif est écrit à la première personne, parce que c'est ainsi que le
   // visiteur se reconnaît — il ne cherche pas « nos services ».
+  chiffres: [
+    { valeur: '406', libelle: 'personnes formées' },
+    { valeur: '6', libelle: "destinations d'études" },
+    { valeur: '3', libelle: 'certifications préparées' },
+  ],
   poles: [
     {
       slug: 'formations',

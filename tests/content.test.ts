@@ -209,3 +209,16 @@ test("le cours en ligne par Zoom est dans l'offre", () => {
   expect(enLigne, "l'offre en ligne doit exister").toBeDefined();
   expect(enLigne!.blurb).toMatch(/Zoom/);
 });
+
+test('les chiffres de l’accueil sont ceux du site, pas des arrondis', () => {
+  // 406 personnes formées : le seul chiffre de résultat que le club publie.
+  // Les deux autres se comptent dans le contenu lui-même, donc ils ne peuvent
+  // pas vieillir sans que ce test le dise.
+  const c = SITE.chiffres;
+  expect(c, 'trois chiffres, pas une grille').toHaveLength(3);
+  expect(c[0].valeur).toBe('406');
+  const destinations = c.find((x) => /destination/i.test(x.libelle))!;
+  expect(Number(destinations.valeur)).toBe(SITE.destinations.length);
+  const certifs = c.find((x) => /certification/i.test(x.libelle))!;
+  expect(Number(certifs.valeur)).toBe(SITE.preparations.length);
+});

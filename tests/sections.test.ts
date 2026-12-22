@@ -252,7 +252,9 @@ test('les arcs se tracent par longueur normalisée, sans mesurer le DOM', () => 
   // Les liaisons sont définies une fois, dans les `defs`, et seulement
   // référencées par les quatre scènes : le tracé n'est plus sous
   // `[data-globe-arcs]`, qui ne porte plus que deux `<use>`.
-  const arcs = [...root.querySelectorAll('#liens-d path')];
+  // Les liaisons seules : les pointes vivent avec les villes et ne se
+  // tracent pas, elles apparaissent d'un bloc.
+  const arcs = [...root.querySelectorAll('#liens-d .globe-lines path')];
 
   expect(arcs.length).toBeGreaterThan(0);
   expect(arcs.every((a) => a.getAttribute('pathLength') === '1')).toBe(true);
@@ -365,4 +367,23 @@ test('les ancres du menu visent des sections qui existent', () => {
     const slug = e.href.startsWith('/#') ? '' : e.href.slice(1).split('.')[0];
     expect(pageHtml(SITE, slug), e.label).toContain(`id="${ancre}"`);
   }
+});
+
+test('les chiffres sont sur l’accueil, et nulle part ailleurs', () => {
+  const accueil = pageHtml(SITE, '');
+  expect(accueil).toContain('406');
+  for (const p of PAGES.filter((p) => p.slug !== '')) {
+    expect(pageHtml(SITE, p.slug), p.fichier).not.toContain('406');
+  }
+});
+
+test('un chiffre n’est pas une carte', () => {
+  // L'or est réservé et les boîtes aussi : trois chiffres sur un filet se
+  // lisent d'un coup, trois cartes dorées font une grille de plus.
+  const bloc = pageHtml(SITE, '').match(
+    /<section[^>]*data-section="chiffres"[\s\S]*?<\/section>/,
+  )?.[0];
+  expect(bloc, 'la section doit exister').toBeTruthy();
+  expect(bloc).not.toMatch(/class="[^"]*\bcard\b/);
+  expect((bloc!.match(/class="chiffre"/g) ?? []).length).toBe(3);
 });

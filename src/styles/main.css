@@ -342,6 +342,39 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
 
 .lead { font-size: clamp(1rem, 1.8vw, 1.18rem); color: var(--ink-soft); max-width: 46ch; }
 
+/* ---------- les trois chiffres ----------
+   Pas de cartes : l'or est reserve et les boites aussi. Trois chiffres sur un
+   filet se lisent d'un coup, trois cartes dorees font une grille de plus.
+   Le filet au-dessus et en dessous les tient ensemble ; les traits verticaux
+   les separent sans les enfermer. */
+.chiffres {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid var(--line);
+  padding-block: clamp(1.4rem, 3.5vw, 2.2rem);
+}
+.chiffre { padding-inline: clamp(.5rem, 2vw, 1.5rem); }
+.chiffre + .chiffre { border-inline-start: 1px solid var(--line); }
+.chiffre-valeur {
+  font: 500 clamp(2.2rem, 6.5vw, 3.6rem)/1 var(--display);
+  letter-spacing: -.045em; color: var(--ink);
+  /* Les chiffres s'alignent en colonne d'un bloc a l'autre : sans cela, le 6
+     et le 3 flottent a cote du 406. */
+  font-variant-numeric: tabular-nums;
+}
+.chiffre-libelle {
+  margin-top: .45rem; color: var(--ink-soft);
+  font-size: clamp(.82rem, 1.6vw, .95rem); line-height: 1.35;
+}
+/* Sous 560 px, trois colonnes donnent des libelles de deux mots par ligne :
+   le chiffre passe a gauche et son libelle a cote. */
+@media (max-width: 560px) {
+  .chiffres { grid-template-columns: 1fr; gap: .9rem; }
+  .chiffre { display: flex; align-items: baseline; gap: .8rem; padding-inline: 0; }
+  .chiffre + .chiffre { border-inline-start: 0; }
+  .chiffre-valeur { min-width: 3.2ch; }
+  .chiffre-libelle { margin-top: 0; }
+}
+
 /* Le dégradé est reporté sur chaque mot : une fois le titre découpé, les
    enveloppes des mots sortent du découpage du parent et resteraient vides. */
 .shine, .shine .w-in {

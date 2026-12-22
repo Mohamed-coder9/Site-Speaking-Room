@@ -184,16 +184,42 @@ const LAND =
  * `stroke-dashoffset` en CSS, sans que personne ait a mesurer le chemin.
  */
 const ARCS =
-  // Paris, Londres, Berlin, Moscou, Jakarta, Pekin -- de la plus proche a la
-  // plus lointaine. Le relevement grandit avec le rang, pas avec la distance :
-  // proportionnel, les quatre liaisons europeennes se collaient en un faisceau
-  // illisible, leurs quatre destinations tenant dans 37 unites.
-  '<path pathLength="1" d="M143.3 178.9Q121.9 145.1 152.0 118.6"/>' +
-  '<path pathLength="1" d="M143.3 178.9Q105.8 142.4 149.9 114.2"/>' +
-  '<path pathLength="1" d="M143.3 178.9Q98.2 131.2 161.2 112.5"/>' +
-  '<path pathLength="1" d="M143.3 178.9Q99.6 109.8 181.3 107.1"/>' +
-  '<path pathLength="1" d="M143.3 178.9Q218.0 112.9 239.0 210.3"/>' +
-  '<path pathLength="1" d="M143.3 178.9Q154.6 63.7 247.0 133.5"/>';
+  // Paris, Londres, Berlin, New York, Toronto, Moscou, Jakarta, Pekin,
+  // Sydney -- de la plus proche a la plus lointaine. Le relevement grandit
+  // avec le rang, pas avec la distance : proportionnel, les liaisons
+  // europeennes se collaient en un faisceau illisible, leurs destinations
+  // tenant dans 37 unites.
+  '<path pathLength="1" d="M143.3 178.9Q123.9 145.4 152.0 118.6"/>' +
+  '<path pathLength="1" d="M143.3 178.9Q111.8 143.0 149.9 114.2"/>' +
+  '<path pathLength="1" d="M143.3 178.9Q107.8 133.8 161.2 112.5"/>' +
+  '<path pathLength="1" d="M143.3 178.9Q152.8 112.1 88.3 132.1"/>' +
+  '<path pathLength="1" d="M143.3 178.9Q158.2 101.8 83.8 127.2"/>' +
+  '<path pathLength="1" d="M143.3 178.9Q92.5 106.1 181.3 107.1"/>' +
+  '<path pathLength="1" d="M143.3 178.9Q219.3 109.1 239.0 210.3"/>' +
+  '<path pathLength="1" d="M143.3 178.9Q154.6 63.7 247.0 133.5"/>' +
+  '<path pathLength="1" d="M143.3 178.9Q266.2 121.0 276.0 256.4"/>';
+
+/**
+ * La pointe de chaque liaison. Sans elle, rien ne dit que le trait va du Mali
+ * vers le monde et non l'inverse.
+ *
+ * Dessinee a part, et non posee en `marker` : un marqueur SVG apparait des le
+ * premier pixel du trace, donc bien avant que la liaison ait rejoint sa ville.
+ * Celle-ci vit avec les points des villes, qui n'arrivent qu'une fois les
+ * traits bien engages.
+ *
+ * L'angle est la tangente de la quadratique a son arrivee, soit E moins C.
+ */
+const POINTES =
+  '<path d="M0 0L-13 5L-13 -5Z" transform="translate(152.0 118.6) rotate(-43.7)"/>' +
+  '<path d="M0 0L-13 5L-13 -5Z" transform="translate(149.9 114.2) rotate(-37.1)"/>' +
+  '<path d="M0 0L-13 5L-13 -5Z" transform="translate(161.2 112.5) rotate(-21.8)"/>' +
+  '<path d="M0 0L-13 5L-13 -5Z" transform="translate(88.3 132.1) rotate(162.7)"/>' +
+  '<path d="M0 0L-13 5L-13 -5Z" transform="translate(83.8 127.2) rotate(161.1)"/>' +
+  '<path d="M0 0L-13 5L-13 -5Z" transform="translate(181.3 107.1) rotate(0.7)"/>' +
+  '<path d="M0 0L-13 5L-13 -5Z" transform="translate(239.0 210.3) rotate(78.9)"/>' +
+  '<path d="M0 0L-13 5L-13 -5Z" transform="translate(247.0 133.5) rotate(37.1)"/>' +
+  '<path d="M0 0L-13 5L-13 -5Z" transform="translate(276.0 256.4) rotate(85.8)"/>';
 
 /** Méridiens et parallèles. Posés deux fois : sombres sur le fond crème tant
  *  que la sphère est vide, clairs sur l'océan une fois qu'elle est pleine. Un
@@ -209,9 +235,11 @@ const GRID =
  *  c'est le depart, et chacune des six liaisons en part. */
 const CITIES =
   '<circle cx="143.3" cy="178.9" r="11"/>' +
-  '<circle cx="149.9" cy="114.2" r="8"/><circle cx="152.0" cy="118.6" r="8"/>' +
-  '<circle cx="161.2" cy="112.5" r="8"/><circle cx="181.3" cy="107.1" r="8"/>' +
-  '<circle cx="247.0" cy="133.5" r="8"/><circle cx="239.0" cy="210.3" r="8"/>';
+  '<circle cx="83.8" cy="127.2" r="7"/><circle cx="88.3" cy="132.1" r="7"/>' +
+  '<circle cx="149.9" cy="114.2" r="7"/><circle cx="152.0" cy="118.6" r="7"/>' +
+  '<circle cx="161.2" cy="112.5" r="7"/><circle cx="181.3" cy="107.1" r="7"/>' +
+  '<circle cx="247.0" cy="133.5" r="7"/><circle cx="239.0" cy="210.3" r="7"/>' +
+  '<circle cx="276.0" cy="256.4" r="7"/>';
 
 /**
  * Le globe qui traverse la page.
@@ -401,7 +429,7 @@ function terreDefs(): string {
     `<g id="terre-d">${LAND}</g>` +
     `<g id="liens-d">` +
     `<g class="globe-lines" fill="none" stroke="var(--gold-light)">${ARCS}</g>` +
-    `<g class="globe-cities" fill="var(--gold-light)">${CITIES}</g>` +
+    `<g class="globe-cities" fill="var(--gold-light)">${CITIES}${POINTES}</g>` +
     `</g>` +
     `</defs></svg>`
   );
@@ -469,6 +497,35 @@ function poles(site: Site): string {
       <p class="lead">Chaque service existe pour lui-même. Vous prenez celui qui
         répond à votre objectif, et rien d'autre.</p>
       <div class="grid grid-2 deep" data-arrive-group>${cartes}</div>
+    </div>
+  </section>`;
+}
+
+/**
+ * Les trois chiffres, juste sous le heros.
+ *
+ * Pas de cartes : l'or est reserve et les boites aussi. Trois chiffres sur un
+ * filet se lisent d'un coup, trois cartes dorees font une grille de plus.
+ *
+ * Aucun ne s'anime en comptant : les arrivees sont liees au defilement et non
+ * au temps, donc un compteur qui s'arrete a mi-course afficherait un chiffre
+ * faux tant que le lecteur ne bouge pas.
+ */
+function chiffres(site: Site): string {
+  if (site.chiffres.length === 0) return '';
+  const items = site.chiffres
+    .map(
+      (c) => `
+        <div class="chiffre" data-arrive>
+          <p class="chiffre-valeur">${esc(c.valeur)}</p>
+          <p class="chiffre-libelle">${esc(c.libelle)}</p>
+        </div>`,
+    )
+    .join('');
+  return `
+  <section id="chiffres" data-section="chiffres">
+    <div class="wrap">
+      <div class="chiffres" data-arrive-group>${items}</div>
     </div>
   </section>`;
 }
@@ -989,6 +1046,9 @@ function corps(site: Site, slug: string): string {
     default:
       return [
         hero(site),
+        // La preuve avant l'offre : trois chiffres, dont le seul résultat que
+        // le club publie.
+        chiffres(site),
         // Sous 768 px le globe n'est plus fixé : il joue ses trois actes dans
         // trois bandes à lui, posées entre les sections.
         globeBand(1),

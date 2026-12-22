@@ -241,31 +241,67 @@ test('les liaisons partent de Bamako et tombent sur les vraies villes', () => {
     lon: (x * 6) / 5 - 180,
     lat: 90 - ((y - 50) * 3) / 5,
   });
+  // Les six destinations que le site annonce, plus Toronto, New York et
+  // Sydney : sans elles la carte s'arrêtait à l'Europe et à l'Asie, et les
+  // liaisons tenaient dans un tiers du globe.
   const attendu: Record<string, [number, number]> = {
     Bamako: [12.64, -8.0],
+    Toronto: [43.65, -79.38],
+    'New York': [40.71, -74.01],
     Londres: [51.51, -0.13],
     Paris: [48.86, 2.35],
     Berlin: [52.52, 13.41],
     Moscou: [55.76, 37.62],
     Pékin: [39.9, 116.41],
     Jakarta: [-6.21, 106.85],
+    Sydney: [-33.87, 151.21],
   };
   const points = [...html.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="(\d+)"\/>/g)]
     .map((m) => ({ ...lire(Number(m[1]), Number(m[2])), r: Number(m[3]) }))
     .filter((p) => Object.values(attendu).some(([a, o]) =>
       Math.abs(p.lat - a) < 0.6 && Math.abs(p.lon - o) < 0.6));
-  expect(points.length, 'les sept villes sont placées').toBe(7);
+  expect(points.length, 'les dix villes sont placées').toBe(10);
+  // Et elles couvrent le monde, pas un seul coin : d'un bout à l'autre, plus
+  // de la moitié des longitudes.
+  const lons = points.map((p) => p.lon);
+  expect(Math.max(...lons) - Math.min(...lons), 'du Canada à l’Australie').toBeGreaterThan(
+    180,
+  );
   // Bamako est le départ : son point est le plus gros, et chaque arc en part.
   const depart = points.find((p) => Math.abs(p.lat - 12.64) < 0.6)!;
   expect(depart.r, 'Bamako porte le plus gros point').toBeGreaterThan(
     Math.max(...points.filter((p) => p !== depart).map((p) => p.r)),
   );
   const arcs = [...html.matchAll(/<path pathLength="1" d="M([\d.]+) ([\d.]+)Q/g)];
-  expect(arcs.length, 'six liaisons').toBe(6);
+  expect(arcs.length, 'neuf liaisons').toBe(9);
   for (const a of arcs) {
     const d = lire(Number(a[1]), Number(a[2]));
     expect(Math.abs(d.lat - 12.64), 'chaque arc part de Bamako').toBeLessThan(0.6);
     expect(Math.abs(d.lon + 8.0)).toBeLessThan(0.6);
+  }
+});
+
+test('chaque liaison arrive par une pointe, dans le bon sens', () => {
+  // Sans pointe, rien ne dit que le trait va du Mali vers le monde. Elle est
+  // dessinée à part et non en `marker` : un marqueur apparaît dès le premier
+  // pixel du trait, donc avant que la liaison ait rejoint sa ville.
+  const html = pageHtml(SITE, '');
+  const pointes = [...html.matchAll(
+    /<path d="M0 0L-13 5L-13 -5Z" transform="translate\(([\d.]+) ([\d.]+)\) rotate\((-?[\d.]+)\)"\/>/g,
+  )];
+  expect(pointes.length, 'une par liaison').toBe(9);
+  // Chaque pointe se pose sur la fin d'un arc, et regarde dans sa direction :
+  // la tangente d'une quadratique en t = 1 vaut E − C.
+  const arcs = [...html.matchAll(
+    /<path pathLength="1" d="M[\d.]+ [\d.]+Q([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"\/>/g,
+  )];
+  expect(arcs.length).toBe(9);
+  for (let i = 0; i < 9; i++) {
+    const [cx, cy, ex, ey] = arcs[i].slice(1).map(Number);
+    expect(Number(pointes[i][1]), 'posée sur la fin de l’arc').toBeCloseTo(ex, 1);
+    expect(Number(pointes[i][2])).toBeCloseTo(ey, 1);
+    const attendu = (Math.atan2(ey - cy, ex - cx) * 180) / Math.PI;
+    expect(Number(pointes[i][3]), 'tournée vers l’arrivée').toBeCloseTo(attendu, 0);
   }
 });
 
