@@ -39,7 +39,10 @@ test('une seule borne sépare le globe fixé des bandes', () => {
   const bloc768 =
     CSS.split('@media (min-width: 768px) {')
       .slice(1)
-      .map((r) => r.slice(0, r.indexOf('\n}\n')))
+      // `\r?\n` : git reecrit la feuille en fins de ligne Windows au gre des
+      // changements de branche, et un decoupage sur `\n` seul rendait alors
+      // des blocs vides.
+      .map((r) => { const i = r.search(/\r?\n\}\r?\n/); return i === -1 ? r : r.slice(0, i); })
       .find((r) => r.includes('.globe-stage {')) ?? '';
   expect(bloc768).toMatch(/\.globe-stage \{ display: grid; \}/);
   expect(bloc768).toMatch(/\.globe-band \{ display: none; \}/);

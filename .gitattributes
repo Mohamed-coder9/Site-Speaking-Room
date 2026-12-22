@@ -1,0 +1,11 @@
+# Les fins de ligne sont normalisees a LF dans le depot.
+#
+# Sans cette regle, git reecrivait les sources en CRLF au gre des changements
+# de branche, et un test qui decoupait la feuille de style sur "\n}\n" rendait
+# alors des blocs vides : il echouait sans que rien n'ait change dans le code.
+* text=auto eol=lf
+
+*.png  binary
+*.jpg  binary
+*.webp binary
+*.ico  binary
