@@ -528,11 +528,14 @@ export const SITE: Site = {
   ],
 
   // Le club fait passer par un formulaire ; ici la porte est WhatsApp, mais
-  // la suite est la sienne, test de niveau compris.
+  // la suite est la sienne.
+  //
+  // Le test de niveau n'est plus une etape : son tarif se lit sur la page du
+  // club, dans la note qui annonce l'adhesion. Ecrit ici, le prix etait la
+  // derniere chose qu'on lisait avant d'ecrire au club.
   joining: [
     'Vous écrivez au club sur WhatsApp.',
     'Le club vous répond et fixe le rendez-vous.',
-    'Vous passez le test de niveau (2 000 F) et vous commencez.',
   ],
 
   // Ce que le club dit de lui-même sur son site officiel, et que la vitrine

@@ -381,9 +381,25 @@ test('un chiffre n’est pas une carte', () => {
   // L'or est réservé et les boîtes aussi : trois chiffres sur un filet se
   // lisent d'un coup, trois cartes dorées font une grille de plus.
   const bloc = pageHtml(SITE, '').match(
-    /<section[^>]*data-section="chiffres"[\s\S]*?<\/section>/,
+    /<div class="chiffres"[\s\S]*?<\/div>\s*<\/div>/,
   )?.[0];
-  expect(bloc, 'la section doit exister').toBeTruthy();
+  expect(bloc, 'le bloc doit exister').toBeTruthy();
   expect(bloc).not.toMatch(/class="[^"]*\bcard\b/);
   expect((bloc!.match(/class="chiffre"/g) ?? []).length).toBe(3);
+});
+
+test('les chiffres ferment la section « Notre approche »', () => {
+  // La preuve se lit apres la promesse, pas avant : la section dit ce que
+  // nous faisons, les chiffres disent ce que cela a donne. Separes, ils
+  // n'etaient qu'une ligne de plus sous le heros.
+  const accueil = pageHtml(SITE, '');
+  const approche = accueil.match(/<section[^>]*data-section="steps"[\s\S]*?<\/section>/)?.[0];
+  expect(approche, 'la section doit exister').toBeTruthy();
+  expect(approche, 'les chiffres sont dedans').toContain('class="chiffres"');
+  expect(
+    approche!.indexOf('class="chiffres"'),
+    'et apres les trois cartes',
+  ).toBeGreaterThan(approche!.indexOf('grid-3'));
+  // Et plus rien entre le heros et les poles.
+  expect(accueil).not.toMatch(/data-section="chiffres"/);
 });

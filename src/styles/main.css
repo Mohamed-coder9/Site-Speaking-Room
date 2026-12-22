@@ -348,6 +348,9 @@ h3 { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
    Le filet au-dessus et en dessous les tient ensemble ; les traits verticaux
    les separent sans les enfermer. */
 .chiffres {
+  /* Posee au bas de « Notre approche », sous les trois cartes : le filet du
+     haut doit respirer, sans quoi il se lit comme le bord d'une carte. */
+  margin-top: var(--space);
   display: grid; grid-template-columns: repeat(3, 1fr);
   border-block: 1px solid var(--line);
   padding-block: clamp(1.4rem, 3.5vw, 2.2rem);

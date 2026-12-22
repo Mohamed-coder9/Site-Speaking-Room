@@ -503,14 +503,19 @@ function poles(site: Site): string {
 }
 
 /**
- * Les trois chiffres, juste sous le heros.
+ * Les trois chiffres, au bas de « Notre approche ».
  *
- * Pas de cartes : l'or est reserve et les boites aussi. Trois chiffres sur un
- * filet se lisent d'un coup, trois cartes dorees font une grille de plus.
+ * Pas une section a eux : la preuve se lit apres la promesse. La section dit
+ * ce que nous faisons, les chiffres disent ce que cela a donne. Sous le heros,
+ * ils n'etaient qu'une ligne de plus avant qu'on ait rien promis.
  *
- * Aucun ne s'anime en comptant : les arrivees sont liees au defilement et non
- * au temps, donc un compteur qui s'arrete a mi-course afficherait un chiffre
- * faux tant que le lecteur ne bouge pas.
+ * Pas de cartes non plus : l'or est reserve et les boites aussi. Trois
+ * chiffres sur un filet se lisent d'un coup, trois cartes dorees font une
+ * grille de plus.
+ *
+ * La valeur est ecrite dans la page, telle qu'elle est publiee : sans script
+ * et pour un moteur de recherche, c'est 406 qui est lu. `data-compteur` dit
+ * seulement qu'elle peut se compter a l'arrivee (voir `dom/compteur.ts`).
  */
 function chiffres(site: Site): string {
   if (site.chiffres.length === 0) return '';
@@ -518,17 +523,12 @@ function chiffres(site: Site): string {
     .map(
       (c) => `
         <div class="chiffre" data-arrive>
-          <p class="chiffre-valeur">${esc(c.valeur)}</p>
+          <p class="chiffre-valeur" data-compteur>${esc(c.valeur)}</p>
           <p class="chiffre-libelle">${esc(c.libelle)}</p>
         </div>`,
     )
     .join('');
-  return `
-  <section id="chiffres" data-section="chiffres">
-    <div class="wrap">
-      <div class="chiffres" data-arrive-group>${items}</div>
-    </div>
-  </section>`;
+  return `<div class="chiffres" data-arrive-group>${items}</div>`;
 }
 
 /** Les programmes de formation. Les objectifs sont ce qui vend : on y lit ce
@@ -750,6 +750,7 @@ function steps(site: Site): string {
         quelque chose. C'est pourquoi nous associons apprentissage, pratique et
         accompagnement.</p>
       <div class="grid grid-3 deep" data-arrive-group>${cards}</div>
+      ${chiffres(site)}
     </div>
   </section>`;
 }
@@ -1047,9 +1048,6 @@ function corps(site: Site, slug: string): string {
     default:
       return [
         hero(site),
-        // La preuve avant l'offre : trois chiffres, dont le seul résultat que
-        // le club publie.
-        chiffres(site),
         // Sous 768 px le globe n'est plus fixé : il joue ses trois actes dans
         // trois bandes à lui, posées entre les sections.
         globeBand(1),

@@ -5,6 +5,7 @@ import { mountStickyBar } from './dom/stickyBar';
 import { mountNav } from './dom/nav';
 import { mountMotion } from './dom/motion';
 import { mountTilt } from './dom/tilt';
+import { mountCompteurs } from './dom/compteur';
 import { detectCapability } from './capability';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -35,6 +36,9 @@ async function start(): Promise<void> {
   // L'inclinaison ne se pose que là où il y a une vraie souris : la fonction
   // sort d'elle-même sur un écran tactile.
   mountTilt(app, window);
+  // Les chiffres comptent à l'arrivée. Seule animation liée au temps de toute
+  // la page : un compte lié au défilement s'arrêterait sur un chiffre faux.
+  mountCompteurs(app, window);
 
   // L'aptitude ne décide plus d'une scène, mais du coût des effets :
   // le flou d'arrière-plan du verre est ce qu'il y a de plus cher ici.

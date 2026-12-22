@@ -118,9 +118,12 @@ test("venir à une séance annonce une venue, pas une inscription", () => {
   expect(SITE.contact.whatsappGuest).not.toMatch(/inscrire/);
 });
 
-test("les trois temps de l'inscription sont dits, test de niveau compris", () => {
-  expect(SITE.joining).toHaveLength(3);
-  expect(SITE.joining.some((s) => s.includes('2 000 F'))).toBe(true);
+test("l'inscription se dit en deux temps, sans tarif", () => {
+  // Le tarif du test de niveau se lit sur la page du club, dans la note qui
+  // annonce l'adhesion. Repete ici, le prix etait la derniere chose qu'on
+  // lisait avant d'ecrire.
+  expect(SITE.joining).toHaveLength(2);
+  expect(SITE.joining.some((s) => /2 000|test de niveau/i.test(s))).toBe(false);
 });
 
 test('chaque porte ouvre WhatsApp sur son propre sujet', () => {
