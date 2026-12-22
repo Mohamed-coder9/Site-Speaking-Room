@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { SITE } from '../src/content';
 import { PAGES, pageHtml } from '../src/dom/sections';
 import { CSS, bloc, regles } from './helpers/css';
@@ -332,4 +334,25 @@ test('les liaisons se voient à la taille où elles sont dessinées', () => {
   const villes = [...pageHtml(SITE, '').matchAll(/<circle cx="14[39]\.[39]"[^>]*r="(\d+)"/g)];
   expect(villes.length, 'Bamako est bien là').toBeGreaterThan(0);
   expect(Number(villes[0][1]), 'et son point se voit').toBeGreaterThanOrEqual(8);
+});
+
+test('les en-têtes de cache distinguent ce qui change de ce qui ne change pas', () => {
+  // Les fichiers d'`assets` portent un condensé dans leur nom : un contenu
+  // nouveau a un nom nouveau, donc on peut les garder un an. Les pages, elles,
+  // gardent leur nom quand leur contenu change — les mettre en cache servirait
+  // du vieux texte après chaque mise en ligne.
+  //
+  // Sans ce fichier, Cloudflare revalide tout à chaque visite : 316 Ko
+  // retéléchargés en données mobiles pour une page qui n'a pas bougé.
+  const h = readFileSync('public/_headers', 'utf8');
+  const bloc = (chemin: string) => {
+    const i = h.indexOf(chemin);
+    expect(i, `règle pour ${chemin}`).toBeGreaterThan(-1);
+    const suite = h.slice(i + chemin.length);
+    const fin = suite.search(/\n\/[^\s]/);
+    return fin === -1 ? suite : suite.slice(0, fin);
+  };
+  expect(bloc('/assets/*')).toMatch(/max-age=31536000/);
+  expect(bloc('/assets/*')).toMatch(/immutable/);
+  expect(bloc('/*.html'), 'une page ne se garde pas').toMatch(/max-age=0|no-cache/);
 });
